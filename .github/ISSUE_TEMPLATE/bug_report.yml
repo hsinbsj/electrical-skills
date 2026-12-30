@@ -1,0 +1,45 @@
+name: Bug report
+description: 技能内容/脚本/安装流程有问题
+title: "[bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢报告问题！请尽量填全，这能帮我们快速定位。**开工前请先自查：本仓库只收录公开通用知识，涉及特定工厂/企业内部资料的请勿提交。**
+  - type: input
+    id: skill
+    attributes:
+      label: 涉及技能
+      description: 哪个技能目录（如 `plc-vfd-troubleshooting`）或哪个脚本
+      placeholder: skills/xxx
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: 问题描述
+      description: 现象 + 你期望的正确结果
+      placeholder: 例：SKILL.md 中断言"热继整定 1.05~1.1×In"，但 GB/T 14048 上下文对 10A 以下端子有例外……
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 复现步骤（如适用）
+      description: 装到哪个客户端、问了什么问题、AI 输出是什么
+      placeholder: |
+        1. 安装到 ~/.claude/skills/
+        2. 问："接触器嗡嗡响怎么查"
+        3. AI 回复…（贴出来）
+  - type: dropdown
+    id: verify
+    attributes:
+      label: 内容来源自查
+      description: 你提供的信息来源是？（防内部资料泄露）
+      options:
+        - 公开教材/标准/厂商公开样本
+        - 本人工作经验总结（不含企业敏感信息）
+        - 不确定，需要维护者判断
+    validations:
+      required: true

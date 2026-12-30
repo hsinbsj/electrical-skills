@@ -1,0 +1,36 @@
+name: 经验贡献申请 / Experience & suggestions
+description: 分享你的现场经验、优化建议或新技能方向（基于真实工作经验）
+labels: ["experience"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢分享经验！请基于你的**真实工作经历**填写，内容保持公开通用（勿含企业/客户机密）。
+        Thanks for sharing! Please base this on your **real work experience**; keep it generic (no company/customer secrets).
+  - type: input
+    id: background
+    attributes:
+      label: 你的经验背景 / Your background
+      description: 行业 / 岗位 / 年限，例如：汽车焊装线电气维修 8 年 | Industry / role / years, e.g. 8 years automotive welding-line maintenance
+    validations:
+      required: true
+  - type: textarea
+    id: experience
+    attributes:
+      label: 想分享的经验或建议 / Experience or suggestion to share
+      description: 故障案例、判据数值、接线要点、排障顺序、想新增的技能方向等 | Fault cases, criteria values, wiring points, troubleshooting order, new skill ideas...
+    validations:
+      required: true
+  - type: textarea
+    id: improvement
+    attributes:
+      label: 对现有技能的优化建议（可选）/ Suggestions for existing skills (optional)
+      description: 哪个技能的判据/流程可以改进？怎么改？ | Which skill's criteria or flow could improve, and how?
+  - type: checkboxes
+    id: compliance
+    attributes:
+      label: 内容来源确认 / Content source confirmation
+      options:
+        - label: 我确认内容为公开通用知识，不含任何企业/个人机密 / I confirm this is public generic knowledge, no secrets
+    validations:
+      required: true

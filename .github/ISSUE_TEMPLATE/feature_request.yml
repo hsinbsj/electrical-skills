@@ -1,0 +1,38 @@
+name: 新技能/内容请求
+description: 提议新增技能、故障案例或参考资料
+title: "[feat] "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢建议！提需求前看一眼 [ROADMAP.md](../../ROADMAP.md)，也许已经在路上。
+        **合规提醒：只收公开通用知识，含特定工厂/企业内部资料的内容一律不接受。**
+  - type: input
+    id: topic
+    attributes:
+      label: 主题
+      description: 一句话说明是什么领域（如"伺服驱动排障"）
+      placeholder: 例：伺服驱动器报警代码速查（松下/台达）
+    validations:
+      required: true
+  - type: textarea
+    id: pain
+    attributes:
+      label: 场景与痛点
+      description: 什么情况下会用到？现在 AI 回答为什么不行
+      placeholder: 例：车间伺服报警 ER10，网上查不到含义，维修只能拍照片问厂家……
+    validations:
+      required: true
+  - type: textarea
+    id: content
+    attributes:
+      label: 期望内容（可选）
+      description: 你希望技能包含哪些判据/表格/流程
+      placeholder: 报警码表 / 排查顺序 / 整定参考值……
+  - type: input
+    id: source
+    attributes:
+      label: 公开参考资料（可选）
+      description: 规范编号、厂商公开手册链接等（不要贴内部资料）
+      placeholder: GB/T xxx、某厂商官网手册链接

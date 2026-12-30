@@ -1,0 +1,55 @@
+name: 真实故障案例征集
+description: 贡献一个真实故障排查案例（现象→排查→根因→处置）
+title: "[case] 设备/故障一句话描述"
+labels: [case-study, good first issue]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## 真实案例是这颗项目最稀缺的养分
+        格式参照 `references/cases.md`。**合规红线：不得包含工厂名、人名、设备编号、内部台账等可识别信息；只写通用可复用的故障规律。**
+  - type: input
+    id: symptom
+    attributes:
+      label: 故障现象
+      description: 一句话：什么设备、什么表现
+      placeholder: 例：22kW 水泵电机星三角启动，星接切角接瞬间跳热继电器
+    validations:
+      required: true
+  - type: textarea
+    id: process
+    attributes:
+      label: 排查过程
+      description: 按"先外后内"写你实际做的步骤，括号注明依据
+      placeholder: |
+        1. 先查电源三相平衡（结果正常）
+        2. 测角接接触器端子压降（0.3V，偏高）
+        3. 拆检角接接触器主触点（发现拉弧烧蚀）
+      validations:
+        required: true
+  - type: input
+    id: rootcause
+    attributes:
+      label: 根因
+      description: 直接原因一句话
+      placeholder: 例：星切角时间 1.2s 过短，角接接触器在电机未完全同步时带载合闸
+    validations:
+      required: true
+  - type: textarea
+    id: fix
+    attributes:
+      label: 处置与预防
+      description: 怎么修的 + 下次怎么避免
+      placeholder: 例：把 KT 调至 4s；把主触点压力弹簧换新；月度点检加"接触器触点压降"项
+    validations:
+      required: true
+  - type: dropdown
+    id: consent
+    attributes:
+      label: 内容来源确认
+      description: 确认可公开
+      options:
+        - 确认：内容已脱敏，不来自任何企业受控资料
+        - 不确定，请维护者帮忙判断
+    validations:
+      required: true
