@@ -61,7 +61,7 @@ python3 evals/run_eval.py
 
 `audit_claims.py --strict` 检查数值判据的出处：正文里的每个数值判据，要么在行内写清标准号 / 手册名 / 章节（或所在小节标题、表前引导语带出处），要么明确标为「经验 / 以手册为准」；只在文末「资料来源」列手册不算，会判为仅文件级出处并让 CI 失败。新增判据时照着已有条目的写法补一句出处即可。
 
-`evals/run_eval.py` 是行为评测（22 条用例）：改了故障码/判据后请跑一遍；新增技能建议在 `evals/cases.json` 补 2~3 条用例并在 `evals/answers/` 补参考答案，写法见 `evals/README.md`。
+`evals/run_eval.py` 是行为评测（25 条用例）：改了故障码/判据后请跑一遍；新增技能建议在 `evals/cases.json` 补 2~3 条用例并在 `evals/answers/` 补参考答案，写法见 `evals/README.md`。
 
 新增技能后，README 的「技能列表」表格也请同步补一行。
 
