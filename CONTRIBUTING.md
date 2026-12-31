@@ -54,6 +54,7 @@ skills/<skill-name>/
 ```bash
 python3 scripts/validate.py
 python3 scripts/audit_claims.py --strict
+python3 scripts/gen_demo.py --check
 python3 evals/run_eval.py
 ```
 
@@ -63,13 +64,15 @@ python3 evals/run_eval.py
 
 `evals/run_eval.py` 是行为评测（25 条用例）：改了故障码/判据后请跑一遍；新增技能建议在 `evals/cases.json` 补 2~3 条用例并在 `evals/answers/` 补参考答案，写法见 `evals/README.md`。
 
+`gen_demo.py --check` 校验交互演示页数据：演示页 `demo/index.html` 的故障码数据 `demo/data.js` 由 `scripts/gen_demo.py` 从 `skills/vfd-fault-codes/references/vfd-fault-codes.md` 自动生成。改动了这张故障码表后，请运行 `python3 scripts/gen_demo.py` 重新生成（不要手改 `demo/data.js`）。
+
 新增技能后，README 的「技能列表」表格也请同步补一行。
 
 ## 提交流程
 
 1. **先找归属**：建议先开 issue 说明要加的内容，或认领已有 issue，避免撞车。
 2. Fork 仓库 → 新建分支 `feat/<skill-name>` → 按规范添加内容。
-3. 本地跑 `python3 scripts/validate.py`、`python3 scripts/audit_claims.py --strict`、`python3 evals/run_eval.py`，均须通过。
+3. 本地跑 `python3 scripts/validate.py`、`python3 scripts/audit_claims.py --strict`、`python3 scripts/gen_demo.py --check`、`python3 evals/run_eval.py`，均须通过。
 4. PR 标题格式：`feat: add <skill-name> skill` / `fix: correct <skill> criteria` / `docs: ...`。
 5. PR 描述里注明：内容来源（公开教材 / 本人工作经验 / 厂商公开手册），以及是否含特殊数值判据。
 
@@ -90,4 +93,4 @@ python3 evals/run_eval.py
 - **Issue / PR**：直接在 GitHub 提交
 - **其他事宜**：开 [Discussion](https://github.com/hsinbsj/electrical-skills/discussions) 或 Issue
 
-免责声明：所有贡献内容均为公开通用知识整理，不含任何企业/个人机密；提交前请自查（`python3 scripts/validate.py`、`python3 scripts/audit_claims.py --strict`）。
+免责声明：所有贡献内容均为公开通用知识整理，不含任何企业/个人机密；提交前请自查（`python3 scripts/validate.py`、`python3 scripts/audit_claims.py --strict`、`python3 scripts/gen_demo.py --check`）。

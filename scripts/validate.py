@@ -106,7 +106,7 @@ def validate():
     for f in sorted(ROOT.rglob("*")):
         if ".git" in f.parts or not f.is_file():
             continue
-        if f.suffix.lower() not in (".md", ".py", ".sh", ".ps1", ".yml", ".yaml", ".gitignore") and f.name != ".gitignore":
+        if f.suffix.lower() not in (".md", ".py", ".sh", ".ps1", ".yml", ".yaml", ".html", ".js", ".gitignore") and f.name != ".gitignore":
             continue
         if f.name in SKIP_SELF:
             continue
