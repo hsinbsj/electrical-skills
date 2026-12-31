@@ -8,6 +8,15 @@
 
 - 计划：配电柜成套装配、防雷接地与等电位（见 [ROADMAP.md](ROADMAP.md)）
 
+## [0.8.5] - 2026-12-31
+
+### Changed
+
+- 码表出处收紧到小节级：变频器 15 品牌、伺服 4 品牌的各小节标题补「手册名 + 章节/表号」，不再只靠文末「资料来源」（`scripts/audit_claims.py`：仅文件级 68→0，可核对出处 233→302 条，占比 70%→90%）
+  - vfd-fault-codes：MD500E、G120/MM440、ACS580/ACS880、ACS550/ACS510、ATV320/630/650、FREQROL、VFD-E、Goodrive20、PowerFlex 520/750、FC301/302、FRENIC-MEGA、3G3MX2、SAMCO vm06 等小节标题补对应官方手册 / FAQ；G120X 改为「西门子官方支持文档 109781534」
+  - servo-alarm-codes：三菱 MR-J4、安川 Σ-7、台达 ASDA-B3、松下 MINAS A6 四节标题补手册名与章节（如 ASDA-B3 使用手册 13.1 Alarm list、MINAS A6 技术手册 7.1 保护功能一览）
+  - 通用排查判据汇总加表前出处说明；「三相平衡偏差 ≤2%」标为现场经验值；查码四步补机型示例说明
+
 ## [0.8.4] - 2026-12-31
 
 ### Changed
