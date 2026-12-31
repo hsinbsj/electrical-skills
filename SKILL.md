@@ -1,6 +1,6 @@
 ---
 name: electrical-skills
-description: Electrical engineering skill pack for AI coding assistants — contactor wiring, motor control, PLC/VFD troubleshooting, cable sizing, load calculation, production lines, factory equipment, maintenance plans, VFD brand fault-code lookup, servo alarm/motion troubleshooting, and lightning protection, grounding resistance, equipotential bonding and SPD (surge protector) checks. Use when the user asks about industrial electrical work: wiring, troubleshooting, fault codes, motor circuits, cable selection, breaker sizing, grounding/earthing, lightning protection, SPD, or maintenance.
+description: Electrical engineering skill pack for AI coding assistants — contactor wiring, motor control, PLC/VFD troubleshooting, cable sizing, load calculation, production lines, factory equipment, maintenance plans, VFD brand fault-code lookup, servo alarm/motion troubleshooting, lightning protection/grounding/SPD checks, and lighting & emergency lighting (illuminance levels, LPD limits, lighting circuit limits, emergency escape lighting and exit signs). Use when the user asks about industrial electrical work: wiring, troubleshooting, fault codes, motor circuits, cable selection, breaker sizing, grounding/earthing, lightning protection, SPD, lighting lux levels, lighting circuits, emergency lighting, or maintenance.
 ---
 
 # electrical-skills
@@ -24,6 +24,7 @@ When an electrical question arrives, route it to the matching skill under `skill
 | VFD brand fault codes (15 brands: Inovance, Siemens, ABB, Schneider, Mitsubishi, Delta, INVT, TECO, Sanlan, Rockwell, Danfoss, Fuji, Hitachi, Omron, Sanken) | `skills/vfd-fault-codes` |
 | Servo alarms & motion control (MR-J4 / Sigma-7 / ASDA / MINAS A6) | `skills/servo-motion-troubleshooting` |
 | Lightning protection, grounding resistance, equipotential bonding, SPD checks | `skills/lightning-grounding` |
+| Lighting & emergency lighting: lux levels, LPD, lighting circuit limits, escape lighting, exit signs | `skills/lighting-emergency` |
 
 ## How to answer
 

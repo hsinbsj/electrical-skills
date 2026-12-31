@@ -32,4 +32,4 @@ jobs:
 
       - name: Run behaviour eval
         run: python3 evals/run_eval.py
-        # 25 条行为评测用例：事实锚点 + 参考答案规则判分，任一失败退出码 1
+        # 28 条行为评测用例：事实锚点 + 参考答案规则判分，任一失败退出码 1
