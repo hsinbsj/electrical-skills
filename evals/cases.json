@@ -75,7 +75,7 @@
       "skill": "cable-sizing",
       "question": "PVC 电缆敷设在 40℃ 环境里，载流量要打几折？",
       "grounding": {"anchor": "40℃ ×0.87", "expect": ["0.87"], "forbid": []},
-      "answer": {"must_all": ["0\\.87"], "must_any": ["GB/T 16895\\.15|表 ?52-D1"], "forbid": []}
+      "answer": {"must_all": ["0\\.87"], "must_any": ["GB/T 16895\\.6|IEC 60364-5-52"], "forbid": []}
     },
     {
       "id": "C03",
