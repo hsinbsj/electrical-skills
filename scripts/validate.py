@@ -118,8 +118,9 @@ def validate():
         scanned += 1
         for pattern, desc in SENSITIVE_PATTERNS:
             m = re.search(pattern, text)
-            if m and should_report(f, m.group(0)):
-                errors.append(f"{f}: 命中敏感模式 [{desc}]: {m.group(0)[:60]}")
+            if m:
+                # 只报位置与模式类别，不回显命中的原文（避免真实密钥等敏感串进入公开的 CI 日志）
+                errors.append(f"{f}: 命中敏感模式 [{desc}] 位置 {m.start()}")
 
     # 输出
     for w in warnings:
@@ -135,13 +136,6 @@ def validate():
         sys.exit(1)
     print(f"✅ 合规验证通过：{len([d for d in SKILLS_DIR.iterdir() if d.is_dir()])} 个技能，0 错误，0 警告（扫描 {scanned} 个文件）")
     sys.exit(0)
-
-
-def should_report(f: Path, matched: str) -> bool:
-    """判断该敏感词命中是否需要上报（返回 True=上报）。README 内容说明中的否定句属于正常措辞，放行。"""
-    if f.name == "README.md" and "不包含任何特定工厂" in matched:
-        return False
-    return True
 
 
 if __name__ == "__main__":
