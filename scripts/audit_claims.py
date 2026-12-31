@@ -2,6 +2,8 @@
 # -*- coding: utf-8 -*-
 """审计正文中的数值判据是否标了出处。
 
+范围：skills/*/SKILL.md（速查表与判据）与 skills/*/references/*.md（详细参考）。
+
 规则（按可信度从高到低）：
   line    当前行自带出处（标准号 / 手册名 / 章节号 / 官方 FAQ / 厂商样本等）
   section 所在小节的标题或引导语带出处（表格整体归属某手册某一章）
@@ -74,8 +76,16 @@ def classify_file(path):
     lead_source = False          # 小节内引导语（> / 说明句）是否带出处
     rows = []
 
+    in_front = False          # 跳过 YAML frontmatter
     for idx, raw in enumerate(lines, 1):
         line = raw.strip()
+        if idx == 1 and line == '---':
+            in_front = True
+            continue
+        if in_front:
+            if line == '---':
+                in_front = False
+            continue
         if line.startswith("```"):
             in_fence = not in_fence
             continue
@@ -129,7 +139,8 @@ def main():
     args = ap.parse_args()
 
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    files = sorted(glob.glob(os.path.join(root, "skills", "*", "references", "*.md")))
+    files = sorted(glob.glob(os.path.join(root, "skills", "*", "SKILL.md")) +
+                   glob.glob(os.path.join(root, "skills", "*", "references", "*.md")))
 
     by_content = OrderedDict()
     for f in files:

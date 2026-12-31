@@ -8,6 +8,22 @@
 
 - 计划：配电柜成套装配、防雷接地与等电位（见 [ROADMAP.md](ROADMAP.md)）
 
+## [0.8.7] - 2026-12-31
+
+### Changed
+
+- 出处审计扩到 `skills/*/SKILL.md`（此前只扫 references，导致 SKILL 速查表旧值漏检）：`scripts/audit_claims.py` 现覆盖 10 个 SKILL.md + 全部 references，并跳过 YAML frontmatter
+- 补齐 SKILL.md 45 条无出处数值判据（逐条按参考文件已有出处回填，未新增未核实来源）：
+  - cable-sizing：场景 1 速查表加表前出处（Y2 样本 + GB 50054-2011 6.3.3）、场景 3 电压降式加推导与出处、漏保补 GB/T 13955-2017、D 型脱扣补 GB/T 10963.1、用量/报装系数标经验估算
+  - contactor-wiring：端子编号补 GB/T 14048.5；触点 ≈0Ω 标现场经验
+  - factory-equipment：砂轮机红线补 GB 4674-2009 第 4.8、4.11 条；maintenance-plan：油温补 DL/T 572-2010 4.1.3
+  - motor-control：星三角适用补铭牌、时间整定标经验、JY1 补样本、反接制动 10× 标经验；“6 根线”改“六根线”
+  - plc-vfd：「70% 以上报警」改为「现场经验约七成」、DC24V 电平补 PLC 手册、继电器寿命补厂家样本
+  - servo-motion：惯量比 30 倍/线间距 20cm 标经验、电池 3.6V 补随机手册、齿轮比补手册、再生能量加引导语出处
+  - vfd-fault-codes：RS485 补 TIA/EIA-485-A；品牌总览引导语补手册出处
+- 为缺「资料来源」汇总段的文件补齐出处清单（10 份 safety.md + 7 份 references：cable-sizing、factory-equipment、maintenance-plan、motor-control、plc-vfd、power-distribution、production-lines），只列文件内已出现的标准/手册，未新增未引来源
+- 审计结果：491 条（含 SKILL.md）= 行内 207 + 段落 219（426，87%）+ 文件级 0 + 无出处 0 + 已声明 65
+
 ## [0.8.6] - 2026-12-31
 
 ### Fixed
