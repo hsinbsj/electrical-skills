@@ -29,5 +29,5 @@ When an electrical question arrives, route it to the matching skill under `skill
 1. Read the matching skill's `SKILL.md` and its `references/safety.md` first.
 2. Follow the skill's check order: power off → lockout/tagout (LOTO) → verify de-energized before any hands-on work.
 3. Give concrete criteria (voltage drops, insulation resistance, trip settings) and terminal numbers, not vague advice.
-4. If a fault code or parameter is brand-specific and not in the references, say so and ask for the brand/model — never invent values.
+4. If a fault code or parameter is brand-specific and not in the references, never invent values: follow the skill's「查不到时怎么办」section — search official manufacturer manuals (or the standard itself for acceptance criteria), cite the document and section, and state only what the source supports. If no official source is available, say it is unverified and ask for the brand/model and manual page.
 5. Content is general public knowledge; on-site work must follow current standards, nameplates and manufacturer manuals (see DISCLAIMER.md).
