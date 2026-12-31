@@ -1,6 +1,6 @@
 ---
 name: electrical-skills
-description: Electrical engineering skill pack for AI coding assistants — contactor wiring, motor control, PLC/VFD troubleshooting, cable sizing, load calculation, production lines, factory equipment, maintenance plans, and VFD brand fault-code lookup. Use when the user asks about industrial electrical work: wiring, troubleshooting, fault codes, motor circuits, cable selection, breaker sizing, or maintenance.
+description: Electrical engineering skill pack for AI coding assistants — contactor wiring, motor control, PLC/VFD troubleshooting, cable sizing, load calculation, production lines, factory equipment, maintenance plans, VFD brand fault-code lookup, and servo alarm/motion troubleshooting. Use when the user asks about industrial electrical work: wiring, troubleshooting, fault codes, motor circuits, cable selection, breaker sizing, or maintenance.
 ---
 
 # electrical-skills
