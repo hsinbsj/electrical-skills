@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>electrical-skills — 电气工控 Agent Skills</title>
+<meta name="description" content="面向工业电气工控场景的 Agent Skills 技能包：10 个技能，覆盖接触器接线、电机控制、PLC/变频器排障、电缆选型、负荷计算、15 品牌变频器故障码、伺服排障。内容整理自公开手册与国标。">
+<style>
+:root{
+  --bg:#0d1117; --panel:#161b22; --border:#30363d; --text:#e6edf3; --muted:#8b949e;
+  --blue:#58a6ff; --amber:#f0b429; --green:#3fb950; --red:#f85149;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);line-height:1.65}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+header{border-bottom:1px solid var(--border);padding:56px 0 48px;background:linear-gradient(180deg,#10151d 0%,var(--bg) 100%)}
+.badge{display:inline-block;border:1px solid var(--border);border-radius:999px;padding:4px 14px;font-size:13px;color:var(--amber);margin-bottom:18px}
+h1{font-size:40px;letter-spacing:-0.5px;margin-bottom:12px}
+h1 .accent{color:var(--blue)}
+.sub{color:var(--muted);font-size:17px;max-width:760px}
+.sub b{color:var(--text)}
+.stats{display:flex;gap:28px;margin-top:26px;flex-wrap:wrap}
+.stat{color:var(--muted);font-size:14px}
+.stat b{display:block;font-size:26px;color:var(--text)}
+.cta{margin-top:28px;display:flex;gap:14px;flex-wrap:wrap}
+.btn{display:inline-block;padding:10px 22px;border-radius:8px;font-weight:600;font-size:15px;text-decoration:none}
+.btn-primary{background:var(--blue);color:#051018}
+.btn-ghost{border:1px solid var(--border);color:var(--text)}
+section{padding:52px 0;border-bottom:1px solid var(--border)}
+h2{font-size:26px;margin-bottom:8px}
+.lead{color:var(--muted);margin-bottom:28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:20px;transition:border-color .15s}
+.card:hover{border-color:var(--blue)}
+.card h3{font-size:16px;color:var(--blue);margin-bottom:8px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.card p{color:var(--muted);font-size:14px}
+.principle{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.p-item{border-left:3px solid var(--green);padding:4px 0 4px 16px}
+.p-item h4{font-size:15px;margin-bottom:4px}
+.p-item p{color:var(--muted);font-size:14px}
+.install{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:20px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;overflow-x:auto}
+.install .cmt{color:var(--muted)}
+.install .cmd{color:var(--green)}
+.limit{border:1px solid var(--border);background:var(--panel);border-radius:8px;padding:16px 18px;color:var(--muted);font-size:14px}
+.limit li{margin-left:18px;margin-top:4px}
+footer{padding:40px 0;color:var(--muted);font-size:13px}
+footer a{color:var(--blue);text-decoration:none}
+.disc{margin-top:14px;border:1px solid #3a2f14;background:#1a150a;border-radius:8px;padding:14px 16px;color:#d8b45a;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <span class="badge">MIT License · Agent Skills</span>
+    <h1>electrical-<span class="accent">skills</span></h1>
+    <p class="sub">面向工业电气工控场景的 Agent Skills 技能包：把接触器接线、电机控制、PLC/变频器排障、电缆选型、负荷计算、<b>15 品牌变频器故障码</b>、伺服排障的排查步骤、判据和安全注意事项，整理成 AI 助手可直接加载的 Markdown 技能。</p>
+    <div class="stats">
+      <div class="stat"><b>10</b>个技能</div>
+      <div class="stat"><b>15</b>品牌变频器故障码</div>
+      <div class="stat"><b>MIT</b>许可</div>
+    </div>
+    <div class="cta">
+      <a class="btn btn-primary" href="https://github.com/hsinbsj/electrical-skills">GitHub 仓库</a>
+      <a class="btn btn-ghost" href="https://github.com/hsinbsj/electrical-skills/blob/main/README.md">安装说明</a>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <h2>技能列表</h2>
+    <p class="lead">每个技能 = SKILL.md（触发场景、排查顺序、判据）+ references（品牌表、判据表等详细资料）。</p>
+    <div class="grid">
+      <div class="card"><h3>vfd-fault-codes</h3><p>15 品牌变频器故障码：汇川、西门子、ABB、施耐德、三菱、台达、英威腾、东元、森兰、Rockwell、丹佛斯、富士、日立、欧姆龙、三垦的高频码、排查方向与复位方式。</p></div>
+      <div class="card"><h3>servo-motion-troubleshooting</h3><p>伺服排障：报警五分类定位、位置偏差、原点回归、抱闸时序、电子齿轮比与惯量比、再生电阻；三菱 MR-J4、安川 Σ-7、台达 ASDA、松下 MINAS A6 报警码。</p></div>
+      <div class="card"><h3>plc-vfd-troubleshooting</h3><p>PLC 与变频器故障隔离：指示灯判读、I/O 访问错误、通讯故障、干扰处理，按先外后内顺序排查。</p></div>
+      <div class="card"><h3>motor-control</h3><p>电机控制回路：正反转、星三角、制动、软启动、电阻降压，含控制回路端子号。</p></div>
+      <div class="card"><h3>contactor-wiring</h3><p>接触器与继电器接线：自锁、互锁、时间/速度继电器、按钮与行程开关，以及常见故障排查。</p></div>
+      <div class="card"><h3>cable-sizing</h3><p>电缆选型与断路器配合：负荷电流、线径、压降校验、断路器与接触器配比、桥架走线。</p></div>
+      <div class="card"><h3>power-calculation</h3><p>负荷计算与变压器选型：需要系数法、视在功率、无功补偿容量。</p></div>
+      <div class="card"><h3>production-lines</h3><p>自动化产线停机定位：焊装、总装、物流分拣、机器人工作站的排查路线。</p></div>
+      <div class="card"><h3>factory-equipment</h3><p>工厂通用设备维修：电焊机、角磨机、砂轮机、锯床、机床及通用维修流程。</p></div>
+      <div class="card"><h3>maintenance-plan</h3><p>保养与点检：保养周期表、巡检表模板、故障台账、备件清单。</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>设计原则</h2>
+    <div class="principle">
+      <div class="p-item"><h4>先外后内</h4><p>默认按 电源 → 线路 → 负载 → 元器件 → 程序 的顺序排查，先查外围再动核心器件。</p></div>
+      <div class="p-item"><h4>不编造故障码</h4><p>只收录厂商公开手册里的代码；不在表内的，会要求提供品牌型号，或注明以随机手册为准。</p></div>
+      <div class="p-item"><h4>安全前置</h4><p>所有技能共用同一套安全须知：断电 → 挂牌上锁 → 验电 → 放电确认；高压和带电测量由持证人员实施。</p></div>
+      <div class="p-item"><h4>判据带出处</h4><p>绝缘、压降、温升、保护整定等数值尽量标注标准号或厂商手册，通用经验值会明确说明是参考值。</p></div>
+    </div>
+    <div style="height:20px"></div>
+    <div class="install">
+<span class="cmt"># 克隆仓库，把技能放进 Claude Code / Codex / Cursor / Gemini CLI / Copilot 的技能目录</span><br>
+<span class="cmd">git clone https://github.com/hsinbsj/electrical-skills.git</span><br>
+<span class="cmt"># Windows 一键安装</span><br>
+<span class="cmd">./install.ps1 -Target all -Scope user</span><br>
+<span class="cmt"># Linux / macOS 一键安装</span><br>
+<span class="cmd">./install.sh --target all --scope user</span>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>适用范围与限制</h2>
+    <div class="limit">
+      <ul>
+        <li>内容整理自公开的国家标准（GB 系列）、IEC 标准和厂商公开手册，不是逐条经过现场专家审校的稿子。</li>
+        <li>变频器故障码表覆盖 15 个品牌的高频代码，不保证覆盖全部型号；伺服报警码只收录了 4 家厂商的高频条目。</li>
+        <li>绝缘、压降、温升等通用判据是常用参考值，具体取值以设备手册和现行规范为准。</li>
+        <li>发现错误请到 <a href="https://github.com/hsinbsj/electrical-skills/issues">GitHub Issues</a> 反馈，注明品牌、型号和手册页（或标准号）。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>electrical-skills © 2026 hsinbsj · <a href="https://github.com/hsinbsj/electrical-skills">GitHub</a> · MIT License</p>
+    <div class="disc">免责声明：本技能包内容为通用电气工程知识的参考整理，不替代现场规程与设备手册。实际作业请以设备铭牌、现行规范与厂商手册为准；高压、带电作业须由持证人员实施。</div>
+  </div>
+</footer>
+</body>
+</html>
