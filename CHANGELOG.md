@@ -8,6 +8,13 @@
 
 - 计划：配电柜成套装配、防雷接地与等电位（见 [ROADMAP.md](ROADMAP.md)）
 
+## [0.8.9] - 2026-12-31
+
+### Fixed
+
+- `install.sh` 兼容 macOS 自带 bash 3.2：去掉关联数组 `declare -A`（平台目录改用 `case` 分支查询），`${BASH_SOURCE[0]}` 取值前临时关闭 `set -u`，避免报 `declare: -A: invalid option` 或未绑定变量导致安装中断
+- `install.sh` 管道运行（`curl ... | bash`）不再误取当前目录的 `skills/`：管道下 `BASH_SOURCE` 为空、`$0` 为 `bash`，原逻辑会把 `dirname` 解析到当前工作目录，若 cwd 恰好有 `skills/`（例如别的仓库）就会装错技能；现仅在脚本文件真实存在时使用脚本旁的 `skills/`，否则一律下载 main 分支，并按解压后的已知目录名 `electrical-skills-main/skills` 定位（不依赖 `find -maxdepth`）
+
 ## [0.8.8] - 2026-12-31
 
 ### Added
