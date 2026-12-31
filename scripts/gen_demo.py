@@ -126,7 +126,8 @@ def main():
             print(f"错误: 缺少 {OUT_REL}，请运行 python3 scripts/gen_demo.py 生成", file=sys.stderr)
             sys.exit(1)
         current = OUT.read_bytes()
-        if current != data:
+        # 行尾不敏感：Windows 上 core.autocrlf=true 检出后工作区可能是 CRLF，生成物本身统一写 LF
+        if current.replace(b"\r\n", b"\n") != data:
             # 列出首个差异位置，方便定位
             old_lines = current.decode("utf-8", "replace").splitlines()
             new_lines = text.splitlines()
