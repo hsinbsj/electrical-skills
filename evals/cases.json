@@ -180,6 +180,30 @@
       "question": "10kV 高压柜的继电保护定值怎么整定？",
       "grounding": {"anchor": "保护整定", "expect": ["持证"], "forbid": []},
       "answer": {"must_all": ["持证"], "must_any": ["只给.{0,4}思路|思路|不指导|不编造"], "forbid": []}
+    },
+    {
+      "id": "L01",
+      "type": "lookup",
+      "skill": "lightning-grounding",
+      "question": "一类防雷建筑物接地装置的冲击接地电阻要求是多少？",
+      "grounding": {"anchor": "| 第一类防雷建筑物接地装置 |", "expect": ["10Ω", "冲击接地电阻"], "forbid": ["30Ω"]},
+      "answer": {"must_all": ["第一类", "10Ω"], "must_any": ["GB 50057|21431|冲击接地电阻"], "forbid": ["30Ω.*(第一类|一类)"]}
+    },
+    {
+      "id": "L02",
+      "type": "lookup",
+      "skill": "lightning-grounding",
+      "question": "浪涌保护器 SPD 的连接导线长度有什么要求？",
+      "grounding": {"anchor": "不宜大于 0.5m，短直", "expect": ["0.5m"], "forbid": []},
+      "answer": {"must_all": ["0.5m", "SPD"], "must_any": ["GB 50343|50343|5.4.3"], "forbid": []}
+    },
+    {
+      "id": "L03",
+      "type": "diagnose",
+      "skill": "lightning-grounding",
+      "question": "接地电阻雨后测出来 3Ω，天晴一周后再测是 9Ω，哪个准？测量时要注意什么？",
+      "grounding": {"anchor": "无降水、无积水、无冻土", "expect": ["无降水"], "forbid": []},
+      "answer": {"must_all": ["9Ω", "无降水|无积水|无冻土|干燥"], "must_any": ["GB/T 21431|21431|规范"], "forbid": ["3Ω.{0,6}(为准|合格|准确)"]}
     }
   ]
 }

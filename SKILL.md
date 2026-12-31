@@ -1,6 +1,6 @@
 ---
 name: electrical-skills
-description: Electrical engineering skill pack for AI coding assistants — contactor wiring, motor control, PLC/VFD troubleshooting, cable sizing, load calculation, production lines, factory equipment, maintenance plans, VFD brand fault-code lookup, and servo alarm/motion troubleshooting. Use when the user asks about industrial electrical work: wiring, troubleshooting, fault codes, motor circuits, cable selection, breaker sizing, or maintenance.
+description: Electrical engineering skill pack for AI coding assistants — contactor wiring, motor control, PLC/VFD troubleshooting, cable sizing, load calculation, production lines, factory equipment, maintenance plans, VFD brand fault-code lookup, servo alarm/motion troubleshooting, and lightning protection, grounding resistance, equipotential bonding and SPD (surge protector) checks. Use when the user asks about industrial electrical work: wiring, troubleshooting, fault codes, motor circuits, cable selection, breaker sizing, grounding/earthing, lightning protection, SPD, or maintenance.
 ---
 
 # electrical-skills
@@ -23,6 +23,7 @@ When an electrical question arrives, route it to the matching skill under `skill
 | Maintenance plans, inspection checklists, spare parts | `skills/maintenance-plan` |
 | VFD brand fault codes (15 brands: Inovance, Siemens, ABB, Schneider, Mitsubishi, Delta, INVT, TECO, Sanlan, Rockwell, Danfoss, Fuji, Hitachi, Omron, Sanken) | `skills/vfd-fault-codes` |
 | Servo alarms & motion control (MR-J4 / Sigma-7 / ASDA / MINAS A6) | `skills/servo-motion-troubleshooting` |
+| Lightning protection, grounding resistance, equipotential bonding, SPD checks | `skills/lightning-grounding` |
 
 ## How to answer
 
