@@ -68,6 +68,19 @@ def check_frontmatter(path: Path, expected_name: str = "") -> bool:
     return True
 
 
+def check_unknown_lookup(path: Path, skill_name: str) -> None:
+    """每个技能必须包含「查不到时怎么办」小节（本地资料未覆盖时先查官方手册/国标，查不到明说未核实）。"""
+    text = path.read_text(encoding="utf-8")
+    m = re.search(r"^## 查不到时怎么办\s*$(.*?)(?=^## |\Z)", text, re.M | re.S)
+    if not m:
+        errors.append(f"{path}: 缺少「## 查不到时怎么办」小节（检索规则是每个技能的必填项）")
+        return
+    body = m.group(1)
+    for kw in ("未核实", "手册", "出处"):
+        if kw not in body:
+            errors.append(f"{path}: 「查不到时怎么办」小节缺少关键要求 '{kw}'")
+
+
 def validate():
     if not SKILLS_DIR.exists():
         errors.append(f"缺少技能目录: {SKILLS_DIR}")
@@ -81,6 +94,7 @@ def validate():
             errors.append(f"{skill_name}: 缺少 SKILL.md")
             continue
         check_frontmatter(skill_md, skill_name)
+        check_unknown_lookup(skill_md, skill_name)
         # references 非空
         refs = skill_dir / "references"
         if not refs.exists() or not any(refs.iterdir()):
