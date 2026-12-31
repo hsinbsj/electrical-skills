@@ -8,6 +8,19 @@
 
 - 计划：配电柜成套装配（照明/应急照明已交付 v0.11.0，见 [ROADMAP.md](ROADMAP.md)）
 
+## [0.13.0] - 2027-01-01
+
+### Added
+
+- **安装后标准体系选择（默认 IEC 国际，面向全球读者）**：新增 `scripts/select-standard.sh` / `select-standard.ps1`（安装末尾自动弹出，也可单独重跑）——选择 **iec（默认，直接回车）/ gb / nec / en / skip**，只向各技能 SKILL.md 顶部插入/移除体系标注块（`<!-- region-profile:start/end -->` 包裹，幂等可重跑切换），**绝不修改任何判据数值**；当前选择记录到安装目录 `electrical-skills-standards/PROFILE.md`
+- **`standards/cross-reference.md`**：国际标准 ↔ 中国标准编号对照表——只记编号对应与采用关系（采标情况均经 SAMR 官方详情页核实），不做跨体系数值换算：GB/T 16895.6-2014 等同采用（IDT）IEC 60364-5-52:2009；GB/T 14048.4-2020 / 14048.5-2017 / 14048.10-2025 均为**修改采用（MOD）**，明确"数值不能直接按 IEC 引用"；中国自有规范（照明/防雷/应急）与 NEC、EN 体系给出对照方向
+- **安装器同步 standards/**：install.sh / install.ps1 安装时把 `standards/` 复制到技能目录旁 `electrical-skills-standards/`；安装结束调用 select-standard（交互式弹菜单；`ELECTRICAL_SKILLS_PROFILE` 环境变量可静默指定）
+- **validate.py**：新增 region-profile 标注块成对性检查（start/end 成对、最多 1 对）
+
+### Fixed
+
+- **contactor-wiring 标准时效**（SAMR 核实）：GB/T 14048.10-2016 已于 2026-05-01 废止 → 引用更新为 **GB/T 14048.10-2025**（修改采用 IEC 60947-5-2:2019）；GB/T 14048.4 标注为 14048.4-2020（修改采用 IEC 60947-4-1:2018）；GB/T 14048.5 标注为 14048.5-2017 现行（14048.5-2026 已发布、2027-05-01 实施代替）；线圈电压条款号改为"对应条款"表述，避免绑定旧版条款号
+
 ## [0.12.1] - 2027-01-01
 
 ### Added

@@ -31,6 +31,22 @@ irm https://raw.githubusercontent.com/hsinbsj/electrical-skills/main/install.ps1
 ./install.sh --ref v0.12.0      # 安装指定发布版本并校验 SHA256SUMS
 ```
 
+### 安装后选择标准体系（默认 IEC 国际）
+
+仓库的判据数值按中国现行标准整理；安装结束后脚本会弹一次选择，把你要参照的**标准体系**写成各技能 SKILL.md 顶部的标注块（**直接回车 = 默认 IEC 国际参照**，面向全球读者）：
+
+```bash
+scripts/select-standard.sh                     # 交互式选择（Windows 用 scripts/select-standard.ps1）
+scripts/select-standard.sh --profile nec --yes # 非交互指定: iec / gb / nec / en / skip
+```
+
+- **iec（默认）**：等同采用 IEC 的内容（如电缆载流量 GB/T 16895.6-2014 ≡ IEC 60364-5-52:2009）数值与 IEC 一致、可直接国际参考；照明、防雷、应急照明等中国自有规范会标注"数值仅适用中国大陆"，并给出 IEC 62305 / EN 12464-1 / EN 1838 等对照方向。
+- **gb**：恢复仓库基线（全部按中国标准表述，不插标注）。
+- **nec / en**：同 iec，对照方向改为 NEC（NFPA 70）或 EN / BS 7671。
+- **skip**：什么都不改。
+
+脚本**只增删标注块，绝不修改任何判据数值**（幂等，可反复重跑切换）；编号对照与采用关系见 `standards/cross-reference.md`，本仓库不提供跨体系数值换算。安装时也会把对照表复制到技能目录旁的 `electrical-skills-standards/`（含记录当前选择的 `PROFILE.md`）。
+
 ### 手动安装（以 Claude Code 为例）
 
 ```bash
@@ -81,6 +97,7 @@ electrical-skills/
 ├── scripts/gen_demo.py         # 从故障码表生成 demo/data.js（--check 供 CI 防漂移）
 ├── scripts/lib/mdparse.py      # 共享 markdown 解析（frontmatter / 围栏代码 / 表格）
 ├── scripts/make_release_assets.sh # 生成发布资产 tar.gz/zip + SHA256SUMS
+├── standards/cross-reference.md # 国际标准↔中国标准编号对照（只记编号与采用关系，不做数值换算）
 ├── evals/                      # 行为评测：28 条用例、参考答案、静态判分与可选真模型对照
 ├── tests/                      # pytest 单元测试（mdparse 边界用例）
 ├── demo/                       # 交互式演示页（数据自动生成；expectations.json 为结构下限基线）

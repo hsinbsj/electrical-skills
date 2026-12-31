@@ -164,7 +164,30 @@ try {
             }
             $count++
         }
+        $stdSrc = if ($SkillsSrc) { Join-Path (Split-Path -Parent $SkillsSrc) "standards" } else { $null }
+        $stdDest = Join-Path $dest "electrical-skills-standards"
+        if ($DryRun) {
+            Write-Host "  [DRY-RUN] 同步 standards -> $stdDest"
+        } elseif ($stdSrc -and (Test-Path $stdSrc)) {
+            if (Test-Path $stdDest) { Remove-Item -Recurse -Force $stdDest }
+            New-Item -ItemType Directory -Force -Path $stdDest | Out-Null
+            Copy-Item -Path (Join-Path $stdSrc "*") -Destination $stdDest -Force
+        }
         if (-not $DryRun) { Write-Host "[OK] $platform -> $dest" }
+    }
+    # ---------- 标准体系选择（默认 IEC 国际参照；只改标注，绝不修改判据数值） ----------
+    if (-not $DryRun -and $SkillsSrc) {
+        $selScript = Join-Path (Split-Path -Parent $SkillsSrc) "scripts\select-standard.ps1"
+        if (Test-Path $selScript) {
+            $selArgs = @("-Scope", $Scope)
+            if ($Target -and $Target -ne "all") { $selArgs += @("-Target", $Target) }
+            if ($env:ELECTRICAL_SKILLS_PROFILE) { $selArgs += @("-Profile", $env:ELECTRICAL_SKILLS_PROFILE, "-Yes") }
+            try { & $selScript @selArgs } catch {
+                Write-Host "标准体系标注失败（可稍后手动重跑 scripts\select-standard.ps1）：$($_.Exception.Message)"
+            }
+        } else {
+            Write-Host "提示: 未找到 select-standard.ps1，跳过标准体系选择（默认参照 IEC 国际）。"
+        }
     }
     if ($DryRun) {
         Write-Host "完成（dry-run，未写入任何文件）：将安装 $count 个技能到 $($Platforms.Count) 个平台（scope=$Scope）"
