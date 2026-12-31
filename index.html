@@ -90,18 +90,20 @@ footer a{color:var(--blue);text-decoration:none}
     <h2>设计原则</h2>
     <div class="principle">
       <div class="p-item"><h4>先外后内</h4><p>默认按 电源 → 线路 → 负载 → 元器件 → 程序 的顺序排查，先查外围再动核心器件。</p></div>
-      <div class="p-item"><h4>不编造故障码</h4><p>只收录厂商公开手册里的代码；不在表内的，会要求提供品牌型号，或注明以随机手册为准。</p></div>
-      <div class="p-item"><h4>安全前置</h4><p>所有技能共用同一套安全须知：断电 → 挂牌上锁 → 验电 → 放电确认；高压和带电测量由持证人员实施。</p></div>
+      <div class="p-item"><h4>不编造故障码</h4><p>只收录厂商公开手册里的代码；表内没有的，先检索厂商官方手册或国标并标注出处，查不到就明说未核实并索要品牌型号。</p></div>
+      <div class="p-item"><h4>安全前置</h4><p>所有技能共用同一套安全须知：断电 → 挂牌上锁 → 释放储能（放电）→ 验电；高压和带电测量由持证人员实施。</p></div>
       <div class="p-item"><h4>判据带出处</h4><p>绝缘、压降、温升、保护整定等数值尽量标注标准号或厂商手册，通用经验值会明确说明是参考值。</p></div>
     </div>
     <div style="height:20px"></div>
     <div class="install">
-<span class="cmt"># 克隆仓库，把技能放进 Claude Code / Codex / Cursor / Gemini CLI / Copilot 的技能目录</span><br>
-<span class="cmd">git clone https://github.com/hsinbsj/electrical-skills.git</span><br>
-<span class="cmt"># Windows 一键安装</span><br>
-<span class="cmd">./install.ps1 -Target all -Scope user</span><br>
-<span class="cmt"># Linux / macOS 一键安装</span><br>
-<span class="cmd">./install.sh --target all --scope user</span>
+<span class="cmt"># 一行安装：下载 main 分支并复制到本机各助手技能目录</span><br>
+<span class="cmd">curl -fsSL https://raw.githubusercontent.com/hsinbsj/electrical-skills/main/install.sh | bash</span><br>
+<span class="cmt"># 克隆后安装；平台可选 claude / codex / cursor / gemini / copilot / opencode / agents</span><br>
+<span class="cmd">git clone https://github.com/hsinbsj/electrical-skills.git &amp;&amp; cd electrical-skills</span><br>
+<span class="cmt"># Linux / macOS</span><br>
+<span class="cmd">./install.sh --target all --scope user</span><br>
+<span class="cmt"># Windows</span><br>
+<span class="cmd">./install.ps1 -Target all -Scope user</span>
     </div>
   </div>
 </section>
