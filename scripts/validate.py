@@ -20,6 +20,15 @@ SKILLS_DIR = ROOT / "skills"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from lib.mdparse import split_frontmatter  # noqa: E402
 
+# Windows 下重定向/管道输出可能是 cp1252/GBK：强制 UTF-8，避免中文与 ✅ 打印崩溃（CI 与本地通用）
+if hasattr(sys.stdout, "reconfigure"):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        if sys.stderr is not None and hasattr(sys.stderr, "reconfigure"):
+            sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
 # 敏感模式：命中即告警（作为开源仓库不允许出现）
 SENSITIVE_PATTERNS = [
     (r"changtao", "作者私有标识"),
