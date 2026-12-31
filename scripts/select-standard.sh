@@ -227,13 +227,13 @@ apply_block() {
         emit(line); emit("")
         for (i = 1; i <= n; i++) emit(block[i])
         emit("")
-        inserted = 1; next
+        inserted = 1; skipblank = 1; next
       }
       if (!inserted && line ~ /^# /) {
         emit(line); emit("")
         for (i = 1; i <= n; i++) emit(block[i])
         emit("")
-        inserted = 1; next
+        inserted = 1; skipblank = 1; next
       }
       emit(line)
     }

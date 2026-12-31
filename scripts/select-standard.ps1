@@ -128,26 +128,30 @@ if (-not $Profile) {
     if ($Yes) {
         $Profile = "iec"
         Write-Host "未指定 -Profile，采用默认体系: iec（IEC 国际参照）"
-    } elseif ([Environment]::UserInteractive) {
-        Write-Host ""
-        Write-Host "请选择判据参照的标准体系（直接回车 = 1）:"
-        Write-Host "  [1] IEC 国际（默认，全球通用）"
-        Write-Host "  [2] 中国大陆 GB（仓库基线）"
-        Write-Host "  [3] 北美 NEC / NFPA 70"
-        Write-Host "  [4] 欧洲 EN / BS 7671"
-        Write-Host "  [5] 跳过（不改动，可稍后重跑本脚本）"
-        $ans = Read-Host "选择 [1-5]"
-        switch ($ans) {
-            { $_ -eq "" -or $_ -eq "1" } { $Profile = "iec" }
-            "2" { $Profile = "gb" }
-            "3" { $Profile = "nec" }
-            "4" { $Profile = "en" }
-            "5" { Write-Host "已跳过，未做任何改动。"; exit 0 }
-            default { throw "无效选择 '$ans'" }
-        }
     } else {
-        Write-Host "提示: 非交互环境且未指定体系，跳过标准体系选择（默认参照 IEC 国际）。可重跑 scripts\select-standard.ps1 选择。"
-        exit 0
+        # [Environment]::UserInteractive 在无窗口站的宿主里也可能为 true；
+        # Read-Host 不可用（非交互宿主）时按非交互处理：跳过并提示。
+        try {
+            Write-Host ""
+            Write-Host "请选择判据参照的标准体系（直接回车 = 1）:"
+            Write-Host "  [1] IEC 国际（默认，全球通用）"
+            Write-Host "  [2] 中国大陆 GB（仓库基线）"
+            Write-Host "  [3] 北美 NEC / NFPA 70"
+            Write-Host "  [4] 欧洲 EN / BS 7671"
+            Write-Host "  [5] 跳过（不改动，可稍后重跑本脚本）"
+            $ans = Read-Host "选择 [1-5]"
+            switch ($ans) {
+                { $_ -eq "" -or $_ -eq "1" } { $Profile = "iec" }
+                "2" { $Profile = "gb" }
+                "3" { $Profile = "nec" }
+                "4" { $Profile = "en" }
+                "5" { Write-Host "已跳过，未做任何改动。"; exit 0 }
+                default { throw "无效选择 '$ans'" }
+            }
+        } catch {
+            Write-Host "提示: 非交互环境且未指定体系，跳过标准体系选择（默认参照 IEC 国际）。可重跑 scripts\select-standard.ps1 选择。"
+            exit 0
+        }
     }
 }
 

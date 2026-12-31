@@ -27,6 +27,15 @@ EXPECT = ROOT / EXPECT_REL
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from lib.mdparse import iter_tables  # noqa: E402
 
+# Windows 下重定向/管道输出可能是 cp1252/GBK：强制 UTF-8，避免中文与 ✅ 打印崩溃（CI 与本地通用）
+if hasattr(sys.stdout, "reconfigure"):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        if sys.stderr is not None and hasattr(sys.stderr, "reconfigure"):
+            sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
 
 def load_expectations():
     """从 demo/expectations.json 读取结构下限基线（缺文件或缺字段即报错，防止静默放宽）。"""

@@ -47,6 +47,8 @@ scripts/select-standard.sh --profile nec --yes # 非交互指定: iec / gb / nec
 
 脚本**只增删标注块，绝不修改任何判据数值**（幂等，可反复重跑切换）；编号对照与采用关系见 `standards/cross-reference.md`，本仓库不提供跨体系数值换算。安装时也会把对照表复制到技能目录旁的 `electrical-skills-standards/`（含记录当前选择的 `PROFILE.md`）。
 
+注意：**重装或升级会把技能文件重置为仓库基线（无标注）**，装完重跑一次 `scripts/select-standard.sh` 即可恢复所选体系。
+
 ### 手动安装（以 Claude Code 为例）
 
 ```bash
