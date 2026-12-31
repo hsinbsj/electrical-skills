@@ -101,7 +101,7 @@ electrical-skills/
 python3 scripts/validate.py
 ```
 
-检查每个技能的 frontmatter（`name`/`description`）、文件编码和敏感信息，要求 0 错误 0 警告；每次 push 和 PR 会由 GitHub Actions 自动运行。
+检查每个技能的 frontmatter（`name`/`description`）、「查不到时怎么办」必备小节、文件编码和敏感信息，要求 0 错误 0 警告；每次 push 和 PR 会由 GitHub Actions 自动运行。
 
 ## 参与
 
