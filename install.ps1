@@ -1,20 +1,24 @@
 ﻿# =============================================================
 # electrical-skills installer (Windows PowerShell)
 # Usage:
-#   .\install.ps1                       # install into every supported user-level skills directory
+#   .\install.ps1                       # install into platforms that already exist on this machine
 #   .\install.ps1 -Target claude        # install for claude only
 #   .\install.ps1 -Scope project        # install into the current project
-# One-liner (outside a clone the script downloads the main branch by itself):
+#   .\install.ps1 -DryRun               # show what would be done, touch nothing
+#   .\install.ps1 -Ref v0.11.2          # install a tagged release (verifies SHA256SUMS)
+# One-liner (outside a clone the script downloads the ref by itself):
 #   irm https://raw.githubusercontent.com/hsinbsj/electrical-skills/main/install.ps1 | iex
 # =============================================================
 param(
-    [string]$Target = "all",   # claude|codex|cursor|gemini|copilot|opencode|agents|all
-    [string]$Scope  = "user"   # user|project
+    [string]$Target = "",      # claude|codex|cursor|gemini|copilot|opencode|agents|all (空 = 自动检测已存在平台)
+    [string]$Scope  = "user",  # user|project
+    [string]$Ref    = "main",  # main 或版本标签（如 v0.11.2）
+    [switch]$DryRun,
+    [switch]$NoVerify
 )
 
 $ErrorActionPreference = "Stop"
 $RepoSlug = "hsinbsj/electrical-skills"
-$Branch   = "main"
 $ScriptDir = if ($PSScriptRoot) { $PSScriptRoot } else { (Get-Location).Path }
 $SkillsSrc = Join-Path $ScriptDir "skills"
 $HomeDir = if ($env:USERPROFILE) { $env:USERPROFILE } else { $HOME }
@@ -41,17 +45,64 @@ $ProjectDirs = @{
 
 function Get-SkillsFromGitHub {
     $ProgressPreference = "SilentlyContinue"
-    $url = "https://github.com/$RepoSlug/archive/refs/heads/$Branch.zip"
+    $isTag = $Ref -match '^v\d'
+    $zipName = "electrical-skills-$Ref.zip"
+    if ($isTag) {
+        $url = "https://github.com/$RepoSlug/releases/download/$Ref/$zipName"
+    } else {
+        $url = "https://github.com/$RepoSlug/archive/refs/heads/$Ref.zip"
+    }
     $tmp = Join-Path ([System.IO.Path]::GetTempPath()) ("electrical-skills-" + [Guid]::NewGuid().ToString("N"))
     New-Item -ItemType Directory -Force -Path $tmp | Out-Null
     $zip = Join-Path $tmp "repo.zip"
-    Write-Host "本地未找到 skills/ 目录（可能是管道方式运行），下载 $Branch 分支源码……"
+    Write-Host "本地未找到 skills/ 目录（可能是管道方式运行），下载 $Ref 源码……"
     try {
         Invoke-WebRequest -Uri $url -OutFile $zip -UseBasicParsing
-        Expand-Archive -Path $zip -DestinationPath $tmp -Force
     } catch {
         Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue
         throw "下载失败: $($_.Exception.Message)。可先 git clone https://github.com/$RepoSlug.git 后在仓库目录运行 .\install.ps1"
+    }
+
+    if ($isTag) {
+        if ($NoVerify) {
+            Write-Host "警告: 已指定 -NoVerify，跳过 $Ref 的 SHA256 校验"
+        } else {
+            $sumsUrl = "https://github.com/$RepoSlug/releases/download/$Ref/SHA256SUMS"
+            $sumsPath = Join-Path $tmp "SHA256SUMS"
+            try {
+                Invoke-WebRequest -Uri $sumsUrl -OutFile $sumsPath -UseBasicParsing
+            } catch {
+                Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue
+                throw "无法获取 $Ref 的 SHA256SUMS；如确需跳过校验请加 -NoVerify"
+            }
+            $want = $null
+            foreach ($line in Get-Content -Path $sumsPath) {
+                $parts = $line.Trim() -split '\s+'
+                if ($parts.Count -ge 2 -and ($parts[1] -eq $zipName -or $parts[1] -eq "*$zipName")) {
+                    $want = $parts[0].ToLower()
+                    break
+                }
+            }
+            if (-not $want) {
+                Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue
+                throw "SHA256SUMS 中没有 $zipName 的记录"
+            }
+            $got = (Get-FileHash -Path $zip -Algorithm SHA256).Hash.ToLower()
+            if ($want -ne $got) {
+                Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue
+                throw "$zipName 校验失败（期望 $want，实际 $got），已中止安装"
+            }
+            Write-Host "校验通过: $zipName sha256=$got"
+        }
+    } else {
+        Write-Host "提示: -Ref $Ref 为主分支/非版本标签，不做校验和校验；要可复现安装请用 -Ref vX.Y.Z"
+    }
+
+    try {
+        Expand-Archive -Path $zip -DestinationPath $tmp -Force
+    } catch {
+        Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue
+        throw "源码包解压失败: $($_.Exception.Message)"
     }
     $found = $null
     foreach ($d in Get-ChildItem -Path $tmp -Directory) {
@@ -67,7 +118,22 @@ function Get-SkillsFromGitHub {
 }
 
 $Platforms = @("claude","codex","cursor","gemini","copilot","opencode","agents")
-if ($Target -ne "all") {
+if ($Target -eq "") {
+    # 默认：只装本机已存在的平台目录（判断其父目录是否存在，如 ~/.claude）
+    $detected = @()
+    foreach ($p in $Platforms) {
+        $d = if ($Scope -eq "project") { $ProjectDirs[$p] } else { $UserDirs[$p] }
+        $parent = Split-Path -Parent $d
+        if ($parent -and (Test-Path $parent)) { $detected += $p }
+    }
+    if ($detected.Count -gt 0) {
+        $Platforms = $detected
+        Write-Host "检测到已安装平台: $($Platforms -join ', ')（可用 -Target 指定其他平台，-Target all 装全部）"
+    } else {
+        $Platforms = @("agents")
+        Write-Host "未检测到已安装的 AI 助手平台目录，默认安装到通用 agents 目录；如需其他平台请用 -Target 指定"
+    }
+} elseif ($Target -ne "all") {
     if (-not $UserDirs.ContainsKey($Target)) {
         throw "未知平台 '$Target'，可选: $($Platforms -join ', ')"
     }
@@ -82,18 +148,30 @@ try {
     $count = 0
     foreach ($platform in $Platforms) {
         $dest = if ($Scope -eq "project") { $ProjectDirs[$platform] } else { $UserDirs[$platform] }
-        New-Item -ItemType Directory -Force -Path $dest | Out-Null
+        if ($DryRun) {
+            Write-Host "[DRY-RUN] $platform -> $dest"
+        } else {
+            New-Item -ItemType Directory -Force -Path $dest | Out-Null
+        }
         Get-ChildItem -Path $SkillsSrc -Directory | ForEach-Object {
             $target = Join-Path $dest $_.Name
-            # 覆盖旧版本：先移除已安装的同名技能目录，避免重复安装嵌套或残留旧文件
-            if (Test-Path $target) { Remove-Item -Recurse -Force $target }
-            Copy-Item -Recurse -Force $_.FullName $target
+            if ($DryRun) {
+                Write-Host "  [DRY-RUN] 同步技能 $($_.Name)（先清理旧目录再复制）"
+            } else {
+                # 幂等安装：先移除已安装的同名技能目录，再整目录复制，避免残留旧文件或嵌套
+                if (Test-Path $target) { Remove-Item -Recurse -Force $target }
+                Copy-Item -Recurse -Force $_.FullName $target
+            }
             $count++
         }
-        Write-Host "[OK] $platform -> $dest"
+        if (-not $DryRun) { Write-Host "[OK] $platform -> $dest" }
     }
-    Write-Host "完成：共安装 $count 个技能到 $($Platforms.Count) 个平台（scope=$Scope）"
-    Write-Host "提示：若目标工具未立即识别新技能，重启该工具会话即可。"
+    if ($DryRun) {
+        Write-Host "完成（dry-run，未写入任何文件）：将安装 $count 个技能到 $($Platforms.Count) 个平台（scope=$Scope）"
+    } else {
+        Write-Host "完成：共安装 $count 个技能到 $($Platforms.Count) 个平台（scope=$Scope）"
+        Write-Host "提示：若目标工具未立即识别新技能，重启该工具会话即可。"
+    }
 }
 finally {
     if ($TempRoot -and (Test-Path $TempRoot)) {

@@ -2,18 +2,23 @@
 # =============================================================
 # electrical-skills installer (bash / macOS / Linux / Git Bash)
 # Usage:
-#   ./install.sh                 # install into every supported user-level skills directory
-#   ./install.sh --target claude # install for one target (claude/codex/cursor/gemini/copilot/opencode/agents/all)
-#   ./install.sh --scope project # user (default) or project
-# One-liner (outside a clone the script downloads the main branch by itself):
+#   ./install.sh                    # install into platforms that already exist on this machine
+#   ./install.sh --target claude    # install for one target (claude/codex/cursor/gemini/copilot/opencode/agents/all)
+#   ./install.sh --scope project    # user (default) or project
+#   ./install.sh --dry-run          # show what would be done, touch nothing
+#   ./install.sh --ref v0.11.2      # install a tagged release (verifies SHA256SUMS)
+#   ./install.sh --ref main         # install current main branch (no checksum: moving target)
+# One-liner (outside a clone the script downloads the ref by itself):
 #   curl -fsSL https://raw.githubusercontent.com/hsinbsj/electrical-skills/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/hsinbsj/electrical-skills/main/install.sh | bash -s -- --ref v0.11.2
 # Compatible with bash 3.2 (stock macOS): no associative arrays, no ${BASH_SOURCE[0]} under set -u.
 # =============================================================
 set -euo pipefail
 
 REPO_SLUG="hsinbsj/electrical-skills"
-BRANCH="main"
-TARBALL_NAME="electrical-skills-${BRANCH}"
+REF="main"
+DRY_RUN=0
+NO_VERIFY=0
 
 HOME_DIR="${HOME:-$USERPROFILE}"
 TMP_DIR=""
@@ -73,6 +78,14 @@ project_dir_for() {
   esac
 }
 
+dir_for() {
+  if [[ "$SCOPE" == "project" ]]; then
+    project_dir_for "$1"
+  else
+    user_dir_for "$1"
+  fi
+}
+
 is_platform() {
   local p
   for p in "${PLATFORMS[@]}"; do
@@ -81,7 +94,7 @@ is_platform() {
   return 1
 }
 
-TARGET="${TARGET:-all}"
+TARGET=""
 SCOPE="${SCOPE:-user}"
 
 # ---------- 参数解析 ----------
@@ -93,8 +106,18 @@ while [[ $# -gt 0 ]]; do
     --scope)
       if [[ $# -lt 2 ]]; then echo "错误: --scope 需要一个参数" >&2; exit 1; fi
       SCOPE="$2"; shift 2 ;;
+    --ref)
+      if [[ $# -lt 2 ]]; then echo "错误: --ref 需要一个参数（如 v0.11.2 或 main）" >&2; exit 1; fi
+      REF="$2"; shift 2 ;;
+    --dry-run)
+      DRY_RUN=1; shift ;;
+    --no-verify)
+      NO_VERIFY=1; shift ;;
     -h|--help)
-      echo "用法: ./install.sh [--target claude|codex|cursor|gemini|copilot|opencode|agents|all] [--scope user|project]"
+      echo "用法: ./install.sh [--target claude|codex|cursor|gemini|copilot|opencode|agents|all] [--scope user|project] [--ref <tag|main>] [--dry-run] [--no-verify]"
+      echo "  不指定 --target 时，只安装到本机已存在的平台目录；一个都没有时回退到通用 agents 目录。"
+      echo "  --ref vX.Y.Z 安装指定发布版本（下载 release 资产并校验 SHA256SUMS）；--ref main 安装主分支最新。"
+      echo "  --dry-run 只打印将执行的操作，不写任何文件。"
       echo "也可通过管道运行（无需先克隆）: curl -fsSL https://raw.githubusercontent.com/$REPO_SLUG/main/install.sh | bash -s -- --target claude"
       exit 0 ;;
     *)
@@ -109,12 +132,35 @@ case "$SCOPE" in
   *) echo "错误: --scope 只接受 user 或 project，当前为 '$SCOPE'" >&2; exit 1 ;;
 esac
 
-# ---------- 通过管道运行时，下载 main 分支源码 ----------
+sha256_of() {
+  # $1 = 文件路径；输出小写十六进制摘要
+  if command -v sha256sum >/dev/null 2>&1; then
+    sha256sum "$1" | awk '{print $1}'
+  elif command -v shasum >/dev/null 2>&1; then
+    shasum -a 256 "$1" | awk '{print $1}'
+  else
+    echo "错误: 需要 sha256sum 或 shasum 校验下载包" >&2
+    return 1
+  fi
+}
+
+# ---------- 通过管道运行时，下载指定 ref 源码 ----------
 download_skills() {
-  local url="https://github.com/${REPO_SLUG}/archive/refs/heads/${BRANCH}.tar.gz"
-  local found=""
+  local is_tag=0
+  case "$REF" in
+    v[0-9]*) is_tag=1 ;;
+  esac
+
+  local tarball="electrical-skills-${REF}.tar.gz"
+  local url
+  if [[ "$is_tag" == "1" ]]; then
+    url="https://github.com/${REPO_SLUG}/releases/download/${REF}/${tarball}"
+  else
+    url="https://github.com/${REPO_SLUG}/archive/refs/heads/${REF}.tar.gz"
+  fi
+
   TMP_DIR="$(mktemp -d)"
-  echo "未在本地仓库目录运行（管道方式或脚本旁无 skills/），下载 ${BRANCH} 分支源码……" >&2
+  echo "未在本地仓库目录运行（管道方式或脚本旁无 skills/），下载 ${REF} 源码……" >&2
   # 在临时目录内用相对文件名调用 curl/tar，避免 Git Bash 下绝对路径被转换成 C:/... 导致 tar 解析失败
   pushd "$TMP_DIR" >/dev/null
   if command -v curl >/dev/null 2>&1; then
@@ -126,14 +172,47 @@ download_skills() {
     echo "错误: 需要 curl 或 wget 才能下载仓库；或先 git clone https://github.com/${REPO_SLUG}.git 后在仓库目录运行 ./install.sh" >&2
     exit 1
   fi
+
+  # 发布版本强制校验 SHA256SUMS；主分支是移动目标，仅提示不校验
+  if [[ "$is_tag" == "1" ]]; then
+    if [[ "$NO_VERIFY" == "1" ]]; then
+      echo "警告: 已指定 --no-verify，跳过 ${REF} 的 SHA256 校验" >&2
+    else
+      local sums_url="https://github.com/${REPO_SLUG}/releases/download/${REF}/SHA256SUMS"
+      if command -v curl >/dev/null 2>&1; then
+        curl -fsSL "$sums_url" -o SHA256SUMS || { popd >/dev/null; echo "错误: 无法获取 ${REF} 的 SHA256SUMS；如确需跳过校验请加 --no-verify" >&2; exit 1; }
+      else
+        wget -qO SHA256SUMS "$sums_url" || { popd >/dev/null; echo "错误: 无法获取 ${REF} 的 SHA256SUMS；如确需跳过校验请加 --no-verify" >&2; exit 1; }
+      fi
+      local want got
+      want="$(awk -v f="$tarball" '$2==f || $2=="*"f {print $1; exit}' SHA256SUMS)"
+      if [[ -z "$want" ]]; then
+        popd >/dev/null
+        echo "错误: SHA256SUMS 中没有 ${tarball} 的记录" >&2
+        exit 1
+      fi
+      got="$(sha256_of repo.tar.gz)"
+      if [[ "$want" != "$got" ]]; then
+        popd >/dev/null
+        echo "错误: ${tarball} 校验失败（期望 $want，实际 $got），已中止安装" >&2
+        exit 1
+      fi
+      echo "校验通过: ${tarball} sha256=$got" >&2
+    fi
+  else
+    echo "提示: --ref ${REF} 为主分支/非版本标签，不做校验和校验；要可复现安装请用 --ref vX.Y.Z" >&2
+  fi
+
   if ! tar -xzf repo.tar.gz; then
     popd >/dev/null
     echo "错误: 源码包解压失败" >&2
     exit 1
   fi
   popd >/dev/null
-  if [[ -d "$TMP_DIR/$TARBALL_NAME/skills" ]]; then
-    found="$TMP_DIR/$TARBALL_NAME/skills"
+
+  local found=""
+  if [[ -d "$TMP_DIR/electrical-skills-${REF}/skills" ]]; then
+    found="$TMP_DIR/electrical-skills-${REF}/skills"
   else
     # 兜底：不依赖 find -maxdepth（部分老版本 find 不支持）
     for d in "$TMP_DIR"/*/skills; do
@@ -152,33 +231,62 @@ if [[ -z "$SKILLS_SRC" || ! -d "$SKILLS_SRC" ]]; then
   download_skills
 fi
 
-# 平台列表
-if [[ "$TARGET" != "all" ]]; then
+# ---------- 确定安装目标 ----------
+if [[ -n "$TARGET" && "$TARGET" != "all" ]]; then
   if ! is_platform "$TARGET"; then
     echo "错误: 未知平台 '$TARGET'，可选: ${PLATFORMS[*]} / all" >&2
     exit 1
   fi
   PLATFORMS=("$TARGET")
+elif [[ -z "$TARGET" ]]; then
+  # 默认：只装本机已存在的平台目录（判断其父目录是否存在，如 ~/.claude）
+  DETECTED=()
+  for p in "${PLATFORMS[@]}"; do
+    d="$(dir_for "$p")"
+    parent="$(dirname "$d")"
+    if [[ -d "$parent" ]]; then
+      DETECTED+=("$p")
+    fi
+  done
+  if [[ ${#DETECTED[@]} -gt 0 ]]; then
+    PLATFORMS=("${DETECTED[@]}")
+    echo "检测到已安装平台: ${PLATFORMS[*]}（可用 --target 指定其他平台，--target all 装全部）"
+  else
+    PLATFORMS=(agents)
+    echo "未检测到已安装的 AI 助手平台目录，默认安装到通用 agents 目录；如需其他平台请用 --target 指定" >&2
+  fi
 fi
+# TARGET=all 时保持 PLATFORMS 全量
 
 # ---------- 安装 ----------
 installed_count=0
 for platform in "${PLATFORMS[@]}"; do
-  if [[ "$SCOPE" == "project" ]]; then
-    dest="$(project_dir_for "$platform")"
+  dest="$(dir_for "$platform")"
+  if [[ "$DRY_RUN" == "1" ]]; then
+    echo "[DRY-RUN] $platform -> $dest"
   else
-    dest="$(user_dir_for "$platform")"
+    mkdir -p "$dest"
   fi
-  mkdir -p "$dest"
   for skill_dir in "$SKILLS_SRC"/*/; do
     skill_name="$(basename "$skill_dir")"
-    # 复制目录内容而不是目录本身：重复安装时覆盖同名文件，不会产生 <skill>/<skill>/ 嵌套
-    mkdir -p "$dest/$skill_name"
-    cp -R "$skill_dir"/. "$dest/$skill_name"/
+    # 幂等安装：先删旧目录再整目录复制，避免升级后残留已删除的旧文件（如旧的 references/）
+    if [[ "$DRY_RUN" == "1" ]]; then
+      echo "  [DRY-RUN] 同步技能 $skill_name（先清理旧目录再复制）"
+    else
+      rm -rf -- "$dest/$skill_name"
+      mkdir -p "$dest/$skill_name"
+      cp -R "$skill_dir"/. "$dest/$skill_name"/
+    fi
     installed_count=$((installed_count + 1))
   done
-  echo "[OK] $platform -> $dest"
+  if [[ "$DRY_RUN" != "1" ]]; then
+    echo "[OK] $platform -> $dest"
+  fi
 done
 
-echo "完成：共安装 ${installed_count} 个技能到 ${#PLATFORMS[@]} 个平台（scope=$SCOPE）"
-echo "提示：若目标工具未立即识别新技能，重启该工具会话即可。"
+if [[ "$DRY_RUN" == "1" ]]; then
+  echo "完成（dry-run，未写入任何文件）：将安装 ${installed_count} 个技能到 ${#PLATFORMS[@]} 个平台（scope=$SCOPE）"
+else
+  echo "完成：共安装 ${installed_count} 个技能到 ${#PLATFORMS[@]} 个平台（scope=$SCOPE）"
+  echo "提示：若目标工具未立即识别新技能，重启该工具会话即可。"
+fi
