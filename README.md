@@ -1,0 +1,111 @@
+# electrical-skills
+
+面向工业电气工控场景的 [Agent Skills](https://agentskills.io) 技能包：把接触器接线、电机控制、PLC/变频器排障、电缆选型、负荷计算、变频器故障码、伺服排障等日常问题的排查步骤、判据和安全注意事项，整理成 AI 助手可直接加载的 Markdown 技能。
+
+内容整理自公开的国家标准（GB 系列）、IEC 标准和主流厂商公开手册，适合作为排查思路和速查资料使用。**未经逐条现场验证**，现场实施请以设备铭牌、现行规范和厂商手册为准（见 [DISCLAIMER.md](DISCLAIMER.md)）。
+
+## 安装
+
+### 一行安装
+
+bash / macOS / Linux / Git Bash：
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/hsinbsj/electrical-skills/main/install.sh | bash
+```
+
+Windows PowerShell：
+
+```powershell
+irm https://raw.githubusercontent.com/hsinbsj/electrical-skills/main/install.ps1 | iex
+```
+
+安装脚本会自动检测本机已装的 AI 助手（Claude Code / Codex / Cursor / Gemini CLI / Copilot / OpenCode），把 `skills/` 下的技能复制到对应的用户级技能目录：
+
+```bash
+./install.sh --target claude    # 只装某一个平台
+./install.sh --scope project    # 装到当前项目目录
+```
+
+### 手动安装（以 Claude Code 为例）
+
+```bash
+git clone https://github.com/hsinbsj/electrical-skills.git
+cp -r electrical-skills/skills/* ~/.claude/skills/
+```
+
+装好后直接在 Agent 里问电气问题即可，例如"星三角降压启动怎么接线"、"汇川 MD500 报 Err02 怎么查"。
+
+## 演示
+
+![演示：在 Agent 里提问后自动加载 contactor-wiring、motor-control、plc-vfd-troubleshooting 三个技能](assets/demo.gif)
+
+## 技能列表
+
+| 技能 | 覆盖内容 |
+|---|---|
+| `contactor-wiring` | 交流/直流接触器选型、自锁与互锁回路、时间/速度继电器、按钮与行程开关 |
+| `motor-control` | 正反转、星三角、制动、软启动、电阻降压、控制回路端子号 |
+| `plc-vfd-troubleshooting` | PLC 与变频器故障隔离、指示灯判读、I/O 与通讯故障、干扰处理 |
+| `power-calculation` | 配电室负荷计算、需要系数法、变压器容量、功率因数补偿 |
+| `cable-sizing` | 电流计算、线径选择、断路器与接触器配合、压降校验、桥架走线 |
+| `production-lines` | 焊装/总装/分拣/机器人产线的停机定位思路 |
+| `factory-equipment` | 电焊机、角磨机、砂轮机、锯床、机床及通用维修流程 |
+| `maintenance-plan` | 保养周期表、巡检表模板、故障台账、备件清单 |
+| `vfd-fault-codes` | 15 个主流品牌的变频器故障码整理（汇川/西门子/ABB/施耐德/三菱/台达/英威腾/东元/森兰/Rockwell/丹佛斯/富士/日立/欧姆龙/三垦）、排查方向与复位方式 |
+| `servo-motion-troubleshooting` | 伺服报警五分类定位、位置偏差、原点回归、增益震荡、抱闸时序、再生电阻、电子齿轮比；三菱 MR-J4、安川 Σ-7、台达 ASDA、松下 MINAS A6 的常见报警码 |
+
+## 目录结构
+
+```
+electrical-skills/
+├── SKILL.md                    # 仓库级入口与技能路由
+├── skills/<skill-name>/
+│   ├── SKILL.md                # 触发场景、排查顺序、判据
+│   └── references/
+│       ├── safety.md           # 各技能共用的安全须知
+│       └── <topic>.md          # 品牌表、判据表等详细资料
+├── scripts/validate.py         # 仓库校验脚本
+├── scripts/make_demo_gif.py    # 演示动画生成脚本
+└── assets/                     # demo.gif
+```
+
+## 兼容性
+
+| 平台 | 加载方式 | 说明 |
+|---|---|---|
+| Claude Code | `~/.claude/skills/` 或项目 `.claude/skills/` | 自动发现 |
+| Codex CLI | `~/.codex/skills/` 或项目 `.codex/skills/` | 自动发现 |
+| Cursor | `~/.cursor/skills/` | 新版支持 |
+| Gemini CLI | `~/.gemini/skills/` | 自动发现 |
+| GitHub Copilot | `~/.copilot/skills/` | 支持 Agent Skills 的版本 |
+| OpenCode | `~/.config/opencode/skills/` | 自动发现 |
+
+## 安全说明
+
+- 所有技能共用同一套 `references/safety.md`：作业前断电 → 挂牌上锁 → 验电 → 放电确认；高压、带电测量、配电改造等由持证人员实施。
+- 排查顺序默认"先外后内"：电源 → 线路 → 负载 → 元器件 → 程序。
+- 不编造参数：厂商相关的故障码、参数如果不在参考资料内，技能会要求提供品牌型号，或直接说明以随机手册为准。
+
+## 适用范围与已知限制
+
+- 内容是公开手册和国标的整理稿，**不是逐条经过现场专家审校**；个别品牌、机型（尤其是小众系列和固件子码）可能缺失或随版本变化。
+- 变频器故障码表覆盖 15 个品牌的高频代码，不保证覆盖全部型号；伺服报警码只收录了三菱 MR-J4、安川 Σ-7、台达 ASDA、松下 MINAS A6 四家的高频条目，汇川、西门子 V90 等只给查码路径。
+- 绝缘、压降、温升这类通用判据给的是常用参考值；具体取值以设备手册和现行规范为准。
+- 发现错误欢迎提 [Issue](https://github.com/hsinbsj/electrical-skills/issues)，注明品牌、型号和手册页（或标准号），修正会记入 [CHANGELOG.md](CHANGELOG.md)。
+
+## 校验
+
+```bash
+python3 scripts/validate.py
+```
+
+检查每个技能的 frontmatter（`name`/`description`）、文件编码和敏感信息，要求 0 错误 0 警告；每次 push 和 PR 会由 GitHub Actions 自动运行。
+
+## 参与
+
+欢迎补充故障案例、修正判据、新增技能，详见 [CONTRIBUTING.md](CONTRIBUTING.md)。计划放在 [ROADMAP.md](ROADMAP.md)，改动记录在 [CHANGELOG.md](CHANGELOG.md)。
+
+## 许可
+
+MIT，见 [LICENSE](LICENSE)。使用前请阅读 [DISCLAIMER.md](DISCLAIMER.md)。
