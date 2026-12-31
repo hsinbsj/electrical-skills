@@ -15,6 +15,7 @@
   python scripts/audit_claims.py                 # 控制台汇总
   python scripts/audit_claims.py --list none     # 列出无出处条目
   python scripts/audit_claims.py --out ../claims-audit.md
+  python scripts/audit_claims.py --strict          # CI 模式：仅文件级或全篇无出处均非零退出
 """
 import argparse
 import glob
@@ -136,6 +137,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--list", choices=["none", "file", "section"], default=None)
     ap.add_argument("--out", default=None)
+    ap.add_argument("--strict", action="store_true",
+                    help="CI 模式：仅文件级出处或全篇无出处的条数不为 0 时退出码 1")
     args = ap.parse_args()
 
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -200,6 +203,15 @@ def main():
             for rel, idx, tier, line in detail:
                 fh.write(f"- `{rel}:{idx}` [{tier}] {line}\n")
         print(f"\n已写出 {args.out}")
+
+    if args.strict:
+        bad = totals["file"] + totals["none"]
+        if bad:
+            print("[strict] FAIL: file-level %d, unsourced %d (both must be 0)"
+                  % (totals["file"], totals["none"]))
+            print("hint: cite standard/manual/section on the line, or declare it as experience")
+            sys.exit(1)
+        print("[strict] OK: file-level 0, unsourced 0")
 
 
 if __name__ == "__main__":
