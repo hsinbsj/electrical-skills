@@ -8,6 +8,20 @@
 
 - 计划：配电柜成套装配、照明/应急照明回路设计（见 [ROADMAP.md](ROADMAP.md)）
 
+## [0.10.0] - 2027-01-01
+
+### Added
+
+- 交互式演示页 `demo/index.html`（[在线试玩](https://hsinbsj.github.io/electrical-skills/demo/)）：变频器故障码速查，支持按故障码 / 关键词 / 品牌筛选与命中高亮，附常用码示例、查码四步、安全红线；表内查不到时展示技能里的「查不到时怎么办」规则（不猜、先查官方手册、查不到明说未核实）
+- `demo/data.js` 由 `scripts/gen_demo.py` 从 `skills/vfd-fault-codes/references/vfd-fault-codes.md` 的 19 张表、494 条记录（15 个品牌）直接生成，与技能内容逐字一致；`--check` 模式供 CI 做漂移门禁
+- CI 新增 `python3 scripts/gen_demo.py --check` 步骤：故障码表改动后未重新生成 `demo/data.js` 即失败
+
+### Changed
+
+- README「演示」小节新增在线试玩入口，目录结构、校验清单、CONTRIBUTING 同步补充演示页与数据生成命令；修正 workflow 注释里的评测条数（22 → 25）
+- `scripts/validate.py` 的敏感信息扫描范围加入 `.html` / `.js`，交互演示页同样受检
+- 落地页新增「在线试玩：故障码速查」按钮
+
 ## [0.9.0] - 2027-01-01
 
 ### Added

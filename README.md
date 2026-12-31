@@ -40,6 +40,8 @@ cp -r electrical-skills/skills/* ~/.claude/skills/
 
 ![演示：在 Agent 里提问后自动加载 contactor-wiring、motor-control、plc-vfd-troubleshooting 三个技能](assets/demo.gif)
 
+在线试玩（不需要安装、不需要 API key）：**[变频器故障码速查演示](https://hsinbsj.github.io/electrical-skills/demo/)** —— 15 个品牌、19 张表、494 条故障码，可按代码 / 关键词 / 品牌筛选，查不到时页面会展示技能里的「查不到时怎么办」规则。演示数据由 `scripts/gen_demo.py` 从 `skills/vfd-fault-codes/references/vfd-fault-codes.md` 自动生成，CI 校验与源文件同步，所以页面上看到的就是技能里的内容。
+
 ## 技能列表
 
 | 技能 | 覆盖内容 |
@@ -68,7 +70,9 @@ electrical-skills/
 │       └── <topic>.md          # 品牌表、判据表等详细资料
 ├── scripts/validate.py         # 仓库校验脚本
 ├── scripts/audit_claims.py     # 数值判据出处审计脚本
+├── scripts/gen_demo.py         # 从故障码表生成 demo/data.js（--check 供 CI 防漂移）
 ├── evals/                      # 行为评测：25 条用例、参考答案与运行脚本
+├── demo/                       # 交互式演示页（故障码速查，数据自动生成）
 ├── scripts/make_demo_gif.py    # 演示动画生成脚本
 └── assets/                     # demo.gif
 ```
@@ -105,13 +109,15 @@ electrical-skills/
 ```bash
 python3 scripts/validate.py
 python3 scripts/audit_claims.py --strict
+python3 scripts/gen_demo.py --check
 python3 evals/run_eval.py
 ```
 
 - `validate.py`：检查每个技能的 frontmatter（`name`/`description`）、「查不到时怎么办」必备小节、文件编码和敏感信息，要求 0 错误 0 警告。
 - `audit_claims.py --strict`：扫描 11 个 `SKILL.md` 和全部 `references/*.md` 中的数值判据，要求每条都带出处（行内标准号 / 手册名 / 章节，或所在小节的标题、表前引导语带出处），或明确标为「经验 / 以手册为准」；「仅文件级出处」（只在文末「资料来源」列了手册）和「全篇无出处」都算失败。本地可加 `--list none` 看明细、`--out report.md` 导出报告。
+- `gen_demo.py --check`：校验 `demo/data.js` 与变频器故障码参考资料一致（19 张表 / 494 条），防止演示页数据漂移；改动故障码表后运行 `python3 scripts/gen_demo.py` 重新生成即可。
 
-三个脚本（含行为评测）在每次 push 和 PR 时由 GitHub Actions 自动运行，任一失败即标红。
+以上脚本（含演示数据检查与行为评测）在每次 push 和 PR 时由 GitHub Actions 自动运行，任一失败即标红。
 
 ## 评测（行为评测）
 
