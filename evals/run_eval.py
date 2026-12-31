@@ -32,6 +32,9 @@ ROOT = Path(__file__).resolve().parent.parent
 EVALS = ROOT / "evals"
 SKILLS = ROOT / "skills"
 
+sys.path.insert(0, str(ROOT / "scripts"))
+from lib.mdparse import iter_lines  # noqa: E402
+
 
 def skill_files(skill: str):
     d = SKILLS / skill
@@ -43,7 +46,8 @@ def skill_files(skill: str):
 
 
 def read_lines(path: Path):
-    return path.read_text(encoding="utf-8").splitlines()
+    """返回 [(原始行号, 行文本)]，统一跳过 YAML frontmatter。"""
+    return list(iter_lines(path.read_text(encoding="utf-8"), skip_frontmatter=True))
 
 
 def check_grounding(case: dict):
@@ -54,7 +58,7 @@ def check_grounding(case: dict):
 
     for tok in g.get("absent", []):
         for f, lines in texts:
-            for i, line in enumerate(lines, 1):
+            for i, line in lines:
                 if tok in line:
                     problems.append(
                         f"absent token {tok!r} 出现在 {f.relative_to(ROOT)}:{i}"
@@ -64,7 +68,7 @@ def check_grounding(case: dict):
         anchor = g["anchor"]
         hits = []
         for f, lines in texts:
-            for i, line in enumerate(lines, 1):
+            for i, line in lines:
                 if anchor in line:
                     hits.append((f, i, line))
         if not hits:

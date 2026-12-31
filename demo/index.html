@@ -44,6 +44,7 @@ select:focus{outline:1px solid var(--blue);border-color:var(--blue)}
 #clear:hover{color:var(--text);border-color:var(--blue)}
 
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.recent-label{color:var(--muted);font-size:13px;align-self:center}
 .chip{background:var(--panel);border:1px solid var(--border);border-radius:999px;color:var(--muted);font-size:13px;padding:4px 12px;cursor:pointer;font-family:inherit}
 .chip:hover{color:var(--text);border-color:var(--blue)}
 .chip .k{color:var(--blue);font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
@@ -110,6 +111,7 @@ footer a{color:var(--blue)}
     </div>
 
     <div class="chips" id="chips" aria-label="常用示例"></div>
+    <div class="chips" id="recent" aria-label="最近查询" hidden></div>
 
     <p class="count" id="count" aria-live="polite"></p>
 
@@ -155,6 +157,7 @@ footer a{color:var(--blue)}
   var DATA = window.ELECTRICAL_DEMO;
   var $ = function (id) { return document.getElementById(id); };
   var LIMIT = 100;
+  var recTimer = null;
 
   if (!DATA || !DATA.tables || !DATA.tables.length) {
     $("hint").hidden = true;
@@ -217,6 +220,50 @@ footer a{color:var(--blue)}
     chipsEl.appendChild(btn);
   });
 
+  // 最近查询：只写本机 localStorage（无网络请求、无个人信息），方便复测高频词
+  var RECENT_KEY = "es_recent_v1";
+  var RECENT_MAX = 8;
+  var recentEl = $("recent");
+  function loadRecent() {
+    try {
+      var arr = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]");
+      return Array.isArray(arr) ? arr.filter(function (x) { return typeof x === "string" && x; }).slice(0, RECENT_MAX) : [];
+    } catch (e) { return []; }
+  }
+  function saveRecent(list) {
+    try { localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, RECENT_MAX))); } catch (e) { /* 隐私模式或 file:// 受限时静默 */ }
+  }
+  function pushRecent(q) {
+    if (!q || q.length < 2) return;
+    var list = loadRecent().filter(function (x) { return x !== q; });
+    list.unshift(q);
+    saveRecent(list);
+    renderRecent();
+  }
+  function renderRecent() {
+    var list = loadRecent();
+    recentEl.innerHTML = "";
+    if (!list.length) { recentEl.hidden = true; return; }
+    recentEl.hidden = false;
+    var label = document.createElement("span");
+    label.className = "recent-label";
+    label.textContent = "最近查过：";
+    recentEl.appendChild(label);
+    list.forEach(function (q) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "chip";
+      btn.textContent = q;
+      btn.addEventListener("click", function () {
+        $("q").value = q;
+        brandSel.value = "";
+        render();
+        $("q").focus();
+      });
+      recentEl.appendChild(btn);
+    });
+  }
+
   var ESC = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
   function esc(s) {
     return String(s).replace(/[&<>"']/g, function (ch) { return ESC[ch]; });
@@ -269,6 +316,12 @@ footer a{color:var(--blue)}
     var raw = $("q").value.trim();
     var brand = brandSel.value;
     var terms = raw.toLowerCase().split(/\s+/).filter(Boolean);
+
+    // 输入停顿后记录最近查询（防抖，避免逐字入库）
+    if (recTimer) clearTimeout(recTimer);
+    if (raw.length >= 2 && terms.length) {
+      recTimer = setTimeout(function () { pushRecent(raw); }, 700);
+    }
 
     var matched = entries.filter(function (e) {
       if (brand && e.brand !== brand) return false;
@@ -333,6 +386,7 @@ footer a{color:var(--blue)}
     $("q").focus();
   });
 
+  renderRecent();
   render();
 })();
 </script>

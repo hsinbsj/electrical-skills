@@ -8,6 +8,29 @@
 
 - 计划：配电柜成套装配（照明/应急照明已交付 v0.11.0，见 [ROADMAP.md](ROADMAP.md)）
 
+## [0.12.1] - 2027-01-01
+
+### Added
+
+- **单一真源**：`shared/safety.md` 作为安全红线唯一真源（合并原 3 份分叉的照明/防雷/伺服专项红线），`scripts/sync_shared.py --check` 接入 CI，12 个技能的 `references/safety.md` 不一致即标红
+- **`manifest.json`**：机器可读技能元数据（12 技能、`risk: high/standard`）；`validate.py` 校验清单与目录一致、高风险技能首屏须有边界声明
+- **真模型对照评测**：`evals/run_llm_eval.py`（`EVAL_API_KEY` 开关，无 key 打印 skip 退出 0；支持任意 OpenAI 兼容接口，按同一套 answer 规则判分并导出对照表）
+- **pytest 用例**：`tests/test_mdparse.py` 覆盖 frontmatter、围栏代码块、CRLF、表格列数不齐 4 类边界
+- **发布资产脚本**：`scripts/make_release_assets.sh` 生成 `electrical-skills-<tag>.tar.gz/.zip` + `SHA256SUMS`
+- **演示页最近查询**：`demo/index.html` 用 localStorage 记录最近 8 条查询（零网络、无个人信息，保留离线可跑）
+
+### Changed
+
+- **出处审计分强弱两级**（`audit_claims.py`）：强出处=标准号/表号/条款/附录/《书名》/OSHA 等可定位位置；弱出处=仅「手册/规范/标准/样本」等泛词，单独统计并可 `--list weak`；裸「经验」豁免收紧为「经验值/工程经验/经验判据」等带限定语写法；CI 改为 `--strict --max-weak 242` 基线棘轮（当前强出处 68% / 656 条，弱出处只降不升）
+- **共享 markdown 解析**：`scripts/lib/mdparse.py` 统一 `validate.py` / `audit_claims.py` / `gen_demo.py` / `run_eval.py` 的 frontmatter、围栏代码块与表格解析；`gen_demo.py` 结构下限移到 `demo/expectations.json`（19 表/494 条/15 品牌基线）
+- **安装脚本**：`install.sh` / `install.ps1` 幂等（先删旧技能目录再整目录复制，升级不留旧文件）；`--dry-run`/`-DryRun`；默认只装本机已存在的平台目录（一个都没有时回退通用 agents 目录）；`--ref vX.Y.Z` 下载 release 资产并校验 `SHA256SUMS`（`--no-verify` 可跳过）
+- **CI 加固**：ubuntu / macos / windows 三平台矩阵（含 install 脚本 dry-run），shellcheck + ruff 静态检查，`actions/checkout` 与 `actions/setup-python` pin 到 commit SHA，顶层 `permissions: contents: read`
+
+### Fixed
+
+- `validate.py`：删除永远不成立的 `should_report()` 死代码；敏感模式命中只报位置与模式类别，不再把命中原文写进公开 CI 日志
+- 安全红线 12 份副本分叉（9 份相同 + 3 份各自不同）统一并回单一真源
+
 ## [0.12.0] - 2027-01-01
 
 ### Fixed
@@ -68,19 +91,19 @@
 - 评测扩充到 25 条：新增 L01（一类防雷冲击接地电阻 10Ω）、L02（SPD 连接导线 ≤0.5m）、L03（雨后 3Ω vs 晴天 9Ω 取晴天），负向验证把 10Ω 改成 30Ω 即 FAIL
 - 根 `SKILL.md` 路由表、README 技能列表/校验/评测/限制说明、ROADMAP、`evals/README.md`、CONTRIBUTING 同步
 
-## [0.8.10] - 2027-01-01
-
-### Added
-
-- 行为评测（`evals/`）：22 条真实电工提问，把「按技能回答会不会答错、编造、漏红线」变成可重复断言，不依赖 API key
-  - `evals/cases.json`：7 查码 + 4 计算 + 4 排障 + 3 安全红线 + 3 表外兜底 + 1 超范围；每条含 grounding（技能资料里确有该事实：锚点行含预期关键词、不含禁止词；表外问题断言资料里查无此串）与 answer（参考答案必须带出处或「未核实」声明、含必需要点、不含编造断言）
-  - `evals/answers/*.md`：22 份参考答案（加载对应技能资料后按技能输出格式写出）
-  - `evals/run_eval.py`：标准库实现，`--case` 单跑、`--ids` 列用例；支持 CI 判分
-  - `evals/README.md`：用例分布、运行方法、结果与局限（参考答案由维护者助手写出，非盲测多模型对比）
-  - 陷阱题举例：MD500 没有 Err24（表中从 Err23 跳到 Err25）、Err88 不存在、ACS880 参数 60.01 未收录、V90 只给查码路径，考的是「敢说未核实」而不是硬答
-  - 负向验证：参考答案写错即 FAIL（must_all 未命中 / 没写出处 / 没声明，退出码 1）；absent 断言写错会报出具体文件行号；锚点不存在直接报错
-- CI（`.github/workflows/validate.yml`）新增第三步 `python3 evals/run_eval.py`；README 新增「评测（行为评测）」小节与目录结构，CONTRIBUTING 同步校验命令
-
+## [0.8.10] - 2027-01-01
+
+### Added
+
+- 行为评测（`evals/`）：22 条真实电工提问，把「按技能回答会不会答错、编造、漏红线」变成可重复断言，不依赖 API key
+  - `evals/cases.json`：7 查码 + 4 计算 + 4 排障 + 3 安全红线 + 3 表外兜底 + 1 超范围；每条含 grounding（技能资料里确有该事实：锚点行含预期关键词、不含禁止词；表外问题断言资料里查无此串）与 answer（参考答案必须带出处或「未核实」声明、含必需要点、不含编造断言）
+  - `evals/answers/*.md`：22 份参考答案（加载对应技能资料后按技能输出格式写出）
+  - `evals/run_eval.py`：标准库实现，`--case` 单跑、`--ids` 列用例；支持 CI 判分
+  - `evals/README.md`：用例分布、运行方法、结果与局限（参考答案由维护者助手写出，非盲测多模型对比）
+  - 陷阱题举例：MD500 没有 Err24（表中从 Err23 跳到 Err25）、Err88 不存在、ACS880 参数 60.01 未收录、V90 只给查码路径，考的是「敢说未核实」而不是硬答
+  - 负向验证：参考答案写错即 FAIL（must_all 未命中 / 没写出处 / 没声明，退出码 1）；absent 断言写错会报出具体文件行号；锚点不存在直接报错
+- CI（`.github/workflows/validate.yml`）新增第三步 `python3 evals/run_eval.py`；README 新增「评测（行为评测）」小节与目录结构，CONTRIBUTING 同步校验命令
+
 ## [0.8.9] - 2026-12-31
 
 ### Fixed

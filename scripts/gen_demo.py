@@ -3,14 +3,14 @@
 
 源文件：skills/vfd-fault-codes/references/vfd-fault-codes.md
 输出：  demo/data.js（window.ELECTRICAL_DEMO = {...}，供 demo/index.html 离线加载）
+下限基线：demo/expectations.json（表数/条数/品牌数下限；调整结构时改基线文件，不改代码）
 
-用法：
+用法:
   python3 scripts/gen_demo.py            # 重新生成 demo/data.js
   python3 scripts/gen_demo.py --check    # 只校验 demo/data.js 是否与源一致（CI 漂移门禁），不一致退出码 1
 
 只认源文件里的 markdown 表格（表头首列为「代码」），不做任何改写；演示页因此与技能内容逐字一致。
 """
-import io
 import json
 import re
 import sys
@@ -19,84 +19,77 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SRC_REL = "skills/vfd-fault-codes/references/vfd-fault-codes.md"
 OUT_REL = "demo/data.js"
+EXPECT_REL = "demo/expectations.json"
 SRC = ROOT / SRC_REL
 OUT = ROOT / OUT_REL
+EXPECT = ROOT / EXPECT_REL
 
-# 结构下限：防止解析器退化（例如标题层级变化）时静默生成空数据
-MIN_TABLES = 18
-MIN_ROWS = 450
-MIN_BRANDS = 15
-
-
-def split_cells(line):
-    """把 markdown 表格行拆成单元格列表（去掉首尾竖线）。"""
-    s = line.strip()
-    if not s.startswith("|"):
-        return None
-    if s.endswith("|"):
-        s = s[:-1]
-    return [c.strip() for c in s[1:].split("|")]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from lib.mdparse import iter_tables  # noqa: E402
 
 
-def is_separator(line):
-    s = line.strip()
-    return bool(s) and s.startswith("|") and re.fullmatch(r"\|[\s:\-|]+\|?", s) is not None
+def load_expectations():
+    """从 demo/expectations.json 读取结构下限基线（缺文件或缺字段即报错，防止静默放宽）。"""
+    if not EXPECT.exists():
+        raise SystemExit(f"错误: 缺少下限基线文件 {EXPECT_REL}")
+    try:
+        data = json.loads(EXPECT.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as e:
+        raise SystemExit(f"错误: {EXPECT_REL} 不是合法 JSON: {e}")
+    out = {}
+    for key in ("min_tables", "min_rows", "min_brands"):
+        if key not in data or not isinstance(data[key], int):
+            raise SystemExit(f"错误: {EXPECT_REL} 缺少整数字段 {key}")
+        out[key] = data[key]
+    return out
 
 
 def parse_tables():
-    lines = SRC.read_text(encoding="utf-8").splitlines()
+    text = SRC.read_text(encoding="utf-8")
     tables = []
-    h2 = h3 = ""
-    i = 0
-    while i < len(lines):
-        line = lines[i]
-        if line.startswith("## "):
-            h2 = line[3:].strip()
-        elif line.startswith("### "):
-            h3 = line[4:].strip()
-        elif line.strip().startswith("| 代码") and i + 1 < len(lines) and is_separator(lines[i + 1]):
-            header = split_cells(line)
-            if not header or header[0] != "代码" or len(header) < 3 or "含义" not in header[1]:
-                raise SystemExit(f"错误: 第 {i + 1} 行表头不符合预期: {line!r}")
-            i += 2
-            rows = []
-            while i < len(lines) and lines[i].strip().startswith("|"):
-                cells = split_cells(lines[i])
-                if cells is None or len(cells) != len(header):
-                    raise SystemExit(
-                        f"错误: 第 {i + 1} 行列数与表头不一致（期望 {len(header)} 列）: {lines[i]!r}"
-                    )
-                if not cells[0]:
-                    raise SystemExit(f"错误: 第 {i + 1} 行代码列为空")
-                rows.append(cells)
-                i += 1
-            brand = re.sub(r"^\d+\.\s*", "", h2).strip()
-            if not brand or not h3:
-                raise SystemExit(f"错误: 表（{h3 or '无标题'}）缺少所属品牌/系列标题")
-            tables.append(
-                {
-                    "brand": brand,
-                    "series": h3,
-                    "columns": header,
-                    "rows": rows,
-                }
-            )
+    for tbl in iter_tables(text):
+        header = tbl["header"]
+        if not header or header[0] != "代码":
             continue
-        i += 1
+        if len(header) < 3 or "含义" not in header[1]:
+            raise SystemExit(
+                f"错误: 第 {tbl['line']} 行表头不符合预期: {'| ' + ' | '.join(header) + ' |'!r}"
+            )
+        rows = []
+        for lineno, cells in tbl["rows"]:
+            if cells is None or len(cells) != len(header):
+                raise SystemExit(
+                    f"错误: 第 {lineno} 行列数与表头不一致（期望 {len(header)} 列）"
+                )
+            if not cells[0]:
+                raise SystemExit(f"错误: 第 {lineno} 行代码列为空")
+            rows.append(cells)
+        brand = re.sub(r"^\d+\.\s*", "", tbl["h2"]).strip()
+        if not brand or not tbl["h3"]:
+            raise SystemExit(f"错误: 表（{tbl['h3'] or '无标题'}）缺少所属品牌/系列标题")
+        tables.append(
+            {
+                "brand": brand,
+                "series": tbl["h3"],
+                "columns": header,
+                "rows": rows,
+            }
+        )
     return tables
 
 
 def build_text():
+    exp = load_expectations()
     tables = parse_tables()
     brands = []
     for t in tables:
         if t["brand"] not in brands:
             brands.append(t["brand"])
     total_rows = sum(len(t["rows"]) for t in tables)
-    if len(tables) < MIN_TABLES or total_rows < MIN_ROWS or len(brands) < MIN_BRANDS:
+    if len(tables) < exp["min_tables"] or total_rows < exp["min_rows"] or len(brands) < exp["min_brands"]:
         raise SystemExit(
-            f"错误: 解析结果低于下限（表 {len(tables)}/{MIN_TABLES}，条 {total_rows}/{MIN_ROWS}，"
-            f"品牌 {len(brands)}/{MIN_BRANDS}），请检查源文件结构是否改动"
+            f"错误: 解析结果低于基线（表 {len(tables)}/{exp['min_tables']}，条 {total_rows}/{exp['min_rows']}，"
+            f"品牌 {len(brands)}/{exp['min_brands']}，基线见 {EXPECT_REL}），请检查源文件结构是否改动"
         )
 
     parts = [
