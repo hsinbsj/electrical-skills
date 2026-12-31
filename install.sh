@@ -279,10 +279,40 @@ for platform in "${PLATFORMS[@]}"; do
     fi
     installed_count=$((installed_count + 1))
   done
+  # 同步标准体系对照表（select-standard 使用，当前选择记录在其 PROFILE.md）
+  STANDARDS_SRC=""
+  if [[ -n "$SKILLS_SRC" ]]; then STANDARDS_SRC="$(dirname "$SKILLS_SRC")/standards"; fi
+  if [[ "$DRY_RUN" == "1" ]]; then
+    echo "  [DRY-RUN] 同步 standards -> $dest/electrical-skills-standards"
+  elif [[ -d "$STANDARDS_SRC" ]]; then
+    rm -rf -- "$dest/electrical-skills-standards"
+    mkdir -p "$dest/electrical-skills-standards"
+    cp -R "$STANDARDS_SRC"/. "$dest/electrical-skills-standards"/
+  fi
   if [[ "$DRY_RUN" != "1" ]]; then
     echo "[OK] $platform -> $dest"
   fi
 done
+
+# ---------- 标准体系选择（默认 IEC 国际参照；只改标注，绝不修改判据数值） ----------
+if [[ "$DRY_RUN" != "1" && -n "$SKILLS_SRC" ]]; then
+  SEL_SCRIPT="$(dirname "$SKILLS_SRC")/scripts/select-standard.sh"
+  SEL_ARGS=(--scope "$SCOPE")
+  if [[ -n "$TARGET" && "$TARGET" != "all" ]]; then
+    SEL_ARGS+=(--target "$TARGET")
+  fi
+  if [[ -f "$SEL_SCRIPT" ]]; then
+    if [[ -n "${ELECTRICAL_SKILLS_PROFILE:-}" ]]; then
+      bash "$SEL_SCRIPT" --profile "$ELECTRICAL_SKILLS_PROFILE" --yes "${SEL_ARGS[@]}" || echo "标准体系标注失败，可稍后手动重跑 $SEL_SCRIPT" >&2
+    elif [[ -t 0 ]]; then
+      bash "$SEL_SCRIPT" "${SEL_ARGS[@]}" || echo "标准体系选择已取消/失败，可稍后重跑 $SEL_SCRIPT" >&2
+    else
+      echo "提示: 未选择标准体系（默认参照 IEC 国际）。可随时重跑 scripts/select-standard.sh 选择。"
+    fi
+  else
+    echo "提示: 未找到 select-standard.sh，跳过标准体系选择（默认参照 IEC 国际）。"
+  fi
+fi
 
 if [[ "$DRY_RUN" == "1" ]]; then
   echo "完成（dry-run，未写入任何文件）：将安装 ${installed_count} 个技能到 ${#PLATFORMS[@]} 个平台（scope=$SCOPE）"

@@ -139,6 +139,22 @@ def check_manifest(skill_dirs):
             )
 
 
+def check_region_profile_blocks(skill_md: Path) -> None:
+    """select-standard 体系标注块必须成对出现且最多 1 对（防止脚本半途失败留下残块）。"""
+    text = skill_md.read_text(encoding="utf-8")
+    starts = text.count("<!-- region-profile:start -->")
+    ends = text.count("<!-- region-profile:end -->")
+    if starts != ends:
+        errors.append(f"{skill_md}: region-profile 标注块 start/end 不成对（{starts}/{ends}）")
+    elif starts > 1:
+        errors.append(f"{skill_md}: region-profile 标注块最多允许 1 对（当前 {starts} 对）")
+    elif starts == 1:
+        si = text.index("<!-- region-profile:start -->")
+        ei = text.index("<!-- region-profile:end -->")
+        if ei < si:
+            errors.append(f"{skill_md}: region-profile 标注块 end 出现在 start 之前")
+
+
 def validate():
     if not SKILLS_DIR.exists():
         errors.append(f"缺少技能目录: {SKILLS_DIR}")
@@ -155,6 +171,7 @@ def validate():
             continue
         check_frontmatter(skill_md, skill_name)
         check_unknown_lookup(skill_md, skill_name)
+        check_region_profile_blocks(skill_md)
         # references 非空
         refs = skill_dir / "references"
         if not refs.exists() or not any(refs.iterdir()):
