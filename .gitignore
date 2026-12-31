@@ -5,7 +5,9 @@ Thumbs.db
 .vscode/
 *.swp
 
+# 发布资产构建目录（由 scripts/make_release_assets.sh 生成，上传 Release 后不入库）
+dist/
+
 # 按需忽略的本地文件（如需要可自行开启）
-# dist/
 # *.log
 __pycache__/

@@ -179,9 +179,11 @@ try {
     if (-not $DryRun -and $SkillsSrc) {
         $selScript = Join-Path (Split-Path -Parent $SkillsSrc) "scripts\select-standard.ps1"
         if (Test-Path $selScript) {
-            $selArgs = @("-Scope", $Scope)
-            if ($Target -and $Target -ne "all") { $selArgs += @("-Target", $Target) }
-            if ($env:ELECTRICAL_SKILLS_PROFILE) { $selArgs += @("-Profile", $env:ELECTRICAL_SKILLS_PROFILE, "-Yes") }
+            # 注意：数组 splatting 是按位置绑定，会把 "-Scope" 当位置参数喂给 $Profile；
+            # 必须用哈希表 splatting 才是命名参数绑定。
+            $selArgs = @{ Scope = $Scope }
+            if ($Target -and $Target -ne "all") { $selArgs["Target"] = $Target }
+            if ($env:ELECTRICAL_SKILLS_PROFILE) { $selArgs["Profile"] = $env:ELECTRICAL_SKILLS_PROFILE; $selArgs["Yes"] = $true }
             try { & $selScript @selArgs } catch {
                 Write-Host "标准体系标注失败（可稍后手动重跑 scripts\select-standard.ps1）：$($_.Exception.Message)"
             }
