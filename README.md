@@ -66,6 +66,7 @@ electrical-skills/
 │       ├── safety.md           # 各技能共用的安全须知
 │       └── <topic>.md          # 品牌表、判据表等详细资料
 ├── scripts/validate.py         # 仓库校验脚本
+├── scripts/audit_claims.py     # 数值判据出处审计脚本
 ├── scripts/make_demo_gif.py    # 演示动画生成脚本
 └── assets/                     # demo.gif
 ```
@@ -100,9 +101,13 @@ electrical-skills/
 
 ```bash
 python3 scripts/validate.py
+python3 scripts/audit_claims.py --strict
 ```
 
-检查每个技能的 frontmatter（`name`/`description`）、「查不到时怎么办」必备小节、文件编码和敏感信息，要求 0 错误 0 警告；每次 push 和 PR 会由 GitHub Actions 自动运行。
+- `validate.py`：检查每个技能的 frontmatter（`name`/`description`）、「查不到时怎么办」必备小节、文件编码和敏感信息，要求 0 错误 0 警告。
+- `audit_claims.py --strict`：扫描 10 个 `SKILL.md` 和全部 `references/*.md` 中的数值判据，要求每条都带出处（行内标准号 / 手册名 / 章节，或所在小节的标题、表前引导语带出处），或明确标为「经验 / 以手册为准」；「仅文件级出处」（只在文末「资料来源」列了手册）和「全篇无出处」都算失败。本地可加 `--list none` 看明细、`--out report.md` 导出报告。
+
+两个脚本在每次 push 和 PR 时由 GitHub Actions 自动运行，任一失败即标红。
 
 ## 参与
 

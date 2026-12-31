@@ -20,3 +20,8 @@ jobs:
       - name: Run compliance validator
         run: python3 scripts/validate.py
         # validate.py 自身强制 0 错误 0 警告：errors 或 warnings 非空即非零退出，CI 直接失败
+
+      - name: Audit numeric claims for sources
+        run: python3 scripts/audit_claims.py --strict
+        # 要求「仅文件级出处」与「无出处」均为 0：
+        # 新增未标标准号/手册名/章节、又未声明为经验值的数值判据会直接让 CI 失败
