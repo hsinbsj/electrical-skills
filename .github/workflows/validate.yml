@@ -6,30 +6,79 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
-  validate:
-    runs-on: ubuntu-latest
+  gates:
+    name: gates (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.11"
 
+      - name: Install test deps
+        run: python -m pip install --upgrade pip pytest
+
       - name: Run compliance validator
-        run: python3 scripts/validate.py
+        run: python scripts/validate.py
         # validate.py 自身强制 0 错误 0 警告：errors 或 warnings 非空即非零退出，CI 直接失败
 
+      - name: Shared files in sync
+        run: python scripts/sync_shared.py --check
+        # shared/safety.md 是单一真源，各技能 references/safety.md 必须与之一致
+
       - name: Check interactive demo data is in sync
-        run: python3 scripts/gen_demo.py --check
+        run: python scripts/gen_demo.py --check
         # demo/data.js 必须与 skills/vfd-fault-codes/references/vfd-fault-codes.md 一致，防止演示数据漂移
 
       - name: Audit numeric claims for sources
-        run: python3 scripts/audit_claims.py --strict
-        # 要求「仅文件级出处」与「无出处」均为 0：
-        # 新增未标标准号/手册名/章节、又未声明为经验值的数值判据会直接让 CI 失败
+        run: python scripts/audit_claims.py --strict --max-weak 242
+        # 要求「仅文件级出处」「无出处」为 0；弱出处（仅手册/规范/标准等泛词）不得超过基线 242（棘轮只降不升）
 
       - name: Run behaviour eval
-        run: python3 evals/run_eval.py
+        run: python evals/run_eval.py
         # 28 条行为评测用例：事实锚点 + 参考答案规则判分，任一失败退出码 1
+
+      - name: Unit tests (mdparse)
+        run: python -m pytest tests -q
+
+      - name: LLM comparison eval (skips without EVAL_API_KEY)
+        run: python evals/run_llm_eval.py
+        # 无 EVAL_API_KEY 时打印 skip 并退出 0；配置了 key 才真正调模型做对照
+
+      - name: Installer dry-run (bash)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: bash -n install.sh && bash install.sh --dry-run --target claude
+
+      - name: Installer dry-run (PowerShell)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./install.ps1 -DryRun -Target claude
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.11"
+
+      - name: shellcheck
+        run: shellcheck -S error install.sh scripts/make_release_assets.sh
+
+      - name: ruff (syntax / undefined names)
+        run: |
+          python -m pip install ruff
+          ruff check --select E9,F63,F7,F82 scripts evals tests

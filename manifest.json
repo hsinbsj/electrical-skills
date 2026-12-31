@@ -1,0 +1,67 @@
+{
+  "name": "electrical-skills",
+  "version": "0.12.1",
+  "description": "面向工业电气工控场景的 Agent Skills 技能包（判据基于中国 GB 国标；变频器故障码来自厂家资料，全球通用）",
+  "skills": [
+    {
+      "name": "cable-sizing",
+      "path": "skills/cable-sizing",
+      "risk": "high"
+    },
+    {
+      "name": "contactor-wiring",
+      "path": "skills/contactor-wiring",
+      "risk": "standard"
+    },
+    {
+      "name": "factory-equipment",
+      "path": "skills/factory-equipment",
+      "risk": "standard"
+    },
+    {
+      "name": "lighting-emergency",
+      "path": "skills/lighting-emergency",
+      "risk": "standard"
+    },
+    {
+      "name": "lightning-grounding",
+      "path": "skills/lightning-grounding",
+      "risk": "high"
+    },
+    {
+      "name": "maintenance-plan",
+      "path": "skills/maintenance-plan",
+      "risk": "standard"
+    },
+    {
+      "name": "motor-control",
+      "path": "skills/motor-control",
+      "risk": "high"
+    },
+    {
+      "name": "plc-vfd-troubleshooting",
+      "path": "skills/plc-vfd-troubleshooting",
+      "risk": "standard"
+    },
+    {
+      "name": "power-calculation",
+      "path": "skills/power-calculation",
+      "risk": "high"
+    },
+    {
+      "name": "production-lines",
+      "path": "skills/production-lines",
+      "risk": "standard"
+    },
+    {
+      "name": "servo-motion-troubleshooting",
+      "path": "skills/servo-motion-troubleshooting",
+      "risk": "standard"
+    },
+    {
+      "name": "vfd-fault-codes",
+      "path": "skills/vfd-fault-codes",
+      "risk": "standard"
+    }
+  ]
+}

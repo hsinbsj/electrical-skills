@@ -30,6 +30,15 @@ python3 evals/run_eval.py --case V01 # 只跑一条
 
 不依赖 API key、不联网，纯标准库。
 
+真实模型对照（可选层，CI 默认 skip）：
+
+```bash
+EVAL_API_KEY=sk-xxx python3 evals/run_llm_eval.py            # 无 key 时打印 skip 并退出 0
+EVAL_API_KEY=sk-xxx EVAL_MODEL=gpt-4o-mini python3 evals/run_llm_eval.py --out evals/llm-results.md
+```
+
+它把同一批 `question` 交给真实模型（只注入对应技能的 SKILL.md + references），按同一套 answer 规则判分，结果可导出对照表；支持任意 OpenAI 兼容接口（`EVAL_API_BASE`）。
+
 ## 结果（2027-01-01，v0.11.0）
 
 - **28 / 28 通过**（grounding 与参考答案判分均通过）
@@ -39,7 +48,7 @@ python3 evals/run_eval.py --case V01 # 只跑一条
 
 ## 局限（如实说明）
 
-1. **参考答案由维护者的助手在加载技能资料后写出**，不是盲测多模型对比，存在「自己出题自己答」的偏差；它的价值是把「事实是否在库、回答是否守规则」变成回归断言，而不是第三方背书。
+1. **参考答案由维护者的助手在加载技能资料后写出**，不是盲测多模型对比，存在「自己出题自己答」的偏差；它的价值是把「事实是否在库、回答是否守规则」变成回归断言，而不是第三方背书。真实模型对照可用 `run_llm_eval.py`（设置 `EVAL_API_KEY`）自行跑出对比表，替代口头声明。
 2. `forbid` 只能拦住**已知的**错误断言（如把 MD500 Err05 写成过流、对 Err88 编含义）；不能证明参考答案是唯一正确的表述。
 3. 28 条是抽样，不是全量；技能内容改动后应重跑，新增技能时同步加用例。
 4. 欢迎别人用自己常用的模型跑同一批 `question` 来复核对齐（可在 Issue 里贴出你的回答与判分结果）。

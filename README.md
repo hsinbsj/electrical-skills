@@ -68,16 +68,22 @@ cp -r electrical-skills/skills/* ~/.claude/skills/
 ```
 electrical-skills/
 ├── SKILL.md                    # 仓库级入口与技能路由
+├── manifest.json               # 机器可读技能元数据（技能清单 + risk 等级）
+├── shared/safety.md            # 安全红线单一真源（同步到各技能 references/safety.md）
 ├── skills/<skill-name>/
 │   ├── SKILL.md                # 触发场景、排查顺序、判据
 │   └── references/
-│       ├── safety.md           # 各技能共用的安全须知
+│       ├── safety.md           # 由 shared/safety.md 同步生成，勿直接改
 │       └── <topic>.md          # 品牌表、判据表等详细资料
-├── scripts/validate.py         # 仓库校验脚本
-├── scripts/audit_claims.py     # 数值判据出处审计脚本
+├── scripts/validate.py         # 仓库校验脚本（含 manifest 一致性、高风险技能边界声明）
+├── scripts/sync_shared.py      # 共享文件同步/一致性检查（--check 供 CI）
+├── scripts/audit_claims.py     # 数值判据出处审计（强/弱出处分级）
 ├── scripts/gen_demo.py         # 从故障码表生成 demo/data.js（--check 供 CI 防漂移）
-├── evals/                      # 行为评测：28 条用例、参考答案与运行脚本
-├── demo/                       # 交互式演示页（故障码速查，数据自动生成）
+├── scripts/lib/mdparse.py      # 共享 markdown 解析（frontmatter / 围栏代码 / 表格）
+├── scripts/make_release_assets.sh # 生成发布资产 tar.gz/zip + SHA256SUMS
+├── evals/                      # 行为评测：28 条用例、参考答案、静态判分与可选真模型对照
+├── tests/                      # pytest 单元测试（mdparse 边界用例）
+├── demo/                       # 交互式演示页（数据自动生成；expectations.json 为结构下限基线）
 ├── scripts/make_demo_gif.py    # 演示动画生成脚本
 └── assets/                     # demo.gif
 ```
@@ -114,16 +120,21 @@ electrical-skills/
 
 ```bash
 python3 scripts/validate.py
-python3 scripts/audit_claims.py --strict
+python3 scripts/sync_shared.py --check
+python3 scripts/audit_claims.py --strict --max-weak 242
 python3 scripts/gen_demo.py --check
 python3 evals/run_eval.py
+python3 -m pytest tests -q
+python3 evals/run_llm_eval.py   # 无 EVAL_API_KEY 时自动 skip
 ```
 
-- `validate.py`：检查每个技能的 frontmatter（`name`/`description`）、「查不到时怎么办」必备小节、文件编码和敏感信息，要求 0 错误 0 警告。
-- `audit_claims.py --strict`：扫描 12 个 `SKILL.md` 和全部 `references/*.md` 中的数值判据，要求每条都带出处（行内标准号 / 手册名 / 章节，或所在小节的标题、表前引导语带出处），或明确标为「经验 / 以手册为准」；「仅文件级出处」（只在文末「资料来源」列了手册）和「全篇无出处」都算失败。本地可加 `--list none` 看明细、`--out report.md` 导出报告。
-- `gen_demo.py --check`：校验 `demo/data.js` 与变频器故障码参考资料一致（19 张表 / 494 条），防止演示页数据漂移；改动故障码表后运行 `python3 scripts/gen_demo.py` 重新生成即可。
+- `validate.py`：检查每个技能的 frontmatter（`name`/`description`）、「查不到时怎么办」必备小节、文件编码和敏感信息（命中只报位置与模式类别，不回显原文），并校验 `manifest.json` 与技能目录一致、高风险技能首屏写明边界，要求 0 错误 0 警告。
+- `sync_shared.py --check`：`shared/safety.md` 是安全红线单一真源，12 个技能的 `references/safety.md` 必须与之一致；改红线只改 `shared/safety.md`，再运行 `python3 scripts/sync_shared.py`。
+- `audit_claims.py --strict --max-weak 242`：扫描 12 个 `SKILL.md` 和全部 `references/*.md` 中的数值判据，出处分**强/弱**两级——强出处=标准号/表号/条款/附录/《手册名》/OSHA 等可定位位置；弱出处=只有「手册/规范/标准/样本」等泛词。当前强出处 68%（656 条），弱出处 242 条按基线棘轮控制（只降不升），「仅文件级出处」「全篇无出处」必须为 0；已声明「经验值/以手册为准/未核实」的条目单独统计。本地可加 `--list weak` 看弱出处清单、`--out report.md` 导出报告。
+- `gen_demo.py --check`：校验 `demo/data.js` 与变频器故障码参考资料一致（19 张表 / 494 条），结构下限基线在 `demo/expectations.json`（改基线文件而不是改代码）。
+- `pytest tests`：共享解析库 `scripts/lib/mdparse.py` 的边界用例（frontmatter、围栏代码块、CRLF、表格列数不齐）。
 
-以上脚本（含演示数据检查与行为评测）在每次 push 和 PR 时由 GitHub Actions 自动运行，任一失败即标红。
+以上脚本在每次 push 和 PR 时由 GitHub Actions 在 Ubuntu / macOS / Windows 三个平台自动运行，另含 shellcheck 与 ruff 静态检查，任一失败即标红。
 
 ## 评测（行为评测）
 
@@ -143,6 +154,12 @@ python3 evals/run_eval.py   # 28/28 通过（CI 同步运行）
 | scope 边界 | 1 | 10kV 定值整定 → 只给思路、指向持证 | 1/1 |
 
 每条用例同时检查：技能资料里确有该事实（grounding，锚点行含预期关键词、不含禁止词，表外问题断言资料里查无此串），以及参考答案带出处或「未核实」声明、无编造断言。负向验证过：把任意一条答案改错，脚本退出码为 1。需要说明的是参考答案由维护者的助手在加载技能后写出，不是盲测多模型对比；方法、用例与局限见 [evals/README.md](evals/README.md)。
+
+真实模型对照是可选层：设置 `EVAL_API_KEY` 后运行 `python3 evals/run_llm_eval.py`，把同一批 28 条 `question` 交给真实模型（只注入对应技能的 SKILL.md + references），按同一套 answer 规则判分并输出对照表；未设置 key 时自动 skip（退出码 0），CI 不依赖外部服务：
+
+```bash
+EVAL_API_KEY=sk-xxx EVAL_MODEL=gpt-4o-mini python3 evals/run_llm_eval.py --out evals/llm-results.md
+```
 
 ## 参与
 

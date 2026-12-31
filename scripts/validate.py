@@ -17,6 +17,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SKILLS_DIR = ROOT / "skills"
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from lib.mdparse import split_frontmatter  # noqa: E402
+
 # 敏感模式：命中即告警（作为开源仓库不允许出现）
 SENSITIVE_PATTERNS = [
     (r"changtao", "作者私有标识"),
@@ -36,12 +39,15 @@ def check_frontmatter(path: Path, expected_name: str = "") -> bool:
     if not text.startswith("---"):
         errors.append(f"{path}: SKILL.md 必须以 YAML frontmatter 开头")
         return False
-    # 提取 frontmatter 块
-    m = re.match(r"^---\s*\n(.*?)\n---", text, re.S)
-    if not m:
+    # 提取 frontmatter 块（统一用 mdparse.split_frontmatter）
+    try:
+        fm, _, _ = split_frontmatter(text)
+    except ValueError:
         errors.append(f"{path}: frontmatter 未闭合")
         return False
-    fm = m.group(1)
+    if fm is None:
+        errors.append(f"{path}: SKILL.md 必须以 YAML frontmatter 开头")
+        return False
     for field in ("name:", "description:"):
         if not re.search(rf"^{field}", fm, re.M):
             errors.append(f"{path}: 缺少必填字段 {field}")
@@ -81,14 +87,68 @@ def check_unknown_lookup(path: Path, skill_name: str) -> None:
             errors.append(f"{path}: 「查不到时怎么办」小节缺少关键要求 '{kw}'")
 
 
+def check_manifest(skill_dirs):
+    """校验 manifest.json：技能清单与目录一致；高风险技能首屏须有边界声明（不用于/不得用于/仅用于）。"""
+    manifest_path = ROOT / "manifest.json"
+    if not manifest_path.exists():
+        errors.append("缺少 manifest.json（机器可读技能元数据）")
+        return
+    try:
+        import json
+
+        data = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"manifest.json 不是合法 JSON: {e}")
+        return
+    entries = data.get("skills")
+    if not isinstance(entries, list) or not entries:
+        errors.append("manifest.json 缺少非空的 skills 数组")
+        return
+    names = []
+    for ent in entries:
+        nm = ent.get("name")
+        risk = ent.get("risk")
+        if not nm or not isinstance(nm, str):
+            errors.append(f"manifest.json 条目缺少 name: {ent!r}")
+            continue
+        if risk not in ("high", "standard"):
+            errors.append(f"manifest.json 技能 {nm} 的 risk 必须为 high 或 standard（当前 {risk!r}）")
+        names.append(nm)
+    if len(names) != len(set(names)):
+        errors.append("manifest.json 存在重复的技能 name")
+    dirs = set(skill_dirs)
+    if set(names) != dirs:
+        missing = sorted(dirs - set(names))
+        extra = sorted(set(names) - dirs)
+        if missing:
+            errors.append(f"manifest.json 缺少技能: {', '.join(missing)}")
+        if extra:
+            errors.append(f"manifest.json 多出不存在于 skills/ 的技能: {', '.join(extra)}")
+    for ent in entries:
+        if ent.get("risk") != "high":
+            continue
+        nm = ent.get("name")
+        skill_md = SKILLS_DIR / nm / "SKILL.md"
+        if not skill_md.exists():
+            continue
+        lines = skill_md.read_text(encoding="utf-8").splitlines()[:30]
+        head = "\n".join(lines)
+        if not re.search(r"不用于|不得用于|仅用于|只给思路|不替代", head):
+            errors.append(
+                f"{nm}: 高风险技能须在 SKILL.md 首屏（前 30 行/description）写明边界（不用于/不得用于/仅用于…）"
+            )
+
+
 def validate():
     if not SKILLS_DIR.exists():
         errors.append(f"缺少技能目录: {SKILLS_DIR}")
         return
+    skill_names = []
     for skill_dir in sorted(SKILLS_DIR.iterdir()):
         if not skill_dir.is_dir():
             continue
         skill_name = skill_dir.name
+        skill_names.append(skill_name)
         skill_md = skill_dir / "SKILL.md"
         if not skill_md.exists():
             errors.append(f"{skill_name}: 缺少 SKILL.md")
@@ -99,6 +159,8 @@ def validate():
         refs = skill_dir / "references"
         if not refs.exists() or not any(refs.iterdir()):
             warnings.append(f"{skill_name}: references 目录为空或不存在")
+
+    check_manifest(skill_names)
 
     # 全库扫描（覆盖 markdown/脚本/配置；排除验证器与批注工具自身——它们的源码必然包含敏感模式定义文本）
     SKIP_SELF = {"validate.py"}
