@@ -20,7 +20,7 @@ Windows PowerShell：
 irm https://raw.githubusercontent.com/hsinbsj/electrical-skills/main/install.ps1 | iex
 ```
 
-安装脚本会自动检测本机已装的 AI 助手（Claude Code / Codex / Cursor / Gemini CLI / Copilot / OpenCode），把 `skills/` 下的技能复制到对应的用户级技能目录：
+安装脚本会把 `skills/` 下的技能复制到各 AI 助手的用户级技能目录（Claude Code / Codex / Cursor / Gemini CLI / Copilot / OpenCode / 通用 `~/.agents/skills`），不做“是否已安装”的探测；只需要某一个平台时用 `--target` 指定：
 
 ```bash
 ./install.sh --target claude    # 只装某一个平台
@@ -80,10 +80,11 @@ electrical-skills/
 | Gemini CLI | `~/.gemini/skills/` | 自动发现 |
 | GitHub Copilot | `~/.copilot/skills/` | 支持 Agent Skills 的版本 |
 | OpenCode | `~/.config/opencode/skills/` | 自动发现 |
+| 通用 Agent Skills | `~/.agents/skills/` | 安装脚本一并复制 |
 
 ## 安全说明
 
-- 所有技能共用同一套 `references/safety.md`：作业前断电 → 挂牌上锁 → 验电 → 放电确认；高压、带电测量、配电改造等由持证人员实施。
+- 所有技能共用同一套 `references/safety.md`：作业前断电 → 挂牌上锁 → 释放储能（放电）→ 验电；高压、带电测量、配电改造等由持证人员实施。
 - 排查顺序默认"先外后内"：电源 → 线路 → 负载 → 元器件 → 程序。
 - 不编造参数：厂商相关的故障码、参数不在参考资料内时不猜，按每个技能的「查不到时怎么办」先检索厂商公开手册或国家标准并标注出处；查不到就明说未核实，要求提供品牌型号或手册页。
 
