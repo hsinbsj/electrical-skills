@@ -154,13 +154,14 @@ try {
             New-Item -ItemType Directory -Force -Path $dest | Out-Null
         }
         Get-ChildItem -Path $SkillsSrc -Directory | ForEach-Object {
-            $target = Join-Path $dest $_.Name
+            # 注意：PowerShell 变量名不区分大小写，此处不能叫 $target（会覆盖参数 $Target）
+            $destSkill = Join-Path $dest $_.Name
             if ($DryRun) {
                 Write-Host "  [DRY-RUN] 同步技能 $($_.Name)（先清理旧目录再复制）"
             } else {
                 # 幂等安装：先移除已安装的同名技能目录，再整目录复制，避免残留旧文件或嵌套
-                if (Test-Path $target) { Remove-Item -Recurse -Force $target }
-                Copy-Item -Recurse -Force $_.FullName $target
+                if (Test-Path $destSkill) { Remove-Item -Recurse -Force $destSkill }
+                Copy-Item -Recurse -Force $_.FullName $destSkill
             }
             $count++
         }
