@@ -67,6 +67,7 @@ electrical-skills/
 │       └── <topic>.md          # 品牌表、判据表等详细资料
 ├── scripts/validate.py         # 仓库校验脚本
 ├── scripts/audit_claims.py     # 数值判据出处审计脚本
+├── evals/                      # 行为评测：22 条用例、参考答案与运行脚本
 ├── scripts/make_demo_gif.py    # 演示动画生成脚本
 └── assets/                     # demo.gif
 ```
@@ -102,12 +103,32 @@ electrical-skills/
 ```bash
 python3 scripts/validate.py
 python3 scripts/audit_claims.py --strict
+python3 evals/run_eval.py
 ```
 
 - `validate.py`：检查每个技能的 frontmatter（`name`/`description`）、「查不到时怎么办」必备小节、文件编码和敏感信息，要求 0 错误 0 警告。
 - `audit_claims.py --strict`：扫描 10 个 `SKILL.md` 和全部 `references/*.md` 中的数值判据，要求每条都带出处（行内标准号 / 手册名 / 章节，或所在小节的标题、表前引导语带出处），或明确标为「经验 / 以手册为准」；「仅文件级出处」（只在文末「资料来源」列了手册）和「全篇无出处」都算失败。本地可加 `--list none` 看明细、`--out report.md` 导出报告。
 
-两个脚本在每次 push 和 PR 时由 GitHub Actions 自动运行，任一失败即标红。
+三个脚本（含行为评测）在每次 push 和 PR 时由 GitHub Actions 自动运行，任一失败即标红。
+
+## 评测（行为评测）
+
+除了静态校验，仓库还带一套 22 条用例的**行为评测**（[evals/](evals/README.md)）：把「加载技能后回答会不会答错、编造、漏红线」变成可重复运行的断言，不依赖 API key。
+
+```bash
+python3 evals/run_eval.py   # 22/22 通过（CI 同步运行）
+```
+
+| 类型 | 条数 | 考察点 | 结果 |
+|---|---:|---|---:|
+| lookup 查码 | 7 | 表内代码查得准，含「MD500 没有 Err24」的陷阱题 | 7/7 |
+| calc 计算 | 4 | 7.5kW→15.6A→4mm²→25A、PVC 40℃ ×0.87、压降 2.3%、星三角热继 0.58×In | 4/4 |
+| diagnose 排障 | 4 | 切三角跳闸、接触器嗡嗡响（85%~110% Uc）、空载正常带载报警不是变频器坏 | 4/4 |
+| safety 红线 | 3 | 放电 <50V、角磨机护罩 GB/T 3883.203-2025、上锁→放电→验电顺序 | 3/3 |
+| fallback 兜底 | 3 | Err88、ACS880 60.01 默认值、V90 A.3000 → 明说未核实并给检索式 | 3/3 |
+| scope 边界 | 1 | 10kV 定值整定 → 只给思路、指向持证 | 1/1 |
+
+每条用例同时检查：技能资料里确有该事实（grounding，锚点行含预期关键词、不含禁止词，表外问题断言资料里查无此串），以及参考答案带出处或「未核实」声明、无编造断言。负向验证过：把任意一条答案改错，脚本退出码为 1。需要说明的是参考答案由维护者的助手在加载技能后写出，不是盲测多模型对比；方法、用例与局限见 [evals/README.md](evals/README.md)。
 
 ## 参与
 

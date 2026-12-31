@@ -25,3 +25,7 @@ jobs:
         run: python3 scripts/audit_claims.py --strict
         # 要求「仅文件级出处」与「无出处」均为 0：
         # 新增未标标准号/手册名/章节、又未声明为经验值的数值判据会直接让 CI 失败
+
+      - name: Run behaviour eval
+        run: python3 evals/run_eval.py
+        # 22 条行为评测用例：事实锚点 + 参考答案规则判分，任一失败退出码 1

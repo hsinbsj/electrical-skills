@@ -54,11 +54,14 @@ skills/<skill-name>/
 ```bash
 python3 scripts/validate.py
 python3 scripts/audit_claims.py --strict
+python3 evals/run_eval.py
 ```
 
 要求 0 错误 0 警告。`validate.py` 检查 frontmatter 完整性、name 与目录一致、description 长度、UTF-8 编码、references 非空，以及敏感信息扫描（私有路径/真实姓名/API 密钥等）。
 
 `audit_claims.py --strict` 检查数值判据的出处：正文里的每个数值判据，要么在行内写清标准号 / 手册名 / 章节（或所在小节标题、表前引导语带出处），要么明确标为「经验 / 以手册为准」；只在文末「资料来源」列手册不算，会判为仅文件级出处并让 CI 失败。新增判据时照着已有条目的写法补一句出处即可。
+
+`evals/run_eval.py` 是行为评测（22 条用例）：改了故障码/判据后请跑一遍；新增技能建议在 `evals/cases.json` 补 2~3 条用例并在 `evals/answers/` 补参考答案，写法见 `evals/README.md`。
 
 新增技能后，README 的「技能列表」表格也请同步补一行。
 
@@ -66,7 +69,7 @@ python3 scripts/audit_claims.py --strict
 
 1. **先找归属**：建议先开 issue 说明要加的内容，或认领已有 issue，避免撞车。
 2. Fork 仓库 → 新建分支 `feat/<skill-name>` → 按规范添加内容。
-3. 本地跑 `python3 scripts/validate.py` 和 `python3 scripts/audit_claims.py --strict`，均须通过。
+3. 本地跑 `python3 scripts/validate.py`、`python3 scripts/audit_claims.py --strict`、`python3 evals/run_eval.py`，均须通过。
 4. PR 标题格式：`feat: add <skill-name> skill` / `fix: correct <skill> criteria` / `docs: ...`。
 5. PR 描述里注明：内容来源（公开教材 / 本人工作经验 / 厂商公开手册），以及是否含特殊数值判据。
 
