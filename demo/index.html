@@ -42,6 +42,7 @@ select{background:var(--panel);border:1px solid var(--border);border-radius:10px
 select:focus{outline:1px solid var(--blue);border-color:var(--blue)}
 #clear,#copy{background:var(--panel);border:1px solid var(--border);border-radius:10px;color:var(--muted);font-size:14px;padding:0 16px;height:44px;cursor:pointer;transition:color .15s,border-color .15s;white-space:nowrap}
 #clear:hover,#copy:hover{color:var(--text);border-color:var(--blue)}
+kbd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;border:1px solid var(--border);border-radius:4px;padding:0 5px;color:var(--muted);background:var(--panel2)}
 
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .recent-label{color:var(--muted);font-size:13px;align-self:center}
@@ -84,6 +85,10 @@ select:focus{outline:1px solid var(--blue);border-color:var(--blue)}
 .row dd{color:var(--text);overflow-wrap:anywhere}
 .row dd.strong{font-weight:600}
 .row dd small{color:var(--muted);font-size:12.5px;font-weight:400}
+.card-foot{display:flex;justify-content:flex-end;margin-top:12px;padding-top:10px;border-top:1px solid var(--border)}
+.copy-note{background:transparent;border:1px solid var(--border);border-radius:7px;color:var(--muted);font-size:12.5px;padding:4px 10px;cursor:pointer;font-family:inherit;transition:color .15s,border-color .15s}
+.copy-note:hover{color:var(--text);border-color:var(--blue)}
+.copy-note.ok{color:var(--green);border-color:var(--green)}
 mark{background:rgba(240,180,41,.28);color:inherit;border-radius:3px;padding:0 2px}
 .empty{border:1px dashed var(--border);border-radius:12px;padding:26px 24px;color:var(--muted);font-size:14px;margin-top:8px}
 .empty h3{color:var(--text);font-size:16px;margin-bottom:8px}
@@ -233,7 +238,9 @@ footer a{color:var(--blue)}
         series: t.series,
         columns: t.columns,
         row: r,
-        hay: [t.brand, t.series].concat(r).join(" ").toLowerCase()
+        hay: [t.brand, t.series].concat(r).join(" ").toLowerCase(),
+        codeKey: String(r[0] || "").replace(/\s+/g, "").toLowerCase(),
+        idx: entries.length
       });
     });
   });
@@ -350,6 +357,29 @@ footer a{color:var(--blue)}
     return parts.join("");
   }
 
+  // 精确代码命中优先，其次代码前缀命中；同一档保持表内原顺序（按 idx 稳定排序）
+  function rankEntry(e, terms) {
+    var code = e.codeKey;
+    for (var i = 0; i < terms.length; i++) {
+      if (code === terms[i]) return 0;
+    }
+    for (var j = 0; j < terms.length; j++) {
+      if (terms[j].length >= 2 && code.indexOf(terms[j]) === 0) return 1;
+    }
+    return 2;
+  }
+
+  // 只转录表内已有字段，不新增解读或工程结论
+  function noteText(e) {
+    var r = e.row;
+    var lines = [e.brand + " " + e.series + " " + r[0], "含义：" + r[1]];
+    if (r[2]) lines.push("优先排查：" + r[2]);
+    for (var c = 3; c < e.columns.length; c++) {
+      if (r[c]) lines.push(e.columns[c] + "：" + r[c]);
+    }
+    return lines.join("\n");
+  }
+
   function cardHtml(e, terms) {
     var r = e.row, cols = e.columns;
     var html = '<article class="card">';
@@ -366,7 +396,9 @@ footer a{color:var(--blue)}
         html += '<div class="row"><dt>' + esc(cols[c]) + '</dt><dd>' + highlight(rich(r[c]), terms) + '</dd></div>';
       }
     }
-    html += '</dl></article>';
+    html += '</dl>';
+    html += '<div class="card-foot"><button type="button" class="copy-note" data-idx="' + e.idx + '">复制要点</button></div>';
+    html += '</article>';
     return html;
   }
 
@@ -389,6 +421,12 @@ footer a{color:var(--blue)}
       }
       return true;
     });
+    if (terms.length) {
+      matched = matched.slice().sort(function (a, b) {
+        var ra = rankEntry(a, terms), rb = rankEntry(b, terms);
+        return ra !== rb ? ra - rb : a.idx - b.idx;
+      });
+    }
 
     var results = $("results");
     var empty = $("empty");
@@ -401,7 +439,7 @@ footer a{color:var(--blue)}
       results.innerHTML = "";
       more.hidden = true;
       empty.hidden = true;
-      count.innerHTML = "共 <b>" + entries.length + "</b> 条记录。输入故障码/关键词，或点上面的常用示例开始；也可以只按品牌筛选。";
+      count.innerHTML = "共 <b>" + entries.length + "</b> 条记录。输入故障码/关键词（按 <kbd>/</kbd> 聚焦、<kbd>Esc</kbd> 清空），或点上面的常用示例开始；也可以只按品牌筛选。";
       return;
     }
 
@@ -445,21 +483,23 @@ footer a{color:var(--blue)}
     $("q").focus();
   });
 
-  // 复制带查询条件的直达链接（优先 Clipboard API，失败降级 execCommand）
-  var copyBtn = $("copy");
-  var copyTimer = null;
-  function copyLink() {
-    writeHash();
-    var url = location.href.split("#")[0] + (lastHash ? "#" + lastHash : "");
+  // 通用复制（优先 Clipboard API，失败降级 execCommand）
+  function copyText(text, btn, okLabel) {
     function done(ok) {
-      copyBtn.textContent = ok ? "已复制 ✓" : "复制失败";
-      if (copyTimer) clearTimeout(copyTimer);
-      copyTimer = setTimeout(function () { copyBtn.textContent = "复制链接"; }, 1800);
+      if (btn._copyTimer) clearTimeout(btn._copyTimer);
+      var origin = btn.getAttribute("data-label") || btn.textContent;
+      btn.setAttribute("data-label", origin);
+      btn.textContent = ok ? okLabel : "复制失败";
+      btn.classList.toggle("ok", !!ok);
+      btn._copyTimer = setTimeout(function () {
+        btn.textContent = origin;
+        btn.classList.remove("ok");
+      }, 1800);
     }
     function fallback() {
       try {
         var ta = document.createElement("textarea");
-        ta.value = url;
+        ta.value = text;
         ta.setAttribute("readonly", "");
         ta.style.position = "fixed";
         ta.style.left = "-9999px";
@@ -471,10 +511,45 @@ footer a{color:var(--blue)}
       } catch (e) { done(false); }
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).then(function () { done(true); }, fallback);
+      navigator.clipboard.writeText(text).then(function () { done(true); }, fallback);
     } else { fallback(); }
   }
-  copyBtn.addEventListener("click", copyLink);
+  var copyBtn = $("copy");
+  copyBtn.addEventListener("click", function () {
+    writeHash();
+    copyText(location.href.split("#")[0] + (lastHash ? "#" + lastHash : ""), copyBtn, "已复制 ✓");
+  });
+  // 结果卡片一键复制排查要点（事件委托，重渲染无需重新绑定）
+  $("results").addEventListener("click", function (ev) {
+    var btn = ev.target && ev.target.closest ? ev.target.closest(".copy-note") : null;
+    if (!btn) return;
+    var e = entries[Number(btn.getAttribute("data-idx"))];
+    if (e) copyText(noteText(e), btn, "已复制 ✓");
+  });
+
+  // 键盘快捷键：/ 或 Ctrl/Cmd+K 聚焦搜索，Esc 清空并失焦
+  document.addEventListener("keydown", function (ev) {
+    var field = $("q");
+    var active = document.activeElement;
+    var inField = active === field || active === brandSel;
+    if ((ev.key === "/" && !inField && !ev.ctrlKey && !ev.metaKey && !ev.altKey) ||
+        ((ev.ctrlKey || ev.metaKey) && !ev.altKey && (ev.key === "k" || ev.key === "K"))) {
+      ev.preventDefault();
+      field.focus();
+      field.select();
+      return;
+    }
+    if (ev.key === "Escape" && active === field) {
+      if (field.value || brandSel.value) {
+        ev.preventDefault();
+        field.value = "";
+        brandSel.value = "";
+        render();
+      } else {
+        field.blur();
+      }
+    }
+  });
   window.addEventListener("hashchange", function () {
     applyHash();
     render();

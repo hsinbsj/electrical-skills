@@ -20,7 +20,8 @@
   - [ ] 内线工程电工考证知识点
 - [x] **查不到时检索**：references 未覆盖的故障码/参数，在 SKILL 里规定先查厂商公开手册再回答并标注来源；无网络时明说未核实（v0.7.0，已写入全部 10 个技能并加校验门禁）
 - [x] **interactive demo**：故障码速查交互演示页（v0.10.0，15 品牌 / 494 条，数据由 `scripts/gen_demo.py` 自动生成并 CI 防漂移，[在线试玩](https://hsinbsj.github.io/electrical-skills/demo/)）；按现象逐步提问的故障向导后续补充
-- [ ] **多语言**：SKILL.md 增加英文版模板
+- [x] **多语言：英文 README**（`README.en.md`，v0.15.4）
+- [ ] **多语言：SKILL.md 增加英文版模板**
 - [ ] **平台扩展**：安装脚本支持 opencode / Windsurf / Qwen Code
 
 ## v1.0（里程碑目标）

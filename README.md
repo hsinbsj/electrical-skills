@@ -65,7 +65,7 @@ cp -r electrical-skills/skills/* ~/.claude/skills/
 
 ![演示：在 Agent 里提问后自动加载 contactor-wiring、motor-control、plc-vfd-troubleshooting 三个技能](assets/demo.gif)
 
-在线试玩（不需要安装、不需要 API key）：**[变频器故障码速查演示](https://hsinbsj.github.io/electrical-skills/demo/)** —— 15 个品牌、19 张表、494 条故障码，可按代码 / 关键词 / 品牌筛选，查不到时页面会展示技能里的「查不到时怎么办」规则。演示数据由 `scripts/gen_demo.py` 从 `skills/vfd-fault-codes/references/vfd-fault-codes.md` 自动生成，CI 校验与源文件同步，所以页面上看到的就是技能里的内容。
+在线试玩（不需要安装、不需要 API key）：**[变频器故障码速查演示](https://hsinbsj.github.io/electrical-skills/demo/)** —— 15 个品牌、19 张表、494 条故障码，可按代码 / 关键词 / 品牌筛选，查不到时页面会展示技能里的「查不到时怎么办」规则。演示数据由 `scripts/gen_demo.py` 从 `skills/vfd-fault-codes/references/vfd-fault-codes.md` 自动生成，CI 校验与源文件同步，所以页面上看到的就是技能里的内容。检索支持精确代码命中优先排序、`/` 或 Ctrl/Cmd+K 聚焦搜索、`Esc` 清空，以及结果卡片一键复制表内排查要点（只转录原字段、不新增解读）。
 
 ## 技能列表
 
