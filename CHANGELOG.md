@@ -8,6 +8,15 @@
 
 - 计划：配电柜成套装配（照明/应急照明已交付 v0.11.0，见 [ROADMAP.md](ROADMAP.md)）
 
+## [0.16.0] - 2027-01-01
+
+### Added
+
+- **英文技能模板与 12 技能全译**：新增 `templates/SKILL.en.md.template`（英文 frontmatter 规范、必备小节、免责/查不到/标准口径与中英同步规则），并为 12 个技能各补一份 `SKILL.en.md` 逐节对应英文参考译本；全部标准编号、条号、品牌型号与带单位判据数值与中文版逐项一致，不新增任何工程结论
+- **参考译本边界**：英文版首屏声明「判据数值与标准体系标注以中文 `SKILL.md` 为准」，`select-standard.sh` / `select-standard.ps1` 不单独标注英文版，避免双份文件口径打架
+- **防漂移门禁**：`scripts/validate.py` 新增 `check_skill_en()`，校验模板要素、12 份英文版 frontmatter、关键口径、小节数、标准编号集合与带单位判据数值逐项一致；`scripts/audit_claims.py` 纳入 `SKILL.en.md`（补英文强/弱出处与经验声明识别，中英平行译本按技能去重避免双计），`--strict --max-weak 242` 通过（实际 238/242，仅文件级 0、无出处 0）
+- 双语 README 同步结构树与门禁说明，ROADMAP 多语言条目全部标记完成
+
 ## [0.15.5] - 2027-01-01
 
 ### Added

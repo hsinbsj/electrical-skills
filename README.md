@@ -93,6 +93,7 @@ electrical-skills/
 ├── shared/safety.md            # 安全红线单一真源（同步到各技能 references/safety.md）
 ├── skills/<skill-name>/
 │   ├── SKILL.md                # 触发场景、排查顺序、判据
+│   ├── SKILL.en.md             # 英文参考译本（只读镜像，标注口径以 SKILL.md 为准）
 │   └── references/
 │       ├── safety.md           # 由 shared/safety.md 同步生成，勿直接改
 │       └── <topic>.md          # 品牌表、判据表等详细资料
@@ -104,6 +105,7 @@ electrical-skills/
 ├── scripts/make_release_assets.sh # 生成发布资产 tar.gz/zip + SHA256SUMS
 ├── standards/cross-reference.md # 国际标准↔中国标准编号对照（只记编号与采用关系，不做数值换算）
 ├── standards/obsolete-standards.md # 已废止标准编号清单（validate.py 门禁单一真源，只拦编号不改数值）
+├── templates/SKILL.en.md.template # 英文技能译本模板与中英同步规则
 ├── evals/                      # 行为评测：36 条用例、参考答案、静态判分与可选真模型对照
 ├── tests/                      # pytest 单元测试（mdparse 边界用例）
 ├── demo/                       # 交互式演示页（数据自动生成；expectations.json 为结构下限基线）
@@ -151,9 +153,9 @@ python3 -m pytest tests -q
 python3 evals/run_llm_eval.py   # 无 EVAL_API_KEY 时自动 skip
 ```
 
-- `validate.py`：检查每个技能的 frontmatter（`name`/`description`）、「查不到时怎么办」必备小节、文件编码和敏感信息（命中只报位置与模式类别，不回显原文），并校验 `manifest.json` 与技能目录一致、高风险技能首屏写明边界、CC BY-NC-SA 4.0 许可口径、评测条数/分类分布与 `CHANGELOG.md` 最新版同步，以及判据文件未引用 `standards/obsolete-standards.md` 中的已废止标准编号（「已废止/代替」沿革说明豁免），要求 0 错误 0 警告。
+- `validate.py`：检查每个技能的 frontmatter（`name`/`description`）、「查不到时怎么办」必备小节、文件编码和敏感信息（命中只报位置与模式类别，不回显原文），并校验 `manifest.json` 与技能目录一致、高风险技能首屏写明边界、CC BY-NC-SA 4.0 许可口径、评测条数/分类分布与 `CHANGELOG.md` 最新版同步，以及判据文件未引用 `standards/obsolete-standards.md` 中的已废止标准编号（「已废止/代替」沿革说明豁免）、12 份 `SKILL.en.md` 与中文版 frontmatter/关键口径/标准编号/带单位判据数值一致、演示页交互锚点完整，要求 0 错误 0 警告。
 - `sync_shared.py --check`：`shared/safety.md` 是安全红线单一真源，12 个技能的 `references/safety.md` 必须与之一致；改红线只改 `shared/safety.md`，再运行 `python3 scripts/sync_shared.py`。
-- `audit_claims.py --strict --max-weak 242`：扫描 12 个 `SKILL.md` 和全部 `references/*.md` 中的数值判据，出处分**强/弱**两级——强出处=标准号/表号/条款/附录/《手册名》/OSHA 等可定位位置；弱出处=只有「手册/规范/标准/样本」等泛词。当前强出处 68%（656 条），弱出处 242 条按基线棘轮控制（只降不升），「仅文件级出处」「全篇无出处」必须为 0；已声明「经验值/以手册为准/未核实」的条目单独统计。本地可加 `--list weak` 看弱出处清单、`--out report.md` 导出报告。
+- `audit_claims.py --strict --max-weak 242`：扫描 12 个 `SKILL.md`、12 个 `SKILL.en.md` 和全部 `references/*.md` 中的数值判据，出处分**强/弱**两级——强出处=标准号/表号/条款/附录/《手册名》/OSHA 等可定位位置；弱出处=只有「手册/规范/标准/样本」等泛词。当前强出处 71%（871 条），弱出处 238 条按 242 基线棘轮控制（只降不升；中英平行译本按技能去重，避免双语双计），「仅文件级出处」「全篇无出处」必须为 0；已声明「经验值/以手册为准/未核实」的条目单独统计。本地可加 `--list weak` 看弱出处清单、`--out report.md` 导出报告。
 - `gen_demo.py --check`：校验 `demo/data.js` 与变频器故障码参考资料一致（19 张表 / 494 条），结构下限基线在 `demo/expectations.json`（改基线文件而不是改代码）。
 - `pytest tests`：共享解析库 `scripts/lib/mdparse.py` 的边界用例（frontmatter、围栏代码块、CRLF、表格列数不齐）。
 
