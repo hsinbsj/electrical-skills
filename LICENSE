@@ -1,26 +1,3 @@
-Copyright (c) 2026 hsinbsj
-
-本仓库（electrical-skills）的全部内容依 Creative Commons
-Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)
-授权。自 v0.14.0 起生效，取代此前版本采用的 MIT License。
-
-非商业使用（NonCommercial）按下方第 1 节第 11 条定义：不以商业优势或
-金钱报酬为主要目的。任何以商业优势或金钱报酬为主要目的的使用——包括但
-不限于销售、付费课程或培训、打包进商业产品或服务、商业性再分发，以及
-抓取本仓库内容后用于上述商业用途——均不在本许可授权范围内，须事先取得
-著作权人书面授权（通过 GitHub Issue / Discussion 联系）。
-
-要求署名（BY）与相同方式共享（SA）：再分发或改编本内容时须保留作者署名、
-许可声明与链接，并以相同许可条款发布改编版本。
-
-v0.13.0 及之前的历史提交、tag 与 Release 资产仍按当时随附的 MIT License
-授权，不受本次变更追溯影响。
-
-以下为 CC BY-NC-SA 4.0 官方法律文本原文（英文版具法律效力）：
-https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
-
-=======================================================================
-
 Attribution-NonCommercial-ShareAlike 4.0 International
 
 =======================================================================
@@ -459,3 +436,27 @@ public licenses.
 
 Creative Commons may be contacted at creativecommons.org.
 
+
+=======================================================================
+
+中文项目声明（electrical-skills · 非法律文本，法律效力以英文原文为准）
+
+Copyright (c) 2026 hsinbsj
+
+本仓库（electrical-skills）的全部内容依 Creative Commons
+Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)
+授权。自 v0.14.0 起生效，取代此前版本采用的 MIT License。
+
+非商业使用（NonCommercial）按上方第 1 节第 11 条定义：不以商业优势或
+金钱报酬为主要目的。任何以商业优势或金钱报酬为主要目的的使用——包括但
+不限于销售、付费课程或培训、打包进商业产品或服务、商业性再分发，以及
+抓取本仓库内容后用于上述商业用途——均不在本许可授权范围内，须事先取得
+著作权人书面授权（通过 GitHub Issue / Discussion 联系）。
+
+要求署名（BY）与相同方式共享（SA）：再分发或改编本内容时须保留作者署名、
+许可声明与链接，并以相同许可条款发布改编版本。
+
+v0.13.0 及之前的历史提交、tag 与 Release 资产仍按当时随附的 MIT License
+授权，不受本次变更追溯影响。
+
+官方法律文本出处：https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
