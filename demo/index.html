@@ -40,8 +40,8 @@ main{padding:28px 0 8px}
 .searchbox input::placeholder{color:#6e7681}
 select{background:var(--panel);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:14px;padding:0 12px;height:44px;max-width:230px}
 select:focus{outline:1px solid var(--blue);border-color:var(--blue)}
-#clear{background:var(--panel);border:1px solid var(--border);border-radius:10px;color:var(--muted);font-size:14px;padding:0 16px;height:44px;cursor:pointer;transition:color .15s,border-color .15s}
-#clear:hover{color:var(--text);border-color:var(--blue)}
+#clear,#copy{background:var(--panel);border:1px solid var(--border);border-radius:10px;color:var(--muted);font-size:14px;padding:0 16px;height:44px;cursor:pointer;transition:color .15s,border-color .15s;white-space:nowrap}
+#clear:hover,#copy:hover{color:var(--text);border-color:var(--blue)}
 
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .recent-label{color:var(--muted);font-size:13px;align-self:center}
@@ -53,7 +53,18 @@ select:focus{outline:1px solid var(--blue);border-color:var(--blue)}
 .count b{color:var(--text)}
 
 .hint{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:18px 20px;margin-bottom:22px;display:grid;grid-template-columns:1.15fr 1fr;gap:22px}
-@media (max-width:760px){.hint{grid-template-columns:1fr}}
+@media (max-width:760px){
+  .wrap{padding:0 16px}
+  header{padding:24px 0 22px}
+  h1{font-size:27px}
+  .hint{grid-template-columns:1fr;gap:14px;padding:14px 16px}
+  .controls{gap:8px}
+  .searchbox{flex:1 1 100%}
+  #brand,#clear,#copy{flex:1 1 auto;max-width:none;min-width:0;padding:0 10px}
+  .grid{grid-template-columns:1fr}
+  .card{padding:14px 15px}
+  .row{grid-template-columns:66px 1fr;gap:8px}
+}
 .hint h2{font-size:15px;margin-bottom:8px;color:var(--text)}
 .hint ol,.hint ul{margin:0;padding-left:20px;color:var(--muted);font-size:13.5px}
 .hint li{margin-bottom:5px}
@@ -108,6 +119,7 @@ footer a{color:var(--blue)}
       </label>
       <select id="brand" aria-label="按品牌筛选"><option value="">全部品牌</option></select>
       <button id="clear" type="button">清空</button>
+      <button id="copy" type="button" title="复制带查询条件的直达链接">复制链接</button>
     </div>
 
     <div class="chips" id="chips" aria-label="常用示例"></div>
@@ -159,6 +171,51 @@ footer a{color:var(--blue)}
   var $ = function (id) { return document.getElementById(id); };
   var LIMIT = 100;
   var recTimer = null;
+
+  // URL hash 同步：#q=<关键词>&b=<品牌>，便于分享与复现查询结果（纯本机，无网络请求）
+  var lastHash = "";
+  function encodePart(s) {
+    try { return encodeURIComponent(s); } catch (e) { return ""; }
+  }
+  function decodePart(s) {
+    try { return decodeURIComponent(s.replace(/\+/g, " ")); } catch (e) { return ""; }
+  }
+  function readHash() {
+    var raw = (location.hash || "").replace(/^#/, "");
+    var out = { q: "", b: "" };
+    raw.split("&").forEach(function (pair) {
+      var idx = pair.indexOf("=");
+      if (idx < 0) return;
+      var k = decodePart(pair.slice(0, idx));
+      var v = decodePart(pair.slice(idx + 1));
+      if (k === "q") out.q = v;
+      if (k === "b") out.b = v;
+    });
+    return out;
+  }
+  function currentHash() {
+    var q = $("q").value.trim();
+    var b = brandSel.value;
+    if (!q && !b) return "";
+    var parts = [];
+    if (q) parts.push("q=" + encodePart(q));
+    if (b) parts.push("b=" + encodePart(b));
+    return parts.join("&");
+  }
+  function writeHash() {
+    var h = currentHash();
+    if (h === lastHash) return;
+    lastHash = h;
+    try {
+      history.replaceState(null, "", h ? "#" + h : location.pathname + location.search);
+    } catch (e) { /* file:// 等受限环境静默降级，不影响查询功能 */ }
+  }
+  function applyHash() {
+    var st = readHash();
+    $("q").value = st.q;
+    brandSel.value = st.b;
+    lastHash = currentHash();
+  }
 
   if (!DATA || !DATA.tables || !DATA.tables.length) {
     $("hint").hidden = true;
@@ -314,6 +371,7 @@ footer a{color:var(--blue)}
   }
 
   function render() {
+    writeHash();
     var raw = $("q").value.trim();
     var brand = brandSel.value;
     var terms = raw.toLowerCase().split(/\s+/).filter(Boolean);
@@ -387,7 +445,43 @@ footer a{color:var(--blue)}
     $("q").focus();
   });
 
+  // 复制带查询条件的直达链接（优先 Clipboard API，失败降级 execCommand）
+  var copyBtn = $("copy");
+  var copyTimer = null;
+  function copyLink() {
+    writeHash();
+    var url = location.href.split("#")[0] + (lastHash ? "#" + lastHash : "");
+    function done(ok) {
+      copyBtn.textContent = ok ? "已复制 ✓" : "复制失败";
+      if (copyTimer) clearTimeout(copyTimer);
+      copyTimer = setTimeout(function () { copyBtn.textContent = "复制链接"; }, 1800);
+    }
+    function fallback() {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = url;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        done(ok);
+      } catch (e) { done(false); }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () { done(true); }, fallback);
+    } else { fallback(); }
+  }
+  copyBtn.addEventListener("click", copyLink);
+  window.addEventListener("hashchange", function () {
+    applyHash();
+    render();
+  });
+
   renderRecent();
+  applyHash();
   render();
 })();
 </script>

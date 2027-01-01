@@ -6,11 +6,12 @@
 #   ./install.sh --target claude    # install for one target (claude/codex/cursor/gemini/copilot/opencode/agents/all)
 #   ./install.sh --scope project    # user (default) or project
 #   ./install.sh --dry-run          # show what would be done, touch nothing
-#   ./install.sh --ref v0.11.2      # install a tagged release (verifies SHA256SUMS)
+#   ./install.sh --ref v0.14.0      # install a tagged release (verifies SHA256SUMS)
 #   ./install.sh --ref main         # install current main branch (no checksum: moving target)
+#   ELECTRICAL_SKILLS_PROFILE=iec ./install.sh   # silent standard profile: iec(default)|gb|nec|en|skip
 # One-liner (outside a clone the script downloads the ref by itself):
 #   curl -fsSL https://raw.githubusercontent.com/hsinbsj/electrical-skills/main/install.sh | bash
-#   curl -fsSL https://raw.githubusercontent.com/hsinbsj/electrical-skills/main/install.sh | bash -s -- --ref v0.11.2
+#   curl -fsSL https://raw.githubusercontent.com/hsinbsj/electrical-skills/main/install.sh | bash -s -- --ref v0.14.0
 # Compatible with bash 3.2 (stock macOS): no associative arrays, no ${BASH_SOURCE[0]} under set -u.
 # =============================================================
 set -euo pipefail
@@ -107,7 +108,7 @@ while [[ $# -gt 0 ]]; do
       if [[ $# -lt 2 ]]; then echo "错误: --scope 需要一个参数" >&2; exit 1; fi
       SCOPE="$2"; shift 2 ;;
     --ref)
-      if [[ $# -lt 2 ]]; then echo "错误: --ref 需要一个参数（如 v0.11.2 或 main）" >&2; exit 1; fi
+      if [[ $# -lt 2 ]]; then echo "错误: --ref 需要一个参数（如 v0.14.0 或 main）" >&2; exit 1; fi
       REF="$2"; shift 2 ;;
     --dry-run)
       DRY_RUN=1; shift ;;
@@ -118,6 +119,7 @@ while [[ $# -gt 0 ]]; do
       echo "  不指定 --target 时，只安装到本机已存在的平台目录；一个都没有时回退到通用 agents 目录。"
       echo "  --ref vX.Y.Z 安装指定发布版本（下载 release 资产并校验 SHA256SUMS）；--ref main 安装主分支最新。"
       echo "  --dry-run 只打印将执行的操作，不写任何文件。"
+      echo "  ELECTRICAL_SKILLS_PROFILE 可静默指定标准体系（iec 默认 / gb / nec / en / skip），跳过交互菜单。"
       echo "也可通过管道运行（无需先克隆）: curl -fsSL https://raw.githubusercontent.com/$REPO_SLUG/main/install.sh | bash -s -- --target claude"
       exit 0 ;;
     *)

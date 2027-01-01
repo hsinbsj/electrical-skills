@@ -7,6 +7,7 @@
 3. references 目录存在且非空
 4. 全库敏感信息扫描：私有路径、个人信息、内部标记（可配置白名单）
 5. 仓库不含机密关键词
+6. 许可口径一致：LICENSE 为 CC BY-NC-SA 4.0 官方全文，各入口不得写回 MIT 现行授权
 
 用法: python3 scripts/validate.py
 """
@@ -164,6 +165,46 @@ def check_region_profile_blocks(skill_md: Path) -> None:
             errors.append(f"{skill_md}: region-profile 标注块 end 出现在 start 之前")
 
 
+# 自 v0.14.0 起统一 CC BY-NC-SA 4.0（禁止商用）；仅允许在明确的历史版本说明语境中提到旧 MIT 许可
+LICENSE_NOTICE_FILES = ("README.md", "CONTRIBUTING.md", "DISCLAIMER.md", "ROADMAP.md", "demo/index.html")
+HISTORY_MIT_CONTEXT = ("v0.13.0 及之前", "取代此前版本", "不受追溯", "不追溯变更")
+STALE_MIT_PATTERN = re.compile(r"MIT[，,]?\s*(?:见|许可|License|license)|商用自由（MIT）|MIT 可商用")
+
+
+def check_license() -> None:
+    """校验许可口径：LICENSE 官方条款完整，且各入口不得把现行许可写回 MIT。"""
+    lic = ROOT / "LICENSE"
+    if not lic.exists():
+        errors.append("缺少 LICENSE（须为 CC BY-NC-SA 4.0 官方法律文本）")
+    else:
+        text = lic.read_text(encoding="utf-8")
+        norm = " ".join(text.split())
+        if "Attribution-NonCommercial-ShareAlike 4.0 International" not in text:
+            errors.append("LICENSE 缺少 CC BY-NC-SA 4.0 官方法律文本标题")
+        for n in range(1, 9):
+            if not re.search(rf"^Section {n} -- ", text, re.MULTILINE):
+                errors.append(f"LICENSE 缺少官方法条 Section {n}")
+        if "NonCommercial means not primarily intended for or directed towards commercial advantage or monetary compensation" not in norm:
+            errors.append("LICENSE 缺少 NonCommercial 官方定义")
+        if "须事先取得" not in text:
+            errors.append("LICENSE 缺少中文项目声明（商用须事先取得书面授权）")
+        for lineno, line in enumerate(text.splitlines(), 1):
+            if STALE_MIT_PATTERN.search(line) and not any(k in line for k in HISTORY_MIT_CONTEXT):
+                errors.append(f"LICENSE:{lineno}: 出现非历史语境的 MIT 授权口径（现行许可为 CC BY-NC-SA 4.0）")
+    for rel in LICENSE_NOTICE_FILES:
+        p = ROOT / rel
+        if not p.exists():
+            errors.append(f"缺少许可口径文件 {rel}")
+            continue
+        t = p.read_text(encoding="utf-8")
+        if "CC BY-NC-SA 4.0" not in t:
+            errors.append(f"{rel}: 缺少 CC BY-NC-SA 4.0 许可声明")
+            continue
+        for lineno, line in enumerate(t.splitlines(), 1):
+            if STALE_MIT_PATTERN.search(line) and not any(k in line for k in HISTORY_MIT_CONTEXT):
+                errors.append(f"{rel}:{lineno}: 出现非历史语境的 MIT 授权口径（现行许可为 CC BY-NC-SA 4.0）")
+
+
 def validate():
     if not SKILLS_DIR.exists():
         errors.append(f"缺少技能目录: {SKILLS_DIR}")
@@ -187,6 +228,7 @@ def validate():
             warnings.append(f"{skill_name}: references 目录为空或不存在")
 
     check_manifest(skill_names)
+    check_license()
 
     # 全库扫描（覆盖 markdown/脚本/配置；排除验证器与批注工具自身——它们的源码必然包含敏感模式定义文本）
     SKIP_SELF = {"validate.py"}
