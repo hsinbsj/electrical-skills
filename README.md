@@ -186,4 +186,4 @@ EVAL_API_KEY=sk-xxx EVAL_MODEL=gpt-4o-mini python3 evals/run_llm_eval.py --out e
 
 ## 许可
 
-MIT，见 [LICENSE](LICENSE)。使用前请阅读 [DISCLAIMER.md](DISCLAIMER.md)。
+**CC BY-NC-SA 4.0**（署名-非商业性使用-相同方式共享 4.0 国际），见 [LICENSE](LICENSE)。自 v0.14.0 起生效：允许个人学习、研究与非商业分享（须署名并以相同许可共享改编版）；**商业使用不在授权范围内**，需事先取得书面授权，可通过 GitHub Issue / Discussion 联系。v0.13.0 及之前的历史版本仍按当时随附的 MIT License 授权。使用前请阅读 [DISCLAIMER.md](DISCLAIMER.md)。

@@ -1,6 +1,6 @@
 {
   "name": "electrical-skills",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "description": "面向工业电气工控场景的 Agent Skills 技能包（判据基于中国 GB 国标；变频器故障码来自厂家资料，全球通用）",
   "skills": [
     {
