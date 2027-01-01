@@ -8,6 +8,18 @@
 
 - 计划：配电柜成套装配（照明/应急照明已交付 v0.11.0，见 [ROADMAP.md](ROADMAP.md)）
 
+## [0.15.0] - 2027-01-01
+
+### Added
+
+- **许可一致性门禁**：`scripts/validate.py` 新增 `check_license()`——校验 `LICENSE` 中 CC BY-NC-SA 4.0 官方 Section 1–8 与 `NonCommercial` 定义完整，并核对 README / CONTRIBUTING / DISCLAIMER / ROADMAP / demo 页脚口径；仅放行明确标注历史版本（v0.13.0 及之前）的 MIT 说明，防止今后误改回 MIT 或漏同步，由三平台 CI 自动执行
+- **行为评测补齐（28 → 36 条）**：新增 8 条用例覆盖此前零覆盖的 `maintenance-plan`、`power-calculation`、`production-lines` 与薄弱的 `contactor-wiring`、`factory-equipment`，含「查不到时不猜」与「改程序前必须备份」安全断言；每条 grounding 锚点逐字取自现有判据文本，不新增数值
+- **demo 查询可直接分享**：`demo/index.html` 新增 URL hash 同步（`#q=<关键词>&b=<品牌>`）、「复制链接」按钮与移动端布局适配；`demo/data.js` 与判据数据不变，保持离线零外部依赖
+
+### Changed
+
+- `install.sh` / `install.ps1` 帮助示例由 `v0.11.2` 更新至 `v0.14.0`，补充 `ELECTRICAL_SKILLS_PROFILE` 静默指定标准体系用法；安装逻辑零改动
+
 ## [0.14.0] - 2027-01-01
 
 ### Changed

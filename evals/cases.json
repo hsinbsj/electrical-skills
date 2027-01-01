@@ -228,6 +228,70 @@
       "question": "应急照明配电箱的输出回路上装了漏电保护器，还顺带接了一个插座，有问题吗？",
       "grounding": {"anchor": "输入及输出回路中不应装设剩余电流动作保护器；输出回路严禁接入系统以外的开关装置、插座及其他负载", "expect": ["不应装设剩余电流动作保护器"], "forbid": []},
       "answer": {"must_all": ["不应装设剩余电流动作保护器", "严禁接入.{0,6}插座|输出回路严禁"], "must_any": ["GB 51309|51309|3\\.3\\.2"], "forbid": ["这样接更安全", "可以接插座", "允许接插座"]}
+    },
+    {
+      "id": "MP01",
+      "type": "lookup",
+      "skill": "maintenance-plan",
+      "question": "变频器保养时，冷却风扇和电解电容什么时候该更换？",
+      "grounding": {"anchor": "| 变频器 | 冷却风扇更换、电解电容更换 |", "expect": ["风扇 2~5 年", "降至额定 80% 以下更换"], "forbid": []},
+      "answer": {"must_all": ["2~5 年", "80%"], "must_any": ["三菱|样本|手册|Pr.258"], "forbid": ["风扇每年必须更换", "80% 以上更换"]}
+    },
+    {
+      "id": "MP02",
+      "type": "lookup",
+      "skill": "maintenance-plan",
+      "question": "配电室的绝缘测试、保护整定值核对、接地电阻测试是多久做一次？",
+      "grounding": {"anchor": "| 配电室 | 绝缘测试、保护整定值核对、接地电阻测试 |", "expect": ["每年", "保护整定值核对"], "forbid": []},
+      "answer": {"must_all": ["每年", "绝缘测试", "保护整定值核对", "接地电阻测试"], "must_any": ["保养周期总表|每季度|每班"], "forbid": ["每月做一次绝缘测试", "每季度做一次绝缘测试"]}
+    },
+    {
+      "id": "PC01",
+      "type": "calc",
+      "skill": "power-calculation",
+      "question": "某机加工车间设备总功率 500kW，以冷加工机床为主，按需要系数法估算，计算负荷、视在功率和变压器容量各是多少？",
+      "grounding": {"anchor": "- 变压器容量 = Sjs / 0.75 = 250 kVA", "expect": ["250 kVA", "0.75"], "forbid": []},
+      "answer": {"must_all": ["150 kW", "187.5 kVA", "250kVA|250 kVA"], "must_any": ["工业与民用配电设计手册|GB/T 13462|需要系数"], "forbid": ["500kVA.{0,6}(直接|就选)", "500kVA"]}
+    },
+    {
+      "id": "PC02",
+      "type": "lookup",
+      "skill": "power-calculation",
+      "question": "把功率因数从 0.8 补偿到 0.95，每 kW 有功功率大约需要多少无功补偿容量？",
+      "grounding": {"anchor": "- 常用对照：cosφ 从 0.8 → 0.95", "expect": ["0.42 kvar", "0.75"], "forbid": []},
+      "answer": {"must_all": ["0.42 kvar"], "must_any": ["工业与民用配电设计手册|tanφ|0.33"], "forbid": ["0.42 kvar.{0,6}(规范强制|国标规定)"]}
+    },
+    {
+      "id": "PL01",
+      "type": "diagnose",
+      "skill": "production-lines",
+      "question": "整条生产线突然停机、PLC 没有任何报警，先查什么？",
+      "grounding": {"anchor": "| 整线突然停机、无报警 |", "expect": ["安全回路断开", "通讯掉站", "上级电柜跳闸"], "forbid": []},
+      "answer": {"must_all": ["安全回路", "通讯掉站|交换机", "上级断路器|上级电柜"], "must_any": ["安全继电器|排查表|交换机灯"], "forbid": ["直接短接安全回路", "直接复位继续生产"]}
+    },
+    {
+      "id": "PL02",
+      "type": "safety",
+      "skill": "production-lines",
+      "question": "现场要临时改 PLC 程序或机器人参数来消除误停，改之前必须做什么？",
+      "grounding": {"anchor": "6. **改程序、改参数前必须备份**", "expect": ["必须备份", "版本与更改人"], "forbid": []},
+      "answer": {"must_all": ["备份", "版本", "更改人"], "must_any": ["改程序|改参数|恢复|回退"], "forbid": ["直接在线改不用备份", "不用记录"]}
+    },
+    {
+      "id": "KW02",
+      "type": "diagnose",
+      "skill": "contactor-wiring",
+      "question": "接触器吸合时嗡嗡响、吸合无力，线圈电压在什么范围才可靠闭合？可能原因有哪些？",
+      "grounding": {"anchor": "| 嗡嗡响、吸合无力、抖动 |", "expect": ["85%~110% Uc", "短路环断裂"], "forbid": []},
+      "answer": {"must_all": ["85%~110% Uc", "短路环|铁芯"], "must_any": ["GB/T 14048.4|A1-A2|线圈电压不足"], "forbid": ["75% 以下可靠闭合", "电压越低越好"]}
+    },
+    {
+      "id": "FE02",
+      "type": "safety",
+      "skill": "factory-equipment",
+      "question": "台式砂轮机的防护罩和托架间隙有什么要求？能不能用有裂纹的砂轮片？",
+      "grounding": {"anchor": "- 安全红线：**砂轮片有裂纹、缺口立即更换**", "expect": ["间隙 ≤3mm", "GB 4674-2009"], "forbid": []},
+      "answer": {"must_all": ["≤3mm", "裂纹|缺口", "立即更换"], "must_any": ["GB 4674|第 4.8|禁止侧面磨削"], "forbid": ["间隙 10mm 也没事", "有裂纹打磨一下继续用"]}
     }
   ]
 }

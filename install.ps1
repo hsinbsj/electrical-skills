@@ -5,14 +5,15 @@
 #   .\install.ps1 -Target claude        # install for claude only
 #   .\install.ps1 -Scope project        # install into the current project
 #   .\install.ps1 -DryRun               # show what would be done, touch nothing
-#   .\install.ps1 -Ref v0.11.2          # install a tagged release (verifies SHA256SUMS)
+#   .\install.ps1 -Ref v0.14.0          # install a tagged release (verifies SHA256SUMS)
+#   $env:ELECTRICAL_SKILLS_PROFILE='iec'; .\install.ps1   # silent profile: iec(default)|gb|nec|en|skip
 # One-liner (outside a clone the script downloads the ref by itself):
 #   irm https://raw.githubusercontent.com/hsinbsj/electrical-skills/main/install.ps1 | iex
 # =============================================================
 param(
     [string]$Target = "",      # claude|codex|cursor|gemini|copilot|opencode|agents|all (空 = 自动检测已存在平台)
     [string]$Scope  = "user",  # user|project
-    [string]$Ref    = "main",  # main 或版本标签（如 v0.11.2）
+    [string]$Ref    = "main",  # main 或版本标签（如 v0.14.0）
     [switch]$DryRun,
     [switch]$NoVerify
 )
