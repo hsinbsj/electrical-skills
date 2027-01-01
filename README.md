@@ -33,7 +33,7 @@ irm https://raw.githubusercontent.com/hsinbsj/electrical-skills/main/install.ps1
 
 ### 安装后选择标准体系（默认 IEC 国际）
 
-仓库的判据数值按中国现行标准整理；安装结束后脚本会弹一次选择，把你要参照的**标准体系**写成各技能 SKILL.md 顶部的标注块（**直接回车 = 默认 IEC 国际参照**，面向全球读者）：
+判据数值始终按中国现行标准整理——这是资料来源，无论选哪个体系都不会变。其中等同采用 IEC 的内容（如电缆载流量）数值与国际一致；照明、防雷等中国自有规范的数值仅适用中国大陆。安装结束后脚本弹一次选择，决定的只是各技能 SKILL.md 顶部**标注块的口径**（**直接回车 = 默认 IEC 国际参照**，面向全球读者）：
 
 ```bash
 scripts/select-standard.sh                     # 交互式选择（Windows 用 scripts/select-standard.ps1）
