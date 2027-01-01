@@ -8,6 +8,13 @@
 
 - 计划：配电柜成套装配（照明/应急照明已交付 v0.11.0，见 [ROADMAP.md](ROADMAP.md)）
 
+## [0.15.5] - 2027-01-01
+
+### Added
+
+- **演示页检索体验打磨**：`demo/index.html` 新增精确代码命中优先排序（精确 > 代码前缀 > 其余，同级保持表内原顺序）、`/` 或 Ctrl/Cmd+K 聚焦搜索与 `Esc` 清空/失焦、结果卡片一键复制排查要点（仅转录表内字段，Clipboard API + `execCommand` 降级）；`demo/data.js` 与判据数值零改动
+- **防漂移门禁**：`scripts/validate.py` 新增 `check_demo_ux()`，校验演示页三项交互锚点存在，避免后续改动误删；`README.md` / `README.en.md` 同步说明，ROADMAP 多语言条目按实际拆分为「英文 README 已交付 / SKILL.md 英文模板待办」
+
 ## [0.15.4] - 2027-01-01
 
 ### Added

@@ -11,6 +11,7 @@
 7. 文档与元数据同步：评测条数/分类分布/manifest.version 与 CHANGELOG 最新版一致
 8. 标准时效门禁：技能判据与评测答案不得引用 standards/obsolete-standards.md 中的已废止编号
 9. 英文 README 同步：README.en.md 关键口径、互链、评测规模/分类与中英文标准编号、版本引用一致
+10. 演示页交互防漂移：精确代码优先排序、快捷键、复制要点锚点完整
 
 用法: python3 scripts/validate.py
 """
@@ -375,6 +376,26 @@ def check_readme_en() -> None:
         )
 
 
+def check_demo_ux() -> None:
+    """校验演示页三项检索体验锚点存在，防止后续改动误删（数据一致性由 gen_demo.py --check 负责）。"""
+    p = ROOT / "demo" / "index.html"
+    if not p.exists():
+        errors.append("缺少 demo/index.html")
+        return
+    s = p.read_text(encoding="utf-8")
+    for needle in (
+        "function rankEntry(",
+        "function noteText(",
+        "function copyText(",
+        'class="copy-note" data-idx="',
+        'ev.key === "/"',
+        'ev.key === "Escape"',
+        'ev.target.closest(".copy-note")',
+    ):
+        if needle not in s:
+            errors.append(f"demo/index.html: 缺少检索体验锚点「{needle}」")
+
+
 STD_CODE_RE = re.compile(r"^[A-Z]{2,}(?:/[A-Z]+)?\s*\d[\d.]*\s*[-—–]\s*\d{4}$")
 
 
@@ -474,6 +495,7 @@ def validate():
     check_license()
     check_docs_sync()
     check_readme_en()
+    check_demo_ux()
     check_obsolete_standards()
 
     # 全库扫描（覆盖 markdown/脚本/配置；排除验证器与批注工具自身——它们的源码必然包含敏感模式定义文本）
