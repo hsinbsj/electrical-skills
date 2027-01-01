@@ -1,5 +1,7 @@
 # electrical-skills
 
+中文 | [English](README.en.md)
+
 面向工业电气工控场景的 [Agent Skills](https://agentskills.io) 技能包：把接触器接线、电机控制、PLC/变频器排障、电缆选型、负荷计算、变频器故障码、伺服排障、防雷接地与等电位等日常问题的排查步骤、判据和安全注意事项，整理成 AI 助手可直接加载的 Markdown 技能。
 
 内容整理自公开的国家标准（GB 系列）、IEC 标准和主流厂商公开手册，适合作为排查思路和速查资料使用。
