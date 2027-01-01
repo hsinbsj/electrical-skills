@@ -8,7 +8,8 @@
 #   ./install.sh --dry-run          # show what would be done, touch nothing
 #   ./install.sh --ref v0.14.0      # install a tagged release (verifies SHA256SUMS)
 #   ./install.sh --ref main         # install current main branch (no checksum: moving target)
-#   ELECTRICAL_SKILLS_PROFILE=iec ./install.sh   # silent standard profile: iec(default)|gb|nec|en|skip
+#   ./install.sh --profile nec      # silent standard profile: iec(default)|gb|nec|en|skip
+#   ELECTRICAL_SKILLS_PROFILE=iec ./install.sh   # silent standard profile (alias for --profile)
 # One-liner (outside a clone the script downloads the ref by itself):
 #   curl -fsSL https://raw.githubusercontent.com/hsinbsj/electrical-skills/main/install.sh | bash
 #   curl -fsSL https://raw.githubusercontent.com/hsinbsj/electrical-skills/main/install.sh | bash -s -- --ref v0.14.0
@@ -97,6 +98,7 @@ is_platform() {
 
 TARGET=""
 SCOPE="${SCOPE:-user}"
+PROFILE_OPT=""
 
 # ---------- 参数解析 ----------
 while [[ $# -gt 0 ]]; do
@@ -114,12 +116,16 @@ while [[ $# -gt 0 ]]; do
       DRY_RUN=1; shift ;;
     --no-verify)
       NO_VERIFY=1; shift ;;
+    --profile)
+      if [[ $# -lt 2 ]]; then echo "错误: --profile 需要一个参数" >&2; exit 1; fi
+      PROFILE_OPT="$2"; shift 2 ;;
     -h|--help)
-      echo "用法: ./install.sh [--target claude|codex|cursor|gemini|copilot|opencode|agents|all] [--scope user|project] [--ref <tag|main>] [--dry-run] [--no-verify]"
+      echo "用法: ./install.sh [--target claude|codex|cursor|gemini|copilot|opencode|agents|all] [--scope user|project] [--ref <tag|main>] [--profile iec|gb|nec|en|skip] [--dry-run] [--no-verify]"
       echo "  不指定 --target 时，只安装到本机已存在的平台目录；一个都没有时回退到通用 agents 目录。"
       echo "  --ref vX.Y.Z 安装指定发布版本（下载 release 资产并校验 SHA256SUMS）；--ref main 安装主分支最新。"
       echo "  --dry-run 只打印将执行的操作，不写任何文件。"
-      echo "  ELECTRICAL_SKILLS_PROFILE 可静默指定标准体系（iec 默认 / gb / nec / en / skip），跳过交互菜单。"
+      echo "  --profile 或 ELECTRICAL_SKILLS_PROFILE 可静默指定标准体系（iec 默认 / gb / nec / en / skip），跳过交互菜单。"
+      echo "  升级时若两者均未指定，自动沿用已安装目录 PROFILE.md 中记录的标准体系。"
       echo "也可通过管道运行（无需先克隆）: curl -fsSL https://raw.githubusercontent.com/$REPO_SLUG/main/install.sh | bash -s -- --target claude"
       exit 0 ;;
     *)
@@ -133,6 +139,15 @@ case "$SCOPE" in
   user|project) ;;
   *) echo "错误: --scope 只接受 user 或 project，当前为 '$SCOPE'" >&2; exit 1 ;;
 esac
+
+# 标准体系参数白名单校验（命令行优先于环境变量）
+EFFECTIVE_PROFILE="${PROFILE_OPT:-${ELECTRICAL_SKILLS_PROFILE:-}}"
+if [[ -n "$EFFECTIVE_PROFILE" ]]; then
+  case "$EFFECTIVE_PROFILE" in
+    iec|gb|nec|en|skip) ;;
+    *) echo "错误: 标准体系只接受 iec / gb / nec / en / skip，当前为 '$EFFECTIVE_PROFILE'" >&2; exit 1 ;;
+  esac
+fi
 
 sha256_of() {
   # $1 = 文件路径；输出小写十六进制摘要
@@ -260,6 +275,22 @@ elif [[ -z "$TARGET" ]]; then
 fi
 # TARGET=all 时保持 PLATFORMS 全量
 
+# ---------- 升级沿用已安装的标准体系（必须在清理 PROFILE.md 前读取） ----------
+read_saved_profile() {
+  local f="$1/electrical-skills-standards/PROFILE.md"
+  [[ -f "$f" ]] || return 0
+  sed -n 's/.*\*\*当前体系\*\*[:：][[:space:]]*\([a-z][a-z]*\).*/\1/p' "$f" | head -1
+}
+SAVED_PROFILE=""
+if [[ -z "$EFFECTIVE_PROFILE" ]]; then
+  for platform in "${PLATFORMS[@]}"; do
+    p="$(read_saved_profile "$(dir_for "$platform")")"
+    case "$p" in
+      iec|gb|nec|en|skip) SAVED_PROFILE="$p"; break ;;
+    esac
+  done
+fi
+
 # ---------- 安装 ----------
 installed_count=0
 for platform in "${PLATFORMS[@]}"; do
@@ -304,8 +335,11 @@ if [[ "$DRY_RUN" != "1" && -n "$SKILLS_SRC" ]]; then
     SEL_ARGS+=(--target "$TARGET")
   fi
   if [[ -f "$SEL_SCRIPT" ]]; then
-    if [[ -n "${ELECTRICAL_SKILLS_PROFILE:-}" ]]; then
-      bash "$SEL_SCRIPT" --profile "$ELECTRICAL_SKILLS_PROFILE" --yes "${SEL_ARGS[@]}" || echo "标准体系标注失败，可稍后手动重跑 $SEL_SCRIPT" >&2
+    if [[ -n "$EFFECTIVE_PROFILE" ]]; then
+      bash "$SEL_SCRIPT" --profile "$EFFECTIVE_PROFILE" --yes "${SEL_ARGS[@]}" || echo "标准体系标注失败，可稍后手动重跑 $SEL_SCRIPT" >&2
+    elif [[ -n "$SAVED_PROFILE" ]]; then
+      echo "沿用已安装的标准体系: $SAVED_PROFILE"
+      bash "$SEL_SCRIPT" --profile "$SAVED_PROFILE" --yes "${SEL_ARGS[@]}" || echo "标准体系标注失败，可稍后手动重跑 $SEL_SCRIPT" >&2
     elif [[ -t 0 ]]; then
       bash "$SEL_SCRIPT" "${SEL_ARGS[@]}" || echo "标准体系选择已取消/失败，可稍后重跑 $SEL_SCRIPT" >&2
     else
@@ -318,6 +352,11 @@ fi
 
 if [[ "$DRY_RUN" == "1" ]]; then
   echo "完成（dry-run，未写入任何文件）：将安装 ${installed_count} 个技能到 ${#PLATFORMS[@]} 个平台（scope=$SCOPE）"
+  if [[ -n "$EFFECTIVE_PROFILE" ]]; then
+    echo "  [DRY-RUN] 标准体系: $EFFECTIVE_PROFILE（显式指定）"
+  elif [[ -n "$SAVED_PROFILE" ]]; then
+    echo "  [DRY-RUN] 将沿用已安装的标准体系: $SAVED_PROFILE"
+  fi
 else
   echo "完成：共安装 ${installed_count} 个技能到 ${#PLATFORMS[@]} 个平台（scope=$SCOPE）"
   echo "提示：若目标工具未立即识别新技能，重启该工具会话即可。"

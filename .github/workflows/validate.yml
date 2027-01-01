@@ -49,7 +49,7 @@ jobs:
 
       - name: Run behaviour eval
         run: python evals/run_eval.py
-        # 28 条行为评测用例：事实锚点 + 参考答案规则判分，任一失败退出码 1
+        # 36 条行为评测用例：事实锚点 + 参考答案规则判分，任一失败退出码 1
 
       - name: Unit tests (mdparse)
         run: python -m pytest tests -q

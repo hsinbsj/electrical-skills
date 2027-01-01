@@ -8,6 +8,8 @@
 4. 全库敏感信息扫描：私有路径、个人信息、内部标记（可配置白名单）
 5. 仓库不含机密关键词
 6. 许可口径一致：LICENSE 为 CC BY-NC-SA 4.0 官方全文，各入口不得写回 MIT 现行授权
+7. 文档与元数据同步：评测条数/分类分布/manifest.version 与 CHANGELOG 最新版一致
+8. 标准时效门禁：技能判据与评测答案不得引用 standards/obsolete-standards.md 中的已废止编号
 
 用法: python3 scripts/validate.py
 """
@@ -205,6 +207,167 @@ def check_license() -> None:
                 errors.append(f"{rel}:{lineno}: 出现非历史语境的 MIT 授权口径（现行许可为 CC BY-NC-SA 4.0）")
 
 
+def check_docs_sync() -> None:
+    """校验评测条数/类型分布、manifest.version 与 CHANGELOG 最新版在文档间一致，防止发版漂移。"""
+    import collections
+    import json
+
+    cases_path = ROOT / "evals" / "cases.json"
+    if not cases_path.exists():
+        errors.append("缺少 evals/cases.json（行为评测用例）")
+        return
+    try:
+        data = json.loads(cases_path.read_text(encoding="utf-8"))
+        cases = data["cases"]
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"evals/cases.json 解析失败: {e}")
+        return
+    if not isinstance(cases, list) or not cases:
+        errors.append("evals/cases.json 缺少非空 cases 数组")
+        return
+    n = len(cases)
+    dist = collections.Counter(c.get("type") for c in cases if isinstance(c, dict))
+    types = set(dist)
+
+    def read(rel: str) -> str:
+        p = ROOT / rel
+        if not p.exists():
+            errors.append(f"缺少文档同步校验文件 {rel}")
+            return ""
+        return p.read_text(encoding="utf-8")
+
+    readme = read("README.md")
+    evals_readme = read("evals/README.md")
+    contributing = read("CONTRIBUTING.md")
+    ci = read(".github/workflows/validate.yml")
+    changelog = read("CHANGELOG.md")
+
+    for needle, rel in (
+        (f"{n} 条真实电工/电气工程提问", "evals/cases.json"),
+        (f"一套 {n} 条用例的", "README.md"),
+        (f"{n}/{n} 通过", "README.md"),
+        (f"同一批 {n} 条", "README.md"),
+        (f"行为评测：{n} 条用例", "README.md"),
+        (f"（{n} 条用例）", "CONTRIBUTING.md"),
+        (f"把 {n} 条真实电工/电气工程提问", "evals/README.md"),
+        (f"用例分布（{n} 条）", "evals/README.md"),
+        (f"全部 {n} 条", "evals/README.md"),
+        (f"{n} 条是抽样", "evals/README.md"),
+        (f"# {n} 条行为评测用例", ".github/workflows/validate.yml"),
+    ):
+        text = {
+            "evals/cases.json": data.get("description", ""),
+            "README.md": readme,
+            "CONTRIBUTING.md": contributing,
+            "evals/README.md": evals_readme,
+            ".github/workflows/validate.yml": ci,
+        }[rel]
+        if needle not in text:
+            errors.append(f"{rel}: 评测规模与 cases.json 不同步，缺少「{needle}」（当前 {n} 条）")
+
+    def parse_type_table(text: str, rel: str) -> dict:
+        found = {}
+        for line in text.splitlines():
+            cells = [c.strip() for c in line.split("|")]
+            if len(cells) < 4 or not re.fullmatch(r"\d+", cells[2]):
+                continue
+            head = cells[1].split()[0] if cells[1].split() else ""
+            if head in types:
+                found[head] = int(cells[2])
+        if found != dict(dist):
+            errors.append(f"{rel}: 评测分类表与 cases.json 不一致（表中 {found}，实际 {dict(dist)}）")
+        return found
+
+    parse_type_table(readme, "README.md")
+    parse_type_table(evals_readme, "evals/README.md")
+
+    m = re.search(r"^## \[(\d+\.\d+\.\d+)\] - \d{4}-\d{2}-\d{2}\s*$", changelog, re.M)
+    if not m:
+        errors.append("CHANGELOG.md 缺少带日期的最新版本标题（## [x.y.z] - YYYY-MM-DD）")
+    else:
+        try:
+            manifest = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
+            mv = manifest.get("version")
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"manifest.json 解析失败: {e}")
+            return
+        if mv != m.group(1):
+            errors.append(f"manifest.json version={mv!r} 与 CHANGELOG 最新版 {m.group(1)!r} 不一致")
+
+
+STD_CODE_RE = re.compile(r"^[A-Z]{2,}(?:/[A-Z]+)?\s*\d[\d.]*\s*[-—–]\s*\d{4}$")
+
+
+def check_obsolete_standards() -> None:
+    """扫描技能判据与评测答案，命中 standards/obsolete-standards.md 中的已废止标准号即报错。"""
+    table = ROOT / "standards" / "obsolete-standards.md"
+    if not table.exists():
+        errors.append("缺少 standards/obsolete-standards.md（已废止标准清单）")
+        return
+    mapping = {}
+    for lineno, line in enumerate(table.read_text(encoding="utf-8").splitlines(), 1):
+        cells = [c.strip() for c in line.split("|")]
+        if len(cells) < 4 or not STD_CODE_RE.fullmatch(cells[1]) or not STD_CODE_RE.fullmatch(cells[2]):
+            continue
+        old, new = cells[1], cells[2]
+        if old in mapping:
+            errors.append(f"standards/obsolete-standards.md:{lineno}: 重复条目 {old}")
+        mapping[old] = new
+    if not mapping:
+        errors.append("standards/obsolete-standards.md 未解析到任何已废止标准条目")
+        return
+
+    patterns = []
+    for old, new in mapping.items():
+        m = re.fullmatch(r"(.+?)\s*[-—–]\s*(\d{4})", old)
+        if not m:
+            continue
+        rx = re.compile(
+            r"(?<![A-Za-z0-9])" + re.escape(m.group(1)).replace(r"\ ", r"\s*")
+            + r"\s*[-—–]\s*" + m.group(2) + r"(?![0-9])",
+            re.I,
+        )
+        patterns.append((old, new, rx))
+
+    targets = [ROOT / p for p in ("SKILL.md", "README.md", "DISCLAIMER.md", "CONTRIBUTING.md", "ROADMAP.md")]
+    targets += sorted((SKILLS_DIR).rglob("*.md"))
+    targets += sorted((ROOT / "evals" / "answers").glob("*.md"))
+    targets.append(ROOT / "evals" / "cases.json")
+    targets += sorted((ROOT / "demo").glob("*.js"))
+    targets += sorted((ROOT / "demo").glob("*.html"))
+
+    # 允许「已废止/代替」的沿革说明（如「GB/T 3883.203-2025 代替 GB/T 3883.3-2007」），
+    # 只拦把旧编号当作现行依据的引用；以命中位置前后 40 字的窗口判定语境。
+    history_context = ("代替", "已废止", "废止于", "被替")
+
+    for path in targets:
+        if not path.is_file():
+            continue
+        text = path.read_text(encoding="utf-8")
+        for lineno, line in enumerate(text.splitlines(), 1):
+            for old, new, rx in patterns:
+                m = rx.search(line)
+                if not m:
+                    continue
+                window = line[max(0, m.start() - 40): min(len(line), m.end() + 40)]
+                if any(k in window for k in history_context):
+                    continue
+                errors.append(
+                    f"{path.relative_to(ROOT)}:{lineno}: 引用已废止标准 {old}（现行替代：{new}），"
+                    "见 standards/obsolete-standards.md；须先核对现行版条款与判据数值再改"
+                )
+
+    # 交叉校验：cross-reference.md 若提及表内旧编号，必须处于「已废止/代替」说明语境
+    xref = ROOT / "standards" / "cross-reference.md"
+    if xref.exists():
+        for lineno, line in enumerate(xref.read_text(encoding="utf-8").splitlines(), 1):
+            for old, new, rx in patterns:
+                if rx.search(line) and not any(k in line for k in ("废止", "代替", "被替")):
+                    errors.append(
+                        f"standards/cross-reference.md:{lineno}: 提及已废止编号 {old} 但未注明废止/代替关系"
+                    )
+
+
 def validate():
     if not SKILLS_DIR.exists():
         errors.append(f"缺少技能目录: {SKILLS_DIR}")
@@ -229,6 +392,8 @@ def validate():
 
     check_manifest(skill_names)
     check_license()
+    check_docs_sync()
+    check_obsolete_standards()
 
     # 全库扫描（覆盖 markdown/脚本/配置；排除验证器与批注工具自身——它们的源码必然包含敏感模式定义文本）
     SKIP_SELF = {"validate.py"}
