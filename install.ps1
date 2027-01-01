@@ -6,7 +6,8 @@
 #   .\install.ps1 -Scope project        # install into the current project
 #   .\install.ps1 -DryRun               # show what would be done, touch nothing
 #   .\install.ps1 -Ref v0.14.0          # install a tagged release (verifies SHA256SUMS)
-#   $env:ELECTRICAL_SKILLS_PROFILE='iec'; .\install.ps1   # silent profile: iec(default)|gb|nec|en|skip
+#   .\install.ps1 -Profile nec          # silent profile: iec(default)|gb|nec|en|skip
+#   $env:ELECTRICAL_SKILLS_PROFILE='iec'; .\install.ps1   # silent profile (alias for -Profile)
 # One-liner (outside a clone the script downloads the ref by itself):
 #   irm https://raw.githubusercontent.com/hsinbsj/electrical-skills/main/install.ps1 | iex
 # =============================================================
@@ -14,6 +15,8 @@ param(
     [string]$Target = "",      # claude|codex|cursor|gemini|copilot|opencode|agents|all (空 = 自动检测已存在平台)
     [string]$Scope  = "user",  # user|project
     [string]$Ref    = "main",  # main 或版本标签（如 v0.14.0）
+    [ValidateSet("iec", "gb", "nec", "en", "skip")]
+    [string]$Profile = "",     # 空 = 环境变量或沿用已安装的 PROFILE.md，否则交互选择
     [switch]$DryRun,
     [switch]$NoVerify
 )
@@ -141,6 +144,23 @@ if ($Target -eq "") {
     $Platforms = @($Target)
 }
 
+# ---------- 升级沿用已安装的标准体系（必须在清理 PROFILE.md 前读取） ----------
+$EffectiveProfile = if ($Profile) { $Profile } else { $env:ELECTRICAL_SKILLS_PROFILE }
+$SavedProfile = ""
+if (-not $EffectiveProfile) {
+    foreach ($platform in $Platforms) {
+        $dest = if ($Scope -eq "project") { $ProjectDirs[$platform] } else { $UserDirs[$platform] }
+        $profileFile = Join-Path $dest "electrical-skills-standards\PROFILE.md"
+        if (Test-Path $profileFile) {
+            $text = Get-Content -Raw -Encoding UTF8 $profileFile
+            if ($text -match '当前体系\*\*[:：]\s*([a-z]+)') {
+                $candidate = $Matches[1].ToLowerInvariant()
+                if ($candidate -in @("iec", "gb", "nec", "en", "skip")) { $SavedProfile = $candidate; break }
+            }
+        }
+    }
+}
+
 if (-not (Test-Path $SkillsSrc)) {
     $SkillsSrc = Get-SkillsFromGitHub
 }
@@ -185,7 +205,12 @@ try {
             # 必须用哈希表 splatting 才是命名参数绑定。
             $selArgs = @{ Scope = $Scope }
             if ($Target -and $Target -ne "all") { $selArgs["Target"] = $Target }
-            if ($env:ELECTRICAL_SKILLS_PROFILE) { $selArgs["Profile"] = $env:ELECTRICAL_SKILLS_PROFILE; $selArgs["Yes"] = $true }
+            if ($EffectiveProfile) {
+                $selArgs["Profile"] = $EffectiveProfile; $selArgs["Yes"] = $true
+            } elseif ($SavedProfile) {
+                Write-Host "沿用已安装的标准体系: $SavedProfile"
+                $selArgs["Profile"] = $SavedProfile; $selArgs["Yes"] = $true
+            }
             try { & $selScript @selArgs } catch {
                 Write-Host "标准体系标注失败（可稍后手动重跑 scripts\select-standard.ps1）：$($_.Exception.Message)"
             }
@@ -195,6 +220,11 @@ try {
     }
     if ($DryRun) {
         Write-Host "完成（dry-run，未写入任何文件）：将安装 $count 个技能到 $($Platforms.Count) 个平台（scope=$Scope）"
+        if ($EffectiveProfile) {
+            Write-Host "  [DRY-RUN] 标准体系: $EffectiveProfile（显式指定）"
+        } elseif ($SavedProfile) {
+            Write-Host "  [DRY-RUN] 将沿用已安装的标准体系: $SavedProfile"
+        }
     } else {
         Write-Host "完成：共安装 $count 个技能到 $($Platforms.Count) 个平台（scope=$Scope）"
         Write-Host "提示：若目标工具未立即识别新技能，重启该工具会话即可。"

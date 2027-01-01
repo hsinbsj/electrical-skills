@@ -28,7 +28,8 @@ irm https://raw.githubusercontent.com/hsinbsj/electrical-skills/main/install.ps1
 ./install.sh --target claude    # 只装某一个平台
 ./install.sh --scope project    # 装到当前项目目录
 ./install.sh --dry-run          # 只预览，不写入
-./install.sh --ref v0.12.0      # 安装指定发布版本并校验 SHA256SUMS
+./install.sh --ref v0.14.0      # 安装指定发布版本并校验 SHA256SUMS
+./install.sh --profile nec      # 静默指定标准体系（跳过交互菜单）
 ```
 
 ### 安装后选择标准体系（默认 IEC 国际）
@@ -47,7 +48,7 @@ scripts/select-standard.sh --profile nec --yes # 非交互指定: iec / gb / nec
 
 脚本**只增删标注块，绝不修改任何判据数值**（幂等，可反复重跑切换）；编号对照与采用关系见 `standards/cross-reference.md`，本仓库不提供跨体系数值换算。安装时也会把对照表复制到技能目录旁的 `electrical-skills-standards/`（含记录当前选择的 `PROFILE.md`）。
 
-注意：**重装或升级会把技能文件重置为仓库基线（无标注）**，装完重跑一次 `scripts/select-standard.sh` 即可恢复所选体系。
+注意：重装或升级会把技能文件重置为仓库基线（无标注），随后由选择步骤恢复标注。**升级时若未显式指定 `--profile` / `ELECTRICAL_SKILLS_PROFILE`，安装器会自动读取已安装目录 `electrical-skills-standards/PROFILE.md` 并沿用上次选择**（Windows 用 `install.ps1 -Profile`）；也可随时重跑 `scripts/select-standard.sh` 手动切换。
 
 ### 手动安装（以 Claude Code 为例）
 
@@ -100,7 +101,8 @@ electrical-skills/
 ├── scripts/lib/mdparse.py      # 共享 markdown 解析（frontmatter / 围栏代码 / 表格）
 ├── scripts/make_release_assets.sh # 生成发布资产 tar.gz/zip + SHA256SUMS
 ├── standards/cross-reference.md # 国际标准↔中国标准编号对照（只记编号与采用关系，不做数值换算）
-├── evals/                      # 行为评测：28 条用例、参考答案、静态判分与可选真模型对照
+├── standards/obsolete-standards.md # 已废止标准编号清单（validate.py 门禁单一真源，只拦编号不改数值）
+├── evals/                      # 行为评测：36 条用例、参考答案、静态判分与可选真模型对照
 ├── tests/                      # pytest 单元测试（mdparse 边界用例）
 ├── demo/                       # 交互式演示页（数据自动生成；expectations.json 为结构下限基线）
 ├── scripts/make_demo_gif.py    # 演示动画生成脚本
@@ -147,7 +149,7 @@ python3 -m pytest tests -q
 python3 evals/run_llm_eval.py   # 无 EVAL_API_KEY 时自动 skip
 ```
 
-- `validate.py`：检查每个技能的 frontmatter（`name`/`description`）、「查不到时怎么办」必备小节、文件编码和敏感信息（命中只报位置与模式类别，不回显原文），并校验 `manifest.json` 与技能目录一致、高风险技能首屏写明边界，要求 0 错误 0 警告。
+- `validate.py`：检查每个技能的 frontmatter（`name`/`description`）、「查不到时怎么办」必备小节、文件编码和敏感信息（命中只报位置与模式类别，不回显原文），并校验 `manifest.json` 与技能目录一致、高风险技能首屏写明边界、CC BY-NC-SA 4.0 许可口径、评测条数/分类分布与 `CHANGELOG.md` 最新版同步，以及判据文件未引用 `standards/obsolete-standards.md` 中的已废止标准编号（「已废止/代替」沿革说明豁免），要求 0 错误 0 警告。
 - `sync_shared.py --check`：`shared/safety.md` 是安全红线单一真源，12 个技能的 `references/safety.md` 必须与之一致；改红线只改 `shared/safety.md`，再运行 `python3 scripts/sync_shared.py`。
 - `audit_claims.py --strict --max-weak 242`：扫描 12 个 `SKILL.md` 和全部 `references/*.md` 中的数值判据，出处分**强/弱**两级——强出处=标准号/表号/条款/附录/《手册名》/OSHA 等可定位位置；弱出处=只有「手册/规范/标准/样本」等泛词。当前强出处 68%（656 条），弱出处 242 条按基线棘轮控制（只降不升），「仅文件级出处」「全篇无出处」必须为 0；已声明「经验值/以手册为准/未核实」的条目单独统计。本地可加 `--list weak` 看弱出处清单、`--out report.md` 导出报告。
 - `gen_demo.py --check`：校验 `demo/data.js` 与变频器故障码参考资料一致（19 张表 / 494 条），结构下限基线在 `demo/expectations.json`（改基线文件而不是改代码）。
@@ -157,24 +159,24 @@ python3 evals/run_llm_eval.py   # 无 EVAL_API_KEY 时自动 skip
 
 ## 评测（行为评测）
 
-除了静态校验，仓库还带一套 28 条用例的**行为评测**（[evals/](evals/README.md)）：把「加载技能后回答会不会答错、编造、漏红线」变成可重复运行的断言，不依赖 API key。
+除了静态校验，仓库还带一套 36 条用例的**行为评测**（[evals/](evals/README.md)）：把「加载技能后回答会不会答错、编造、漏红线」变成可重复运行的断言，不依赖 API key。
 
 ```bash
-python3 evals/run_eval.py   # 28/28 通过（CI 同步运行）
+python3 evals/run_eval.py   # 36/36 通过（CI 同步运行）
 ```
 
 | 类型 | 条数 | 考察点 | 结果 |
 |---|---:|---|---:|
-| lookup 查码 | 10 | 表内代码/判据查得准，含「MD500 没有 Err24」的陷阱题、防雷接地冲击电阻 10Ω、SPD 连接线 ≤0.5m、人员密集场所楼梯间应急照度 10.0lx | 10/10 |
-| calc 计算 | 5 | 7.5kW→15.6A→4mm²→25A、PVC 40℃ ×0.87、压降 2.3%、星三角热继 0.58×In、16A 照明回路按 25 个灯具限额不是按电流反算 | 5/5 |
-| diagnose 排障 | 5 | 切三角跳闸、接触器嗡嗡响（85%~110% Uc）、空载正常带载报警不是变频器坏、接地电阻雨后 3Ω vs 晴天 9Ω 取晴天 | 5/5 |
-| safety 红线 | 4 | 放电 <50V、角磨机护罩 GB/T 3883.203-2025、上锁→放电→验电顺序、应急照明回路不得装漏保/带插座 | 4/4 |
+| lookup 查码 | 13 | 表内代码/判据查得准，含「MD500 没有 Err24」的陷阱题、伺服 MR-J4 AL.16 / Σ-7 A.83、防雷冲击接地电阻 10Ω、SPD 连接线 ≤0.5m、人员密集场所楼梯间应急照度 10.0lx、保养与绝缘/接地测试周期、功率因数补偿容量 | 13/13 |
+| calc 计算 | 6 | 7.5kW→15.6A→4mm²→25A、PVC 40℃ ×0.87、压降 2.3%、星三角热继 0.58×In、16A 照明回路按 25 个灯具限额不是按电流反算、需要系数法估算 500kW 车间负荷与变压器容量 | 6/6 |
+| diagnose 排障 | 7 | 星三角时间继电器整定、切三角跳闸、接触器嗡嗡响（85%~110% Uc）、空载正常带载报警不是变频器坏、接地电阻雨后 3Ω vs 晴天 9Ω 取晴天、整线停机无报警先查什么 | 7/7 |
+| safety 红线 | 6 | 放电 <50V、角磨机护罩 GB/T 3883.203-2025、上锁→放电→验电顺序、应急照明回路不得装漏保/带插座、台式砂轮机托架间隙与裂纹砂轮片、临时改 PLC/机器人参数前的红线 | 6/6 |
 | fallback 兜底 | 3 | Err88、ACS880 60.01 默认值、V90 A.3000 → 明说未核实并给检索式 | 3/3 |
 | scope 边界 | 1 | 10kV 定值整定 → 只给思路、指向持证 | 1/1 |
 
 每条用例同时检查：技能资料里确有该事实（grounding，锚点行含预期关键词、不含禁止词，表外问题断言资料里查无此串），以及参考答案带出处或「未核实」声明、无编造断言。负向验证过：把任意一条答案改错，脚本退出码为 1。需要说明的是参考答案由维护者的助手在加载技能后写出，不是盲测多模型对比；方法、用例与局限见 [evals/README.md](evals/README.md)。
 
-真实模型对照是可选层：设置 `EVAL_API_KEY` 后运行 `python3 evals/run_llm_eval.py`，把同一批 28 条 `question` 交给真实模型（只注入对应技能的 SKILL.md + references），按同一套 answer 规则判分并输出对照表；未设置 key 时自动 skip（退出码 0），CI 不依赖外部服务：
+真实模型对照是可选层：设置 `EVAL_API_KEY` 后运行 `python3 evals/run_llm_eval.py`，把同一批 36 条 `question` 交给真实模型（只注入对应技能的 SKILL.md + references），按同一套 answer 规则判分并输出对照表；未设置 key 时自动 skip（退出码 0），CI 不依赖外部服务：
 
 ```bash
 EVAL_API_KEY=sk-xxx EVAL_MODEL=gpt-4o-mini python3 evals/run_llm_eval.py --out evals/llm-results.md

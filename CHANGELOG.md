@@ -8,6 +8,17 @@
 
 - 计划：配电柜成套装配（照明/应急照明已交付 v0.11.0，见 [ROADMAP.md](ROADMAP.md)）
 
+## [0.15.3] - 2027-01-01
+
+### Added
+
+- **文档与元数据防漂移门禁**：`scripts/validate.py` 新增 `check_docs_sync()`，自动核对 `evals/cases.json` 的 36 条规模与类型分布（13/6/7/6/3/1）在 `README.md`、`evals/README.md`、`CONTRIBUTING.md`、CI 注释中的一致性，以及 `manifest.json` 版本与 `CHANGELOG.md` 最新版同步；同步修正此前残留的「28 条」与 `manifest.json` 版本 0.15.0
+- **标准时效防复发门禁**：新增 `standards/obsolete-standards.md`（12 条已逐条核实废止/替代关系的标准编号），`validate.py` 新增 `check_obsolete_standards()` 扫描技能判据与评测答案，命中已废止编号即报错；「已废止/代替」沿革说明按上下文豁免，只拦把旧编号当现行依据的引用；门禁只拦编号，不自动修改任何判据数值
+
+### Changed
+
+- **安装器升级沿用标准体系**：`install.sh` / `install.ps1` 在清理 `PROFILE.md` 前读取已安装选择，升级时若未显式指定 `--profile` / `-Profile` / `ELECTRICAL_SKILLS_PROFILE` 自动沿用上次体系；同步补齐显式 `--profile` / `-Profile` 参数与白名单校验，`--dry-run` 零写入
+
 ## [0.15.2] - 2027-01-01
 
 ### Changed
