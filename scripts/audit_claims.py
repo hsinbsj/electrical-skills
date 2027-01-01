@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """审计正文中的数值判据是否标了出处。
 
-范围：skills/*/SKILL.md（速查表与判据）与 skills/*/references/*.md（详细参考）。
+范围：skills/*/SKILL.md、skills/*/SKILL.en.md（速查表与判据）与 skills/*/references/*.md（详细参考）。
 
 规则（按可信度从高到低）：
   line    当前行自带强出处（标准号 / 表号 / 条款号 / 附录 / 《手册名》 / OSHA 等）
@@ -37,7 +37,8 @@ except Exception:
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from lib.mdparse import iter_lines  # noqa: E402
 
-SKIP_SECTIONS = ("收口话术", "资料来源", "查不到时怎么办", "参考来源")
+SKIP_SECTIONS = ("收口话术", "资料来源", "查不到时怎么办", "参考来源",
+                 "When information is unavailable", "References", "Sources")
 CODE_TOKEN = re.compile(r"[A-Za-z][A-Za-z0-9]*(?:[./-][A-Za-z0-9]+)*\d[A-Za-z0-9]*(?:[./-][A-Za-z0-9]+)*")
 DIGIT = re.compile(r"\d")
 
@@ -48,18 +49,31 @@ DISCLAIMER = re.compile(
     r"|经验(?:判据|取值|估算|配置|建议|备量|量级|规律|做法|范围|公式|\*{0,2}[：:])"
     r"|（经验）|\(经验\)"
     r"|仅供参考|按厂家|按厂商|按规程|按厂商规定"
+    # English equivalents used in SKILL.en.md reference translations (case-insensitive)
+    r"|(?i:\b(?:subject to|per|according to|in accordance with|refer to|as specified in|as required by)\b[^|;]{0,90}?\b(?:manual|handbook|specification|instructions?|standards?|codes?|regulations?|nameplate|data sheets?|drawings?|documents?|rules?|requirements?|catalog(?:s|ue)?|tables?|guides?|manufacturer(?:'?s?)?|design|conditions?|manuals)\b)"
+    r"|(?i:\bsubject to\b[^|;]{0,60})"
+    r"|(?i:\b(?:unverified|not verified|rule[- ]of[- ]thumb|empirical(?:ly)?|field experience|for reference only|not a standard|not a code|not a mandatory|not a fixed|coarse estimate|rough estimate|engineering estimate|estimated|non-standard|order of magnitude|commonly|typically|usually|per the manufacturer|manufacturer'?s? (?:declared maximum|specification|maintenance manual|design guide))\b)"
 )
 # 强出处：可定位到具体标准/表/条款/附录/书名/法规
 STRONG_SOURCE = re.compile(
-    r"GB/T?\s?\d|GB\s?\d|DL/T?\s?\d|JGJ\s?\d|IEC\s?\d|EN\s?\d|ISO\s?\d|OSHA\s?[\d.]+|29\s?CFR"
+    r"GB/T?\s?\d|GB\s?\d|DL/T?\s?\d|JGJ\s?\d|AQ\s?\d|IEC\s?\d|EN\s?\d|ISO\s?\d|OSHA\s?[\d.]+|29\s?CFR|TIA/EIA-[\dA-Z-]+"
     r"|第\s?[\d.]+\s?(?:章|节|条|页)"
     r"|表\s?[0-9A-Z]+(?:[-.][0-9]+)?"
     r"|附录\s?[A-Z0-9]+"
     r"|《[^》]{2,40}》"
+    # English equivalents
+    r"|\b(?:Table|Clause|Appendix|Section|Chapters?)\s?[0-9A-Z]+(?:[-.][0-9]+)?"
 )
-# 弱出处：只有泛称，没有可核对的位置
-WEAK_SOURCE = re.compile(
+# 弱出处：只有泛称，没有可核对的位置（中文/英文分列，避免英文 "fault codes"/"standard capacity" 误报）
+WEAK_SOURCE_CN = re.compile(
     r"手册|说明书|指南|FAQ|样本|规范|标准|条文|条款|官方|Operating Guide|Manual|Rockwell|Danfoss|厂商|厂家"
+)
+WEAK_SOURCE_EN = re.compile(
+    r"\b(?:manuals?|handbooks?|specifications?|manufacturer'?s?|manufacturers?|FAQ|guides?|guidelines?|regulations?|data sheets?|catalog(?:s|ue)?|drawings?)\b"
+    r"|\b(?:electrical|building|design|national|local|inspection|acceptance|safety|applicable|relevant|current|the)\s+codes?\b"
+    r"|\b(?:national|local|industry|design|inspection|acceptance|safety|applicable|relevant|current|the)\s+standards?\b"
+    r"|\bstandard (?:citations?|sources?|capacity series)\b",
+    re.I,
 )
 
 
@@ -72,13 +86,14 @@ def has_strong(text):
 
 
 def has_weak(text):
-    return bool(WEAK_SOURCE.search(strip_disclaimers(text)))
+    s = strip_disclaimers(text)
+    return bool(WEAK_SOURCE_CN.search(s) or WEAK_SOURCE_EN.search(s))
 
 
 def has_source(text):
     """兼容旧接口：强或弱任一命中。"""
     s = strip_disclaimers(text)
-    return bool(STRONG_SOURCE.search(s) or WEAK_SOURCE.search(s))
+    return bool(STRONG_SOURCE.search(s) or has_weak(s))
 
 
 LIST_MARK = re.compile(r"^(?:\d+[.)]\s+|-\s+|\*\s+|>\s+|\[ \]\s*)")
@@ -173,6 +188,7 @@ def main():
 
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     files = sorted(glob.glob(os.path.join(root, "skills", "*", "SKILL.md")) +
+                   glob.glob(os.path.join(root, "skills", "*", "SKILL.en.md")) +
                    glob.glob(os.path.join(root, "skills", "*", "references", "*.md")))
 
     by_content = OrderedDict()
@@ -181,6 +197,7 @@ def main():
         by_content.setdefault(content, []).append(f)
 
     totals = {k: 0 for k in ("line", "section", "weak", "file", "none", "noted")}
+    file_counts = {}
     report = []
     detail = []
     report.append("# 数值判据出处审计\n")
@@ -191,7 +208,8 @@ def main():
         rel = os.path.relpath(paths[0], root)
         rows = classify_file(paths[0])
         # 无行内/段落出处时，若文件有「资料来源」则降为弱出处（file）
-        has_src_section = "资料来源" in content or "参考来源" in content
+        has_src_section = ("资料来源" in content or "参考来源" in content
+                           or "## References" in content)
         counts = {"line": 0, "section": 0, "weak": 0, "file": 0, "none": 0, "noted": 0}
         for idx, tier, line in rows:
             if tier == "pending":
@@ -199,6 +217,7 @@ def main():
             counts[tier] += 1
             if tier in ("weak", "file", "none"):
                 detail.append((rel, idx, tier, line))
+        file_counts[rel] = counts
         for k in totals:
             totals[k] += counts[k]
         extra = ""
@@ -208,6 +227,21 @@ def main():
             f"| {rel}{extra} | {len(rows)} | {counts['line']} | {counts['section']} | {counts['weak']} | {counts['file']} | {counts['none']} | {counts['noted']} |"
         )
 
+    # 中英对照去重：SKILL.md 与 SKILL.en.md 是同一技能同一套判据的平行译本，
+    # 弱出处按每技能取两者较大值计一次，避免双语双计；file/none 仍逐文件全量严格检查。
+    paired = set()
+    dedup_weak = 0
+    for rel, counts in file_counts.items():
+        if rel.endswith("SKILL.md"):
+            en_rel = rel[:-len("SKILL.md")] + "SKILL.en.md"
+            if en_rel in file_counts:
+                dedup_weak += max(counts["weak"], file_counts[en_rel]["weak"])
+                paired.add(rel)
+                paired.add(en_rel)
+    dedup_weak += sum(c["weak"] for rel, c in file_counts.items() if rel not in paired)
+    raw_weak = totals["weak"]
+    totals["weak"] = dedup_weak
+
     total = sum(totals.values())
     strong = totals["line"] + totals["section"]
     report.append(
@@ -216,7 +250,7 @@ def main():
     report.append("")
     report.append(
         f"口径：强出处（行内 {totals['line']} + 段落 {totals['section']}）= {strong} 条（{strong / total:.0%}）；"
-        f"弱出处 {totals['weak']} 条（仅有「手册/规范/标准」等泛称，无标准号/表号/条款）；"
+        f"弱出处 {totals['weak']} 条（仅有「手册/规范/标准」等泛称，无标准号/表号/条款；中英 SKILL 平行译本按技能去重，逐文件合计 {raw_weak} 条）；"
         f"仅文件级 {totals['file']} 条；完全无出处 {totals['none']} 条；已声明未核实/以手册为准/经验值 {totals['noted']} 条。"
     )
 

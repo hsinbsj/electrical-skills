@@ -12,6 +12,7 @@
 8. 标准时效门禁：技能判据与评测答案不得引用 standards/obsolete-standards.md 中的已废止编号
 9. 英文 README 同步：README.en.md 关键口径、互链、评测规模/分类与中英文标准编号、版本引用一致
 10. 演示页交互防漂移：精确代码优先排序、快捷键、复制要点锚点完整
+11. 英文技能对照防漂移：SKILL.en.md 与模板、frontmatter、关键口径、标准编号与带单位判据数值逐项一致
 
 用法: python3 scripts/validate.py
 """
@@ -396,6 +397,66 @@ def check_demo_ux() -> None:
             errors.append(f"demo/index.html: 缺少检索体验锚点「{needle}」")
 
 
+EN_STD_RE = re.compile(
+    r"(?:GB/T|GB|DL/T|JGJ|AQ|IEC|EN|ISO|OSHA|TIA/EIA|NFPA)\s*\d+(?:\.\d+)*(?:[-—–]\d{4})?(?::\d{4})?"
+)
+EN_UNIT_RE = re.compile(
+    r"(\d+(?:\.\d+)?)\s*(mA|mm²|mm|kW|kVA|kvar|W/m²|W|kV|V|lx|MΩ|kΩ·m|kΩ|Ω|µA|μA|℃|°C|kA|µs|μs|MPa|r/min|dB|N|h|s|m)(?![A-Za-z])"
+)
+EN_HEADING_RE = re.compile(r"^#{2,4}\s+.+$", re.M)
+
+
+def en_unit_tokens(text: str):
+    """提取带单位的判据数值（忽略千分位逗号、比较符与标准编号），用于中英判据一致性校验。"""
+    text = re.sub(r"(?<=\d),(?=\d{3})", "", text)
+    text = re.sub(r"(\d+(?:\.\d+)?)\s*万小时", lambda m: str(int(float(m.group(1)) * 10000)) + "h", text)
+    from collections import Counter
+    return Counter(f"{m.group(1)}{m.group(2)}" for m in EN_UNIT_RE.finditer(text))
+
+
+def check_skill_en() -> None:
+    """校验英文技能模板与 12 份 SKILL.en.md 的 frontmatter、口径、标准号与判据数值同中文版一致。"""
+    tpl = ROOT / "templates" / "SKILL.en.md.template"
+    if not tpl.exists():
+        errors.append("缺少 templates/SKILL.en.md.template（英文技能模板）")
+    else:
+        tpl_text = tpl.read_text(encoding="utf-8")
+        for needle in ("name: <skill-name>", "description:", "English reference translation",
+                       "When information is unavailable", "Rules for maintaining English skill files"):
+            if needle not in tpl_text:
+                errors.append(f"templates/SKILL.en.md.template: 缺少模板要素「{needle}」")
+
+    for skill_dir in sorted(SKILLS_DIR.iterdir()):
+        if not skill_dir.is_dir():
+            continue
+        name = skill_dir.name
+        cn_path, en_path = skill_dir / "SKILL.md", skill_dir / "SKILL.en.md"
+        if not cn_path.exists():
+            continue
+        if not en_path.exists():
+            errors.append(f"{name}: 缺少 SKILL.en.md（英文对照译本）")
+            continue
+        check_frontmatter(en_path, name)
+        cn, en = cn_path.read_text(encoding="utf-8"), en_path.read_text(encoding="utf-8")
+        for needle in (
+            "**Disclaimer**", "does not constitute a specific engineering conclusion",
+            "**English reference translation**", "region-profile",
+            "## When information is unavailable", '"unverified"',
+            "Safety red lines are unaffected", "## References",
+        ):
+            if needle not in en:
+                errors.append(f"{name}/SKILL.en.md: 缺少关键口径「{needle}」")
+        if len(EN_HEADING_RE.findall(cn)) != len(EN_HEADING_RE.findall(en)):
+            errors.append(f"{name}/SKILL.en.md: 小节数与中文 SKILL.md 不一致")
+        cn_std = sorted(x.strip() for x in EN_STD_RE.findall(cn))
+        en_std = sorted(x.strip() for x in EN_STD_RE.findall(en))
+        if cn_std != en_std:
+            errors.append(f"{name}/SKILL.en.md: 标准编号与中文版不一致（仅中文 {sorted(set(cn_std) - set(en_std))}，仅英文 {sorted(set(en_std) - set(cn_std))}）")
+        cn_units, en_units = en_unit_tokens(cn), en_unit_tokens(en)
+        if cn_units != en_units:
+            errors.append(f"{name}/SKILL.en.md: 带单位判据数值与中文版不一致（仅中文 {sorted((cn_units - en_units).elements())}，仅英文 {sorted((en_units - cn_units).elements())}）")
+
+
 STD_CODE_RE = re.compile(r"^[A-Z]{2,}(?:/[A-Z]+)?\s*\d[\d.]*\s*[-—–]\s*\d{4}$")
 
 
@@ -496,6 +557,7 @@ def validate():
     check_docs_sync()
     check_readme_en()
     check_demo_ux()
+    check_skill_en()
     check_obsolete_standards()
 
     # 全库扫描（覆盖 markdown/脚本/配置；排除验证器与批注工具自身——它们的源码必然包含敏感模式定义文本）

@@ -45,7 +45,7 @@ jobs:
 
       - name: Audit numeric claims for sources
         run: python scripts/audit_claims.py --strict --max-weak 242
-        # 要求「仅文件级出处」「无出处」为 0；弱出处（仅手册/规范/标准等泛词）不得超过基线 242（棘轮只降不升）
+        # 要求「仅文件级出处」「无出处」为 0；弱出处（仅手册/规范/标准等泛词）不得超过基线 242（棘轮只降不升；中英 SKILL 平行译本按技能去重）
 
       - name: Run behaviour eval
         run: python evals/run_eval.py

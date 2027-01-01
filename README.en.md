@@ -93,6 +93,7 @@ electrical-skills/
 ├── shared/safety.md            # single source of truth for safety rules (synced to each skill's references/safety.md)
 ├── skills/<skill-name>/
 │   ├── SKILL.md                # trigger scenarios, troubleshooting order, criteria
+│   ├── SKILL.en.md             # English reference translation (read-only mirror; annotations follow SKILL.md)
 │   └── references/
 │       ├── safety.md           # generated from shared/safety.md — do not edit directly
 │       └── <topic>.md          # brand tables, criteria tables and other detail
@@ -104,6 +105,7 @@ electrical-skills/
 ├── scripts/make_release_assets.sh # builds release assets tar.gz/zip + SHA256SUMS
 ├── standards/cross-reference.md # international ↔ Chinese standard number mapping (numbers and adoption only, no value conversion)
 ├── standards/obsolete-standards.md # withdrawn standard numbers (single source of truth for validate.py; blocks numbers, not values)
+├── templates/SKILL.en.md.template # English skill translation template and bilingual sync rules
 ├── evals/                      # behavioral evaluation: 36 cases, reference answers, static scoring and optional real-model comparison
 ├── tests/                      # pytest unit tests (mdparse edge cases)
 ├── demo/                       # interactive demo page (generated data; expectations.json is the structural floor)
@@ -151,9 +153,9 @@ python3 -m pytest tests -q
 python3 evals/run_llm_eval.py   # skipped automatically when EVAL_API_KEY is unset
 ```
 
-- `validate.py`: checks every skill's frontmatter (`name`/`description`), the mandatory "what to do when a lookup fails" section, file encoding and sensitive information (reporting only location and pattern category, never the matched text), `manifest.json` consistency with skill directories, boundary statements on high-risk skills, CC BY-NC-SA 4.0 licensing, evaluation case count/category distribution and `CHANGELOG.md` latest version sync, English README key statements and version sync, and that criteria files do not cite withdrawn standard numbers listed in `standards/obsolete-standards.md` (historical "withdrawn / replaced by" notes are exempt). Requires 0 errors and 0 warnings.
+- `validate.py`: checks every skill's frontmatter (`name`/`description`), the mandatory "what to do when a lookup fails" section, file encoding and sensitive information (reporting only location and pattern category, never the matched text), `manifest.json` consistency with skill directories, boundary statements on high-risk skills, CC BY-NC-SA 4.0 licensing, evaluation case count/category distribution and `CHANGELOG.md` latest version sync, English README key statements and version sync, that criteria files do not cite withdrawn standard numbers listed in `standards/obsolete-standards.md` (historical "withdrawn / replaced by" notes are exempt), that all 12 `SKILL.en.md` files match their Chinese counterparts in frontmatter, key statements, standard numbers and unit-bearing criterion values, and that interactive demo anchors remain intact. Requires 0 errors and 0 warnings.
 - `sync_shared.py --check`: `shared/safety.md` is the single source of truth for safety rules; all 12 skills' `references/safety.md` must match it. Edit `shared/safety.md` only, then run `python3 scripts/sync_shared.py`.
-- `audit_claims.py --strict --max-weak 242`: scans numerical criteria across the 12 `SKILL.md` files and all `references/*.md`, classifying provenance as **strong**/weak — strong = standard number/table/clause/annex, named manual, OSHA, etc.; weak = generic words like "manual / code / standard / datasheet". Currently 68% strong (656 entries), with 242 weak entries held under a ratchet baseline (only decreases allowed); "file-level provenance only" and "no provenance at all" must both be 0. Entries explicitly labeled "rule of thumb / refer to manual / unverified" are counted separately. Locally you can run `--list weak` or `--out report.md`.
+- `audit_claims.py --strict --max-weak 242`: scans numerical criteria across the 12 `SKILL.md` files, 12 `SKILL.en.md` files and all `references/*.md`, classifying provenance as **strong**/weak — strong = standard number/table/clause/annex, named manual, OSHA, etc.; weak = generic words like "manual / code / standard / datasheet". Currently 71% strong (871 entries), with 238 weak entries held under a 242 ratchet baseline (only decreases allowed; parallel Chinese/English translations are deduplicated per skill to avoid double counting); "file-level provenance only" and "no provenance at all" must both be 0. Entries explicitly labeled "rule of thumb / refer to manual / unverified" are counted separately. Locally you can run `--list weak` or `--out report.md`.
 - `gen_demo.py --check`: verifies `demo/data.js` matches the VFD fault code reference (19 tables / 494 entries); the structural floor lives in `demo/expectations.json` (change the baseline file, not the code).
 - `pytest tests`: edge-case tests for the shared markdown parser `scripts/lib/mdparse.py` (frontmatter, fenced code blocks, CRLF, ragged table columns).
 
