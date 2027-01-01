@@ -10,6 +10,7 @@
 6. 许可口径一致：LICENSE 为 CC BY-NC-SA 4.0 官方全文，各入口不得写回 MIT 现行授权
 7. 文档与元数据同步：评测条数/分类分布/manifest.version 与 CHANGELOG 最新版一致
 8. 标准时效门禁：技能判据与评测答案不得引用 standards/obsolete-standards.md 中的已废止编号
+9. 英文 README 同步：README.en.md 关键口径、互链、评测规模/分类与中英文标准编号、版本引用一致
 
 用法: python3 scripts/validate.py
 """
@@ -295,6 +296,85 @@ def check_docs_sync() -> None:
             errors.append(f"manifest.json version={mv!r} 与 CHANGELOG 最新版 {m.group(1)!r} 不一致")
 
 
+def check_readme_en() -> None:
+    """校验英文 README 的关键口径、评测/版本同步与中英文标准编号一致性，防止单侧漏改。"""
+    import collections
+    import json
+
+    en_path = ROOT / "README.en.md"
+    cn_path = ROOT / "README.md"
+    if not en_path.exists():
+        errors.append("缺少 README.en.md（英文 README）")
+        return
+    if not cn_path.exists():
+        errors.append("缺少 README.md（中文 README）")
+        return
+    en = en_path.read_text(encoding="utf-8")
+    cn = cn_path.read_text(encoding="utf-8")
+
+    for needle, rel in (
+        ("[English](README.en.md)", "README.md"),
+        ("[中文](README.md)", "README.en.md"),
+    ):
+        if needle not in (cn if rel == "README.md" else en):
+            errors.append(f"{rel}: 缺少中英文 README 互链「{needle}」")
+
+    # 关键口径必须逐条存在于英文版，避免机翻或删节改变边界声明
+    for phrase in (
+        "only organizes reference material and does not give specific engineering conclusions",
+        "apply only in mainland China",
+        "not item-by-item reviewed by field experts",
+        "does not perform cross-system numerical conversion",
+        "CC BY-NC-SA 4.0",
+        "commercial use is not licensed",
+        "what to do when a lookup fails",
+    ):
+        if phrase not in en:
+            errors.append(f"README.en.md: 缺少关键口径「{phrase}」")
+
+    # 评测规模、分类表与版本号同步
+    try:
+        cases = json.loads((ROOT / "evals" / "cases.json").read_text(encoding="utf-8"))["cases"]
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"README.en.md: 读取评测基准失败: {e}")
+        return
+    n = len(cases)
+    dist = collections.Counter(c.get("type") for c in cases if isinstance(c, dict))
+    for needle in (f"{n}/{n} passing", f"{n}-case", f"same {n} `question` strings"):
+        if needle not in en:
+            errors.append(f"README.en.md: 评测规模与 cases.json 不同步，缺少「{needle}」（当前 {n} 条）")
+    found = {}
+    for line in en.splitlines():
+        cells = [c.strip() for c in line.split("|")]
+        if len(cells) < 4 or not re.fullmatch(r"\d+", cells[2]):
+            continue
+        head = cells[1].split()[0] if cells[1].split() else ""
+        if head in dist:
+            found[head] = int(cells[2])
+    if found != dict(dist):
+        errors.append(f"README.en.md: 评测分类表与 cases.json 不一致（表中 {found}，实际 {dict(dist)}）")
+
+    ver_re = re.compile(r"\bv\d+\.\d+\.\d+\b")
+    cn_ver, en_ver = set(ver_re.findall(cn)), set(ver_re.findall(en))
+    if cn_ver != en_ver:
+        errors.append(
+            f"README.en.md: 版本引用与中文版不一致（仅中文 {sorted(cn_ver - en_ver)}，仅英文 {sorted(en_ver - cn_ver)}）"
+        )
+
+    # 12 个技能名与标准编号集合双向一致（只拦单侧漏改，不校验数值）
+    skill_names = sorted(d.name for d in SKILLS_DIR.iterdir() if d.is_dir())
+    missing_skills = [name for name in skill_names if f"`{name}`" not in en]
+    if missing_skills:
+        errors.append(f"README.en.md: 缺少技能条目 {missing_skills}")
+    std_re = re.compile(r"(?:GB(?:/T)?|IEC|EN|BS|NFPA|DL/T)\s*\d+(?:\.\d+)*(?:-\d{4})?(?::\d{4})?")
+    cn_std = {s.strip() for s in std_re.findall(cn)}
+    en_std = {s.strip() for s in std_re.findall(en)}
+    if cn_std != en_std:
+        errors.append(
+            f"README.en.md: 标准编号与中文版不一致（仅中文 {sorted(cn_std - en_std)}，仅英文 {sorted(en_std - cn_std)}）"
+        )
+
+
 STD_CODE_RE = re.compile(r"^[A-Z]{2,}(?:/[A-Z]+)?\s*\d[\d.]*\s*[-—–]\s*\d{4}$")
 
 
@@ -393,6 +473,7 @@ def validate():
     check_manifest(skill_names)
     check_license()
     check_docs_sync()
+    check_readme_en()
     check_obsolete_standards()
 
     # 全库扫描（覆盖 markdown/脚本/配置；排除验证器与批注工具自身——它们的源码必然包含敏感模式定义文本）
