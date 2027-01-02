@@ -1,6 +1,6 @@
 ---
 name: vfd-fault-codes
-description: VFD brand fault-code quick reference: high-frequency fault-code tables, diagnostic directions, and reset methods for 15 brands (Inovance MD500, Siemens G120/MM440, ABB ACS, Schneider ATV, Mitsubishi FREQROL, Delta VFD, Invt GD20, TECO N3, Sanlian SB200, AB PowerFlex, Danfoss FC, Fuji FRENIC, Hitachi SJ/WJ, Omron 3G3MX2, Sanken VM06). Use when the user reports a specific brand/model VFD fault code (such as Err01, F0002, OCF, E.OC1, Alarm 14). Not for servo drive alarms or brand-agnostic generic troubleshooting flows.
+description: VFD fault-code lookup for 15 brands: code tables, diagnostics, reset methods. Use when a brand/model VFD fault code is reported (Err01, F0002, OCF). Not for servo alarms or generic troubleshooting.
 ---
 
 # VFD Brand Fault-Code Quick Reference
@@ -54,8 +54,8 @@ Safety red lines are unaffected: the LOTO, discharge, and voltage-verification r
 - **Overvoltage (OV class)**: check bus voltage; deceleration too fast / missing braking resistor / high supply voltage.
 - **Undervoltage (UV/LU class)**: check incoming three phase, fuses, rectifier, starting inrush of a large motor.
 - **Overheat (OH/FIN class)**: fan, air path, ambient temperature, carrier frequency.
-- **Earth fault (GF/EF class)**: motor/cable insulation — megger it; do not blame the VFD first.
-- **Communication (CE/CF/COM class)**: 485 A/B, termination resistors (standard TIA/EIA-485-A: one 120Ω at each end only), station number/baud rate, shield grounding.
+- **Earth fault (GF class)**: motor/cable insulation — megger it; do not blame the VFD first. **Whether EF belongs to this class depends on the brand: EF is earth fault on Fuji, but external-terminal fault on Delta and external fault on INVT — always go back to the brand table, never group by code name across brands.**
+- **Communication (CE/COM class)**: 485 A/B, termination resistors (standard TIA/EIA-485-A: one 120Ω at each end only), station number/baud rate, shield grounding. **CF is not a communication code: CFF/CFI on Schneider are configuration errors and cF1~cF3 on Delta are memory/internal-circuit faults; treat it as communication class only after checking the brand table.**
 
 ## Brand fault-code overview (15 brands)
 
@@ -71,7 +71,7 @@ Safety red lines are unaffected: the LOTO, discharge, and voltage-verification r
 | Delta VFD-M / VFD-E | Letter codes | OC overcurrent / oCA·ocd·ocn phase-specific overcurrent / OV overvoltage / LU(Lv) undervoltage / PHL input phase loss / GFF earth fault (OL=150% 60s) |
 | Invt GD20 | OUt/OC/OV numeric codes | OC1 acceleration overcurrent / OV2 deceleration overvoltage / OUt1 inverter U-phase protection (not an Err code) |
 | TECO N3 | Hyphenated letter codes | OC-A accel / OC-D decel / OC-C constant-speed overcurrent / OV-C overvoltage |
-| Sanlian SB200 | Er.xx codes | Er.ocA accel overcurrent / Er.oud decel overvoltage / Er.dcL running undervoltage |
+| Hope Senlan SB200 | Er.xx codes | Er.ocA accel overcurrent / Er.oud decel overvoltage / Er.dcL running undervoltage |
 | AB PowerFlex 523/525 and 753/755 | F numeric codes (two numbering sets, some same numbers with different meanings) | 525: F5 overvoltage / F7 motor overload / F13 earth fault / F38 U-phase to earth; 755: F9 transistor overtemperature / F55 control-board overtemperature / F38~F40 earth fault / F41~F43 phase-to-phase |
 | Danfoss FC51 / FC301·FC302 | Alarm numeric codes (two sets, FC302 has more) | FC51: Alarm 4 phase loss / 13 overcurrent / 14 earth fault; FC302 additionally Alarm 5·6 bus high/low, 34 fieldbus, 50~58 AMA |
 | Fuji FRENIC | Letter codes | OC1 accel / OC2 decel / OC3 constant-speed overcurrent; EF earth fault; OH2 external alarm |
@@ -107,7 +107,7 @@ Safety red lines are unaffected: the LOTO, discharge, and voltage-verification r
   - Delta: VFD-E official FAQ, VFD-M fault-code table
   - Invt: Goodrive20 Series User Manual V2.7 (6.2.3 fault-code table)
   - TECO: N3 Instruction Manual (abnormal-display chapter)
-  - Sanlian: SB200 User Manual Chapter 7 (Er.xx fault table)
+  - Hope Senlan (SLANVERT): SB200 User Manual Chapter 7 (Er.xx fault table; manual cover: Hope Senlan Science & Technology Holding Corp., Ltd.)
   - AB: PowerFlex 520 Series User Manual Fault Code chapter; PowerFlex 750 Series Programming Manual 750-PM001N fault table (Rockwell public material)
   - Danfoss: FC51 Operating Guide Chapter 6; FC301/FC302 Design Guide Alarm List (Danfoss public Chinese edition)
   - Fuji: FRENIC-MEGA/VP Instruction Manual (protection-action chapter)

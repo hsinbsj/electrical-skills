@@ -12,16 +12,16 @@ The material is compiled from publicly available national standards (GB series),
 
 ### One-line install
 
-bash / macOS / Linux / Git Bash:
+bash / macOS / Linux / Git Bash (installs the pinned v0.16.1 release; both script and source archive are SHA256-verified, no trust in a moving branch required):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/hsinbsj/electrical-skills/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/hsinbsj/electrical-skills/v0.16.1/install.sh | bash -s -- --ref v0.16.1
 ```
 
 Windows PowerShell:
 
 ```powershell
-irm https://raw.githubusercontent.com/hsinbsj/electrical-skills/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/hsinbsj/electrical-skills/v0.16.1/install.ps1 | iex -Args "-Ref v0.16.1"
 ```
 
 The installer copies the skills under `skills/` into the user-level skill directory of each supported AI assistant (Claude Code / Codex / Cursor / Gemini CLI / Copilot / OpenCode / generic `~/.agents/skills`). By default **only platforms already present on your machine are targeted** (whichever assistant skill directories are detected); pass `--target` explicitly to override. Pinning a release tag enforces `SHA256SUMS` verification, and `--dry-run` previews actions without writing anything:

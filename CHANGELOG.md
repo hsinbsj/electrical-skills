@@ -8,6 +8,20 @@
 
 - 计划：配电柜成套装配（照明/应急照明已交付 v0.11.0，见 [ROADMAP.md](ROADMAP.md)）
 
+## [0.16.1] - 2027-01-02
+
+### Fixed
+
+- **vfd-fault-codes 快速规则消除跨品牌 EF/CF 归组冲突**（外部收录审查反馈）：`SKILL.md` / `SKILL.en.md` 的「接地（GF/EF 类）」「通讯（CE/CF/COM 类）」改为以 GF 类 / CE/COM 类为主，写明 EF 在富士是对地短路、在台达是外部端子异常、在英威腾是外部故障；CF 在施耐德 CFF/CFI 是配置错误、在台达 cF1~cF3 是存储器/内部线路异常——必须回品牌表确认，不得按码名跨品牌归组
+- **vfd-fault-codes 森兰品牌归属更正**：`references/vfd-fault-codes.md` 第 9 节标题由「森兰（SUNFAR）」改为「森兰（Hope Senlan，品牌 SLANVERT）」（SB200 官方手册封面：Hope Senlan Science & Technology Holding Corp., Ltd.，官网 slanvert.com）；`SKILL.en.md` 的 "Sanlian SB200" 改为 "Hope Senlan SB200"
+- **vfd-fault-codes description 精简**：中文 253→152 字符、英文 521→197 字符（保留 15 品牌名与故障码示例），满足外部收录的 200 字符上限
+- **共享安全红线补齐三项缺口**：`shared/safety.md`（同步到全部 12 个技能）——低压档位改「交流 1000V 及以下」覆盖 381~1000V（660V/690V 等中间等级）不再漏档；新增「所有能量源断开确认」（双路/备用电源、发电机、UPS/EPS、变频器直流母线电容、电容柜、长电缆分布电容、光伏/储能、控制电源、被外力带动反发电的电机）、「完全无电压验证」（所有相间 L1-L2/L2-L3/L3-L1 + 各相对地、进线/出线侧端子逐一验电）、「安全重启（仅由合格人员执行）」三条
+
+### Changed
+
+- **安装命令固定发布版本**：README.md / README.en.md 一行安装由 `main` 分支改为 `v0.16.1` tag + `--ref v0.16.1`（脚本与源码包 SHA256SUMS 校验，不再依赖可变主分支）
+- **CI**：macOS gate 由 `macos-latest`（arm64 托管池多次抢不到机器被 cancel）改为 `macos-13`（Intel x64），并新增 concurrency 组避免多 commit 并发抢 runner
+
 ## [0.16.0] - 2027-01-01
 
 ### Added
