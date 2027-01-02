@@ -19,8 +19,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # macos-13: Intel x64 runner，容量充足；macos-latest(arm64) 常因托管池无机器被 cancel
-        os: [ubuntu-latest, macos-13, windows-latest]
+        # macos-15-intel: Intel x64 标准 runner。macos-13 已于 2025-12-04 退役（排队永不调度）；
+        # GitHub 计划 2027-08 停止支持 macOS Intel，届时迁 macos-15（arm64）或 macos-latest
+        os: [ubuntu-latest, macos-15-intel, windows-latest]
     runs-on: ${{ matrix.os }}
     env:
       # Windows runner 管道输出默认 cp1252，会因 ✅/中文打印崩溃：门禁脚本统一 UTF-8
