@@ -31,7 +31,7 @@ Organize frequent field and retrofit questions — "how many lux for this room",
 - General ampacity, voltage-drop, breaker/contactor coordination calculations — see cable-sizing (this skill gives lighting circuit limits only)
 - Fire acceptance conclusions and test-agency reports for emergency lighting — issued by qualified agencies; this skill provides self-check methods and criterion interpretation only
 
-## Common misconceptions (calibrate first)
+## Common misconceptions
 
 | Common claim | Actual situation | Basis |
 |---|---|---|
@@ -45,17 +45,38 @@ Organize frequent field and retrofit questions — "how many lux for this room",
 | "A slightly dim lamp at the far end does not matter" | Luminaire terminal voltage should not exceed 105% of rated; in general work areas should not fall below 95% (90% allowed in small general work areas far from the substation; emergency lighting and SELV supply should not fall below 90%) | GB/T 50034-2024 7.1.3 |
 | "Exit signs on the ceiling only need to look good; spacing is unrestricted" | Directional sign spacing has hard requirements: in enclosed corridors/stairs, ≤20m when the sign face is perpendicular to the evacuation direction and ≤10m when parallel; for larger signs in open spaces ≤30m/≤15m or ≤20m/≤10m; continuous floor directional signs ≤3m and centred in the corridor | GB 51309-2018 3.2.9 |
 
+## Query routing
+
+Locate the right section first, then read it; for anything not in this table follow "When information is unavailable".
+
+| User question | Start with |
+|---|---|
+| Required illuminance or LPD limit for a space | Scenario 1 |
+| How many luminaires one circuit may serve, cable size | Scenario 2 |
+| Emergency-lighting illuminance, duration, luminaire type and installation | Scenario 3 |
+| How to measure illuminance and self-check acceptance | Scenario 4 |
+| Flicker, stroboscopic effect, tripping, dim lamps, emergency lights not transferring | Scenario 5 |
+| Common misconceptions and the governing clauses | Common misconceptions |
+
 ## When information is unavailable
 
-Reference material covers general national-standard clauses and mainstream practice. For occupancies, local plan-review requirements, specialized lighting (cleanrooms, stadiums, stages), or luminaire parameters not covered here, **do not guess**:
+<!-- shared:lookup-fallback:start -->
+Reference material covers common models, frequent entries, and general clauses only. When a model, code, parameter, occupancy, or criterion is not listed, **do not guess**:
 
-1. **Check local files first**: Search `SKILL.md` and `references/` by standard number, occupancy name, or keyword; answer only from a hit and name the source file.
-2. **Then consult official sources online**: Standard texts on the National Public Service Platform for Standards Information `openstd.samr.gov.cn` (GB/T 50034, GB/T 5700 and other recommended/publicly available standards; mandatory codes such as GB 55015 and GB 55016 are published on the Ministry of Housing and Urban-Rural Development website); construction and fire codes on the MOHURD website and fire-rescue authority pages (GB 51309, GB 55037, GB 55036); local plan-review and fire-acceptance rules on local housing/fire department websites; luminaire parameters in manufacturer product manuals and test reports. Search patterns: `"<standard number> <clause> text"`, `"<occupancy> illuminance criterion GB 50034"`, `"<manufacturer> <model> luminaire specifications pdf"`.
-3. **Rank sources**: Standard and code texts, official manufacturer manuals/test reports may be used directly; design-institute articles, social-media digests, and forum posts are leads only, not conclusions.
-4. **Cite the source**: Give the standard and clause number (or document name and section); never cite material you have not opened; where a current mandatory code conflicts with an older standard, the current code (GB 55016-2021, GB 55037-2022, GB 55036-2022, etc.) and the construction design documents prevail — state this.
-5. **Stop if unverified**: Without network access or the source text, state "unverified", give only diagnostic direction, no specific numbers; request design documents, luminaire nameplate/product data, and original local plan-review/acceptance opinions.
+1. **Check local files first**: Search `SKILL.md` and `references/` by brand, series, code, occupancy, or standard number; answer only from a hit and name the source file.
+2. **Then consult official sources online**: Follow the skill-specific channels below; if none are listed, use the general channels (manufacturer manuals and official FAQs, the National Public Service Platform for Standards Information `openstd.samr.gov.cn`, the Ministry of Housing and Urban-Rural Development website, IEC `webstore.iec.ch`).
+3. **Rank sources**: Standard and code texts, official manufacturer manuals and test reports may be used directly; distributor pages, design-institute articles, and forum posts are leads only, not conclusions.
+4. **Cite the source**: Give the standard and clause number, or the document name and section/link; never cite material you have not opened; where a conflict exists with the accompanying manual, the accompanying manual prevails.
+5. **Stop if unverified**: Without network access or the source text, state "unverified", give only diagnostic direction and no specific numbers, and ask the user for the nameplate model, manual page, or source document.
 
-Safety red lines are unaffected: the de-energizing, voltage-verification, lockout/tagout, and work-at-height rules in `references/safety.md` always take priority.
+Safety red lines are unaffected: the de-energizing, voltage-verification, and lock-out/tag-out rules in `references/safety.md` always take priority.
+<!-- shared:lookup-fallback:end -->
+
+**Skill-specific channels**:
+
+- Illuminance and LPD: National Public Service Platform for Standards Information `openstd.samr.gov.cn` (GB/T 50034, GB/T 5700 and other recommended/publicly available standards; mandatory codes such as GB 55015 and GB 55016 are published on the Ministry of Housing and Urban-Rural Development website).
+- Construction and fire codes: MOHURD website and fire-rescue authority pages (GB 51309, GB 55037, GB 55036); local plan-review and fire-acceptance rules on local housing/fire department websites.
+- Luminaire parameters: manufacturer product manuals and test reports. Search patterns: `"<standard number> <clause> text"`, `"<occupancy> illuminance criterion GB 50034"`, `"<manufacturer> <model> luminaire specifications pdf"`.
 
 ## Workflow
 
@@ -126,7 +147,7 @@ Follow "outside-in, circuit before luminaire": supply → distribution board and
    - System maintenance: keep continuous normal operation, do not interrupt at will; perform daily inspection, monthly/quarterly/annual checks per GB 51309-2018 Chapter 7 and Appendix F (monthly battery-supply emergency duration check on every luminaire; at least quarterly automatic emergency-start check under fire conditions per fire compartment, **subject to Chapter 7 of the standard and local fire requirements**).
 7. **Safety red line**: open the breaker and verify no voltage before changing lamps/drivers or opening emergency luminaires; file/obtain approval before maintaining emergency lighting and exit sign systems; never de-energize, disable, or remove them without authorization; work at height follows high-altitude work procedures.
 
-## Key criteria summary
+## Key criteria
 
 | Item | Criterion | Basis |
 |---|---|---|
@@ -169,7 +190,7 @@ Follow "outside-in, circuit before luminaire": supply → distribution board and
 - **Criteria**: passing value and standard/clause number (label empirical values as such)
 - **Calculation steps** (when sizing/circuits): formula, substituted numbers, result, and source of each value
 - **Operational steps** (numbered, marked "de-energized OK / instrument required / qualified agency required")
-- **Prioritized checks** (ranked by field probability)
+- **Prioritized checks** (ranked by field frequency (empirical))
 - **Do not do** (common mistakes such as putting an RCD on an emergency lighting circuit or feeding sockets from it (GB 51309-2018 3.3.2), installing a Class 0 luminaire at a touchable location (GB 55016-2021 3.1.5), changing lamps live)
 - **Closing safety reminder** (open breaker and verify no voltage, work at height, fire-facility filing, licensed boundaries)
 
@@ -178,3 +199,4 @@ Follow "outside-in, circuit before luminaire": supply → distribution board and
 - `references/safety.md` — shared safety red lines + supplementary lighting/emergency lighting rules (switching off ≠ de-energizing, working at height to change lamps, SELV portable-lamp voltage, fire facilities must not be disabled without authorization; mandatory reading)
 - `references/lighting-criteria.md` — criteria quick reference: illuminance table, LPD limits, lighting quality requirements, distribution limits, full emergency lighting tables (illuminance/duration/response/luminaires/distribution/installation/maintenance), illuminance measurement and acceptance
 - Public standard sources: GB/T 50034-2024《建筑照明设计标准》Chapters 4, 5, 6, 7; GB 55015-2021《建筑节能与可再生能源利用通用规范》Table 3.3.7 (current LPD values); GB 51309-2018《消防应急照明和疏散指示系统技术标准》Chapters 2, 3, 4, 7 and Appendix F; GB 55016-2021《建筑环境通用规范》3.1, 3.3, 3.5; GB 55037-2022《建筑防火通用规范》10.1; GB/T 5700-2023《照明测量方法》6.1, 6.4, 6.7; GB 17945-2024《消防应急照明和疏散指示系统》; GB 26860-2011《电力安全工作规程》
+- `scripts/lighting_calc.py` — luminaire count, LPD, and circuit-limit calculator (`--selftest` self-check)

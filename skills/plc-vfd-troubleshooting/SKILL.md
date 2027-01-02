@@ -1,6 +1,6 @@
 ---
 name: plc-vfd-troubleshooting
-description: PLC 与变频器故障排查：指示灯判读、I/O 点排查、通讯故障、程序丢失复位、变频器跳闸三步定位（先外后内）。当用户问 PLC 输入输出点不动作、RUN/ERROR 灯异常、485 通讯中断、变频器报 OC/OU/LU 等通用代码、干扰误动作时使用。不用于具体品牌故障码含义查询或伺服驱动器报警。 PLC and VFD troubleshooting — indicator interpretation, I/O point checks, communication faults, program-loss recovery, and three-step VFD trip localization (outside-in). Use when the user asks why PLC I/O points do not actuate, RUN/ERROR lamps are abnormal, RS485 communication drops, a VFD reports generic OC/OU/LU codes, or interference causes false operation. Not for brand-specific VFD fault-code meanings or servo drive alarms.
+description: PLC 与变频器故障排查：指示灯判读、I/O 点排查、通讯故障、程序丢失复位、变频器跳闸三步定位（先外后内）。当用户问 PLC 输入输出点不动作、RUN/ERROR 灯异常、485 通讯中断、变频器报 OC/OU/LU 等通用代码、干扰误动作时使用。不用于具体品牌故障码含义查询或伺服驱动器报警。 Use when the user asks about PLC I/O faults, indicator lamps, RS485 communication, or generic VFD trips.
 ---
 
 # PLC 与变频器故障排查
@@ -9,7 +9,7 @@ description: PLC 与变频器故障排查：指示灯判读、I/O 点排查、�
 
 ## 目的
 
-给出系统化的 PLC/变频器排障流程：先外后内、按概率排序、判据给具体数值。多数报警（现场经验约七成）不在变频器本体而在输入侧/输出侧/参数——先排除外围再拆机。
+给出系统化的 PLC/变频器排障流程：先外后内、按常见程度排序（经验排序）、判据给具体数值。多数报警（现场经验约七成）不在变频器本体而在输入侧/输出侧/参数——先排除外围再拆机。
 
 ## 核心原则
 
@@ -26,17 +26,33 @@ description: PLC 与变频器故障排查：指示灯判读、I/O 点排查、�
 - 伺服驱动器报警——见 servo-motion-troubleshooting
 - 控制回路接线设计——见 motor-control、contactor-wiring
 
+## 查询路由
+
+先按本表定位，再读对应场景；表里没有的问题按「查不到时怎么办」处理。
+
+| 用户问题 | 先看 |
+|---|---|
+| PLC 指示灯含义、I/O 点不动作、程序丢失 | 场景 1 |
+| 变频器一跳闸怎么三步定位 | 场景 2 |
+| OC/OU/LU/OH 等通用故障码的排查方向 | 场景 3 |
+
 ## 查不到时怎么办
 
-参考资料只覆盖常见机型与高频条目。遇到里面没有的型号、故障码、参数或判据时，**不许猜**：
+<!-- shared:lookup-fallback:start -->
+参考资料只覆盖常见机型、高频条目与通用条款。遇到资料里没有的型号、故障码、参数、场所或判据时，**不许猜**：
 
-1. **先查本地**：在 `SKILL.md` 与 `references/` 里按品牌、系列、代码检索，命中即回答并说明出自哪个文件。
-2. **本地没有再检索**：有联网能力时查官方资料——`"<品牌英文名> <系列> <代码> manual pdf"`、`"<品牌> <系列> site:<官网域名>"`，标准查 `<标准号> 条文`。官方渠道：厂商官网手册/官方 FAQ；国家标准全文公开系统 `openstd.samr.gov.cn`（不含工程建设、环保、食品安全类国标，工程建设类查住房和城乡建设部官网）；IEC 标准查 `webstore.iec.ch`。
-3. **来源分级**：官网手册、官方 FAQ、标准原文可直接采用；经销商页面、论坛帖、博客只当线索，不作结论。
-4. **标注出处**：写明文档名与章节或链接，没实际打开过的链接不许引用；与随机手册冲突时以随机手册为准。
-5. **查不到就停**：无联网能力或查不到官方资料时，明说"该条未核实"，只给排查方向、不给代码含义的断言，并向用户要铭牌型号、手册页码或照片。
+1. **先查本地**：在 `SKILL.md` 与 `references/` 里按品牌、系列、代码、场所名或标准号检索；命中即回答并说明出自哪个文件。
+2. **本地没有再检索**：有联网能力时按下方「本技能专属检索渠道」查官方手册、标准原文或厂家资料；没有专属渠道时用通用渠道（厂商官网手册与官方 FAQ、国家标准全文公开系统 `openstd.samr.gov.cn`、住房和城乡建设部官网、IEC `webstore.iec.ch`）。
+3. **来源分级**：标准原文、规范原文、厂家官方手册与检测报告可直接采用；经销商页面、设计院文章、论坛帖只当线索，不作结论。
+4. **标注出处**：写明标准号与条号，或文档名与章节/链接；没实际打开过的资料不许引用；与随机手册冲突时以随机手册为准。
+5. **查不到就停**：无联网能力或查不到原文时，明说「该条未核实」，只给排查方向、不报具体数值，并向用户要铭牌型号、手册页码或原文。
 
-安全红线不受影响：`references/safety.md` 的 LOTO、放电、验电规则始终优先。
+安全红线不受影响：`references/safety.md` 的停电、验电、挂牌上锁等规则始终优先。
+<!-- shared:lookup-fallback:end -->
+
+**本技能专属检索渠道**：
+
+- PLC 指示灯、I/O 地址与模块错误：PLC 厂商官网手册与系统手册；变频器参数与跳闸阈值：变频器厂商手册与官方 FAQ。
 
 ## 工作流程
 
@@ -83,7 +99,7 @@ description: PLC 与变频器故障排查：指示灯判读、I/O 点排查、�
 
 - **场景与风险等级**一句话
 - **排查步骤**（编号，标注 断电可做/需仪表/需持证）
-- **故障可能原因**（按概率排序 + 验证方法）
+- **故障可能原因**（按常见程度排序（经验排序） + 验证方法）
 - **关键判据**（电压、阻值、周期数值）
 - **安全红线**（断电泄压、不可带电拆机）
 

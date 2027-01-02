@@ -57,6 +57,7 @@ footer a{color:var(--blue);text-decoration:none}
     <div class="stats">
       <div class="stat"><b>12</b>个技能</div>
       <div class="stat"><b>15</b>品牌变频器故障码</div>
+      <div class="stat"><b>42</b>条行为评测</div>
       <div class="stat"><b>CC BY-NC-SA 4.0 + MIT</b>内容 / 脚本双许可</div>
     </div>
     <div class="cta">
@@ -81,7 +82,7 @@ footer a{color:var(--blue);text-decoration:none}
 <section>
   <div class="wrap">
     <h2>技能列表</h2>
-    <p class="lead">每个技能 = SKILL.md（触发场景、排查顺序、判据；description 中英并列，英文提问也能触发）+ references（品牌表、判据表等详细资料），英文参考译本在 i18n/。</p>
+    <p class="lead">每个技能 = SKILL.md（触发场景、排查顺序、判据；内置「查询路由」表，description 中英并列，英文提问也能触发）+ references（品牌表、判据表等详细资料，长文件带目录），英文参考译本在 i18n/；4 个计算型技能另带纯标准库计算脚本（`--selftest` 自检）。</p>
     <div class="grid">
       <div class="card"><h3>vfd-fault-codes</h3><p>15 品牌变频器故障码：汇川、西门子、ABB、施耐德、三菱、台达、英威腾、东元、森兰、Rockwell、丹佛斯、富士、日立、欧姆龙、三垦的高频码、排查方向与复位方式。</p></div>
       <div class="card"><h3>servo-motion-troubleshooting</h3><p>伺服排障：报警五分类定位、位置偏差、原点回归、抱闸时序、电子齿轮比与惯量比、再生电阻；三菱 MR-J4、安川 Σ-7、台达 ASDA、松下 MINAS A6 报警码。</p></div>
@@ -111,8 +112,8 @@ footer a{color:var(--blue);text-decoration:none}
     </div>
     <div style="height:20px"></div>
     <div class="install">
-<span class="cmt"># 一行安装：下载 v0.17.0 发布版（SHA256 校验）并复制到本机各助手技能目录</span><br>
-<span class="cmd">curl -fsSL https://raw.githubusercontent.com/hsinbsj/electrical-skills/v0.17.0/install.sh | bash -s -- --ref v0.17.0</span><br>
+<span class="cmt"># 一行安装：下载 v0.18.0 发布版（SHA256 校验）并复制到本机各助手技能目录</span><br>
+<span class="cmd">curl -fsSL https://raw.githubusercontent.com/hsinbsj/electrical-skills/v0.18.0/install.sh | bash -s -- --ref v0.18.0</span><br>
 <span class="cmt"># 克隆后安装；平台可选 claude / codex / cursor / gemini / copilot / opencode / agents</span><br>
 <span class="cmd">git clone https://github.com/hsinbsj/electrical-skills.git &amp;&amp; cd electrical-skills</span><br>
 <span class="cmt"># Linux / macOS</span><br>

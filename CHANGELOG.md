@@ -8,6 +8,33 @@
 
 - 计划：配电柜成套装配（照明/应急照明已交付 v0.11.0，见 [ROADMAP.md](ROADMAP.md)）
 
+## [0.18.0] - 2027-01-02
+
+### Added
+
+- **技能框架对齐（技能层面，借鉴 agentskills.io 三级披露与同类仓库惯例）**：12 个 `SKILL.md` 统一 **9 节骨架**（目的 → 核心原则 → 何时不用 → 查询路由 → 查不到时怎么办 → 工作流程 → 关键判据 → 输出格式 → 参考资料）；可选节限白名单（`常见误区校准`、`报警五分类`、`调参计算`、`品牌故障码总览`）；旧标题（「关键判据速查」「品牌故障码总览（15 品牌）」等）禁用并纳入门禁
+- **每个技能新增 `## 查询路由` 表**：3~8 行把常见提问指到对应场景 / 小节 / `scripts/*.py`，表内没有的问题按「查不到时怎么办」处理
+- **「查不到时怎么办」抽为单一真源**：新增 `shared/lookup-fallback.md`（中英各一段，`<!-- shared:lookup-fallback:start -->` … `end` 标记块）；`scripts/sync_shared.py` 扩展为「整文件 + 标记块」双真源同步（`--check` 覆盖 12 技能 × 中英）；各技能专属检索渠道保留在标记块之外
+- **references 目录（TOC）**：12 份超过 100 行的主题参考文件开头新增 `## 目录`（锚点 6~52 条，按 GitHub slug 规则生成；`safety.md` 74 行不加）
+- **4 个计算型技能新增确定性脚本**（纯标准库、纯算术，系数只取 `SKILL.md` / `references/` 已有数值，各自带 `--selftest` 断言书内算例）：
+  - `skills/cable-sizing/scripts/cable_calc.py` — 计算电流、电压降 `P·L/(S·C)`、断路器配合 `IB ≤ In ≤ Iz`（GB 50054-2011 6.3.3）
+  - `skills/lighting-emergency/scripts/lighting_calc.py` — 灯数（利用系数法）、LPD、正常/应急回路限额（GB/T 50034-2024 7.2.2、GB 51309-2018 3.3.5/3.3.6）
+  - `skills/power-calculation/scripts/load_calc.py` — 需要系数法负荷（单组/多组 + 同时系数）、变压器标准容量序列、无功补偿 `Qc = P(tanφ1 − tanφ2)`
+  - `skills/servo-motion-troubleshooting/scripts/servo_calc.py` — 电子齿轮比（约分 CMX/CDV）、惯量比判据、再生能量与平均再生功率估算
+- **行为评测 36 → 42 条**：新增 KW03（接触器按 AC-4 降容 0.4~0.6 反推 AC-3 额定）、P02（RS485 终端电阻仅两端各 120Ω）、FE03（BX1 空载电压 60-80V / GB/T 15579.1）、MP03（手持工具每年绝缘检测 2/7/1MΩ）、PC03（10kV 专变报装 scope）、X05（FANUC SRVO-050 fallback）；现覆盖 12 技能每技能 ≥3 条、scope 2 条、fallback 4 条
+
+### Changed
+
+- **`description` 精简为「中文描述 + 英文触发句」≤600 字符**（实测 227~398 字符，英文触发句以 `Use when` 开头）；完整英文描述保留在 `i18n/SKILL.en.md`
+- **去重**：`cable-sizing` / `factory-equipment` / `maintenance-plan` / `production-lines` 四个 `SKILL.md` 中与 references 重复的大表改为指针（「见 `references/<file>.md` 第 X 节」）；全库 `SKILL.md` ↔ `references` 表格行重叠率 ≤14%（多数为 0%）
+- **措辞校准**：「按概率排序 / 按概率」改为「按常见程度排序（经验排序）/ 按现场常见程度」，9 份 `SKILL.md` 与英文译本同步（`field-frequency-ranked`）
+- **`scripts/validate.py` 新增技能框架门禁**（`check_skill_framework` / `check_eval_coverage`）：9 节骨架与旧标题禁回潮、`SKILL.md` ↔ `references` 表格行重复率 ≤25%、>100 行参考文件必有 `## 目录` 且锚点 ≥3、`lookup-fallback` 标记块完整、`skills/*/scripts/*.py --selftest` 退出 0、`description` ≤600 且含 `Use when`、evals 每技能 ≥3 条且 scope ≥2 条
+- **`scripts/audit_claims.py`**：跳过 `## 目录` 节与导航行、`## 查询路由` / `## Query routing` 节，以及指向 `references/` 的纯交叉引用句（章节号不计为判据）；审计结果：强出处 72%（850 条），弱出处 234 条（基线 242），仅文件级 0、无出处 0
+- **CI**：新增「Skill calculation scripts self-test」step（4 个脚本 `--selftest`）；ruff 覆盖 `skills`；评测注释 42 条
+- **文档与元数据**：README×2（目录结构、技能层面统一约定、校验节、42 条评测表、审计数字）、`docs/architecture.md`（脚本/共享块/框架门禁/新增技能清单）、`CONTRIBUTING.md`（9 节骨架、共享块、references 目录、scripts 要求、每技能 ≥3 条用例）、`evals/README.md`、重生成 `docs/claims-audit.md`；安装命令版本固定 `v0.18.0`；`manifest.json` / `CITATION.cff` → 0.18.0
+
+- **负向验证**：8 类缺陷注入（旧标题 / 白名单外小节 / 表格行 61% 重复 / 删 `## 目录` / 删共享块标记 / 脚本 `--selftest` 断言失败 / description 缺 `Use when` / 超 600 字符）逐项确认 `validate.py` 退出码 1 并给出对应错误，恢复后 0 错 0 警；`sync_shared.py --check` 改块内文字即报 `[DIFF]`；`evals` 的 forbid 断言在 MP03 上真实拦下过一次误伤并已修正
+
 ## [0.17.0] - 2027-01-02
 
 ### Added

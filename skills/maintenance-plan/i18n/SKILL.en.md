@@ -28,96 +28,52 @@ Provide an implementable electrical-equipment maintenance plan: a master interva
 - Electrical calculations and sizing — see power-calculation, cable-sizing
 - In-depth repair workmanship for a single machine — see factory-equipment
 
+## Query routing
+
+Locate the right section first, then read it; for anything not in this table follow "When information is unavailable".
+
+| User question | Start with |
+|---|---|
+| How to set maintenance intervals and plan the schedule | Scenario 1 |
+| How to build a routine inspection checklist | Scenario 2 |
+| How to keep and analyse a fault ledger | Scenario 3 |
+| How many spare parts to stock | Scenario 4 |
+
 ## When information is unavailable
 
-Reference material covers common models and frequent entries only. When a model, code, parameter, or criterion is not listed, **do not guess**:
+<!-- shared:lookup-fallback:start -->
+Reference material covers common models, frequent entries, and general clauses only. When a model, code, parameter, occupancy, or criterion is not listed, **do not guess**:
 
-1. **Check local files first**: Search `SKILL.md` and `references/` by brand, series, or code; answer only from a hit and name the source file.
-2. **Then consult official sources online**: Search manufacturer manuals, official FAQs, and standard texts. Official channels: manufacturer websites; the National Public Service Platform for Standards Information `openstd.samr.gov.cn` (does not include construction, environmental protection, or food-safety GB standards — for construction standards use the Ministry of Housing and Urban-Rural Development website); IEC standards at `webstore.iec.ch`.
-3. **Rank sources**: Official manuals, official FAQs, and standard texts may be used directly; distributor pages, forum posts, and blogs are leads only, not conclusions.
-4. **Cite the source**: Give the document name and section or link; never cite a link you have not opened. Where a conflict exists with the accompanying manual, the accompanying manual prevails.
-5. **Stop if unverified**: Without network access or official material, state "unverified", give only diagnostic direction, and ask the user for the nameplate model, manual page, or photo.
+1. **Check local files first**: Search `SKILL.md` and `references/` by brand, series, code, occupancy, or standard number; answer only from a hit and name the source file.
+2. **Then consult official sources online**: Follow the skill-specific channels below; if none are listed, use the general channels (manufacturer manuals and official FAQs, the National Public Service Platform for Standards Information `openstd.samr.gov.cn`, the Ministry of Housing and Urban-Rural Development website, IEC `webstore.iec.ch`).
+3. **Rank sources**: Standard and code texts, official manufacturer manuals and test reports may be used directly; distributor pages, design-institute articles, and forum posts are leads only, not conclusions.
+4. **Cite the source**: Give the standard and clause number, or the document name and section/link; never cite material you have not opened; where a conflict exists with the accompanying manual, the accompanying manual prevails.
+5. **Stop if unverified**: Without network access or the source text, state "unverified", give only diagnostic direction and no specific numbers, and ask the user for the nameplate model, manual page, or source document.
 
-Safety red lines are unaffected: the LOTO, discharge, and voltage-verification rules in `references/safety.md` always take priority.
+Safety red lines are unaffected: the de-energizing, voltage-verification, and lock-out/tag-out rules in `references/safety.md` always take priority.
+<!-- shared:lookup-fallback:end -->
+
+**Skill-specific channels**:
+
+- Maintenance intervals and replacement criteria: equipment manufacturer manuals/maintenance tables (VFDs, motors, transformers, contactors, safety devices); standard texts via `openstd.samr.gov.cn` and the MOHURD website.
 
 ## Workflow
 
 ### Scenario 1: Master maintenance interval table (core quick reference)
 
-| Equipment / part | Maintenance content | Interval |
-|---|---|---|
-| Distribution cabinet | Infrared thermography, sound/odour, current/voltage log | Every shift / daily |
-| Distribution cabinet | Internal dust cleaning, terminal tightening | Quarterly |
-| Distribution cabinet | Insulation test, protection-setting verification, earth resistance | Annually |
-| Transformer | Oil temperature/level/breather, cleaning | Daily check, quarterly cleaning |
-| Transformer | Insulation test, oil analysis, bushings | Annually (per code) |
-| Capacitor compensation cabinet | Bulging/leaking capacitors, switching, fuses | Monthly |
-| VFD | Dust cleaning (body/fan/air path) | At least once a year; shorten by dust buildup (ABB ACS880 / Danfoss FC 280 / Siemens G120 manuals) |
-| VFD | Terminal tightening, grounding, fan | Quarterly |
-| VFD | Capacitance, full-unit inspection | Annually |
-| VFD | Cooling-fan replacement, electrolytic-capacitor replacement | Fan 2~5 years (per manufacturer); electrolytic capacitor about 10 years in normal environment, measure capacitance annually and replace below 80% of rated (Mitsubishi catalog; FR-A800 Pr.258 ageing display outputs Y90 warning at ≤85%) |
-| PLC cabinet | Dust cleaning, filter, fan | Quarterly |
-| PLC | Program/parameter backup, battery check | Annually |
-| Contactor / relay | Contact inspection, voltage-drop measurement, coil voltage | Quarterly |
-| Contactor / relay | Preventive replacement in frequent start/stop duty | No uniform standard, empirical 3~5 years; verify against catalog electrical life by operation count |
-| Motor | Current, temperature, sound, vibration, anchor bolts | Weekly |
-| Motor | Insulation test, bearing lubrication | Annually / per manufacturer |
-| Motor | Dust cleaning, air path, terminal-box seal | Quarterly |
-| Cable and tray | Appearance, sheath damage, heating, labels, grounding | Quarterly |
-| Earthing system | Earth resistance, equipotential bonding | Annually |
-| RCD | Test-button operation | Monthly |
-| Handheld power tools | Insulation, cable, RCD, guard | Before every use |
-| Welding equipment | Dust cleaning, fan, electrode lead, grounding | Quarterly |
-| Robot | Reducer oil, encoder battery, harness, TCP | Per manufacturer interval |
-| Safety light curtain / relay / E-stop | Functional test | Monthly (safety relay every six months) |
-| Lightning protection / SPD | Indicator window, degradation check | Quarterly (before and after lightning season) |
+The complete printable interval table is in `references/maintenance-plan.md` section 1: distribution panels, transformers, capacitor banks, VFDs, PLCs, contactors/relays, motors, cables and trays, earthing, lighting and emergency lighting, RCDs, handheld tools, welders, robots, safety devices, and SPDs. Trim it to your plant's equipment.
 
 ### Scenario 2: Inspection log template (ready to use)
 
-```
-Date: ______  Shift: ______  Inspector: ______
-
-I. Distribution room
-1. Three-phase voltage R___V  S___V  T___V   (353~407V acceptable, GB/T 12325 ±7%)
-2. Circuit currents ___A  ___A  ___A       (do not exceed nameplate)
-3. Transformer temperature ___℃                 (oil-immersed generally should not often exceed 85℃, limit 95℃ at 40℃ ambient, DL/T 572-2021 5.1.3/Table 1; dry-type per nameplate)
-4. Abnormal odour/noise/leak: □No  □Yes (details: ______)
-5. Capacitor bank switching normal: □Yes □No
-
-II. Workshop equipment
-1. Operating sound, vibration: □Normal □Abnormal (equipment No.: ______)
-2. Motor enclosure temperature (touch/thermometer): ___℃ (70~80℃ common normal, empirical reference; assessment per nameplate insulation class GB 755)
-3. Cable/terminal heating or discolouration: □No □Yes
-4. Grounding conductor and tray intact: □Yes □No
-
-III. Safety
-1. E-stop button function: □Normal □Abnormal
-2. RCD test: □Normal □Abnormal
-3. Fire equipment and emergency lighting: □OK □Needs replacement
-
-Abnormalities and actions: ______________________________
-Signature: __________  Supervisor: __________
-```
+The daily/weekly inspection log template (distribution room, workshop equipment, safety — with voltage and temperature criteria) is in `references/maintenance-plan.md` section 2 and can be copied directly.
 
 ### Scenario 3: Fault-ledger template (key to improving efficiency)
 
-| Date | Equipment / location | Symptom | Alarm code | Cause | Action | Downtime | Technician | Preventive measure |
-|---|---|---|---|---|---|---|---|---|
-| | | | | | | | | |
-
-**Usage**: analyse every six months, grouping by "symptom/cause". Pareto principle (management experience): a few fault categories usually account for most downtime (empirically often 70%~80%); these are the priority rectification targets (preventive replacement, stocked spares, cooling upgrades, added protection).
+The fault-ledger template and how to analyse it are in `references/maintenance-plan.md` section 3: tally half-yearly by symptom/cause and use the Pareto rule to identify priority fixes.
 
 ### Scenario 4: Spare-parts list recommendations
 
-| Category | Commonly stocked items |
-|---|---|
-| Low-voltage apparatus | AC contactors (2~3 common capacities, empirical stocking, adjust by plant equipment statistics), intermediate relays, time relays, thermal relays, pushbuttons, indicator lamps |
-| Protective parts | Fuse links/cartridges, circuit breakers (common ratings), RCDs |
-| Control parts | PLC I/O modules, DC24V switched-mode power supplies, safety relays |
-| Sensors | Proximity switches, photoelectric switches, limit switches, reed switches |
-| Drive parts | VFD (keep 1 unit of critical model, empirical recommendation, evaluate by downtime loss), servo drive (critical axes) |
-| Wire and cable | Common cable cross-sections 20~50m each (empirical stock), control cable, crimp terminals, wire markers |
-| Consumables | Thermal grease, insulating tape, cable ties, isopropyl alcohol, fine abrasive paper, lubricant, electrode lead, electrode caps |
+The spare-parts list by category (low-voltage apparatus / protection / control / sensors / drives / wire / consumables) is in `references/maintenance-plan.md` section 4; adjust stock levels to your plant's equipment.
 
 ## Key criteria
 

@@ -28,7 +28,7 @@ Provide a systematic servo troubleshooting flow and tuning calculations: classif
 - Ordinary motor control circuits (forward/reverse, star-delta) — see motor-control
 - Mechanical body faults (couplings/leadscrews/bearings) — give direction only, do not cover mechanical workmanship
 
-## Five alarm categories (all diagnosis starts here)
+## Five alarm categories
 
 | Category | Typical symptoms | Main diagnostic line |
 |---|---|---|
@@ -38,17 +38,38 @@ Provide a systematic servo troubleshooting flow and tuning calculations: classif
 | Position control | Excessive position deviation / homing failure | Command pulse equivalent and gear ratio → gain → mechanical jam → command line (differential/open-collector) → DOG/Z-phase signal |
 | Mechanical | Oscillation / abnormal noise / resonance / overshoot | Stiffness level → mechanical resonance (notch filter) → coupling/belt backlash → encoder interference |
 
+## Query routing
+
+Locate the right section first, then read it; for anything not in this table follow "When information is unavailable".
+
+| User question | Start with |
+|---|---|
+| Which alarm category does this belong to | Five alarm categories |
+| Excessive position deviation / following-error alarm | Scenario 1 |
+| Homing failure | Scenario 2 |
+| Oscillation, noise, overshoot | Scenario 3 |
+| Encoder battery and lost home position | Scenario 4 |
+| Vertical-axis brake timing | Scenario 5 |
+| Regeneration alarm, regenerative resistor overheating | Scenario 6 |
+| Electronic gear ratio, inertia ratio, regenerative resistor sizing | Tuning calculations, `scripts/servo_calc.py` |
+
 ## When information is unavailable
 
-Reference material covers common models and frequent entries only. When a model, code, parameter, or criterion is not listed, **do not guess**:
+<!-- shared:lookup-fallback:start -->
+Reference material covers common models, frequent entries, and general clauses only. When a model, code, parameter, occupancy, or criterion is not listed, **do not guess**:
 
-1. **Check local files first**: Search `SKILL.md` and `references/` by brand, series, or code; answer only from a hit and name the source file.
-2. **Then consult official sources online**: Search manufacturer manuals, official FAQs, and standard texts. Official channels: manufacturer websites; the National Public Service Platform for Standards Information `openstd.samr.gov.cn` (does not include construction, environmental protection, or food-safety GB standards — for construction standards use the Ministry of Housing and Urban-Rural Development website); IEC standards at `webstore.iec.ch`.
-3. **Rank sources**: Official manuals, official FAQs, and standard texts may be used directly; distributor pages, forum posts, and blogs are leads only, not conclusions.
-4. **Cite the source**: Give the document name and section or link; never cite a link you have not opened. Where a conflict exists with the accompanying manual, the accompanying manual prevails.
-5. **Stop if unverified**: Without network access or official material, state "unverified", give only diagnostic direction, and ask the user for the nameplate model, manual page, or photo.
+1. **Check local files first**: Search `SKILL.md` and `references/` by brand, series, code, occupancy, or standard number; answer only from a hit and name the source file.
+2. **Then consult official sources online**: Follow the skill-specific channels below; if none are listed, use the general channels (manufacturer manuals and official FAQs, the National Public Service Platform for Standards Information `openstd.samr.gov.cn`, the Ministry of Housing and Urban-Rural Development website, IEC `webstore.iec.ch`).
+3. **Rank sources**: Standard and code texts, official manufacturer manuals and test reports may be used directly; distributor pages, design-institute articles, and forum posts are leads only, not conclusions.
+4. **Cite the source**: Give the standard and clause number, or the document name and section/link; never cite material you have not opened; where a conflict exists with the accompanying manual, the accompanying manual prevails.
+5. **Stop if unverified**: Without network access or the source text, state "unverified", give only diagnostic direction and no specific numbers, and ask the user for the nameplate model, manual page, or source document.
 
-Safety red lines are unaffected: the LOTO, discharge, and voltage-verification rules in `references/safety.md` always take priority.
+Safety red lines are unaffected: the de-energizing, voltage-verification, and lock-out/tag-out rules in `references/safety.md` always take priority.
+<!-- shared:lookup-fallback:end -->
+
+**Skill-specific channels**:
+
+- Servo alarm codes, parameters, and terminals: manufacturer manuals and official FAQs (Mitsubishi, Yaskawa, Delta, Panasonic; for Inovance SV660 and Siemens V90 only a lookup path is given — consult the corresponding manual); encoder specifications and allowable inertia ratio: motor datasheets.
 
 ## Workflow
 
@@ -125,7 +146,7 @@ Defining equation: **CMX / CDV = encoder feedback pulses per revolution ÷ comma
 3. Fixed-frequency squeal → notch filter;
 4. Finally fine-tune position-loop gain, verifying positioning overshoot and settling time.
 
-## Key criteria summary
+## Key criteria
 
 - Input voltage per drive specification (commonly ≤±10%; supply quality per GB/T 12325 ±7%); discharge bus <50V before work (some manufacturers require <42.4V DC, subject to accompanying manual).
 - Inertia ratio: high dynamic ≤10 × / general ≤30 × (empirical criterion, subject to motor specification, see "Inertia-ratio criterion").
@@ -138,7 +159,7 @@ Defining equation: **CMX / CDV = encoder feedback pulses per revolution ÷ comma
 - **Alarm-code confirmation** in one sentence (e.g. Delta ASDA-B3 AL009 = excessive position-control error)
 - **Category**: which of the five categories
 - **Troubleshooting steps** (numbered, marked "de-energized OK / instrument required / fall-arrest measures required")
-- **Prioritized checks** (ranked by probability)
+- **Prioritized checks** (ranked by field frequency (empirical))
 - **Tuning advice** (if applicable, with one-step-at-a-time reminder and original-parameter backup reminder)
 - **Closing safety reminder** (discharge / fall arrest / licensed personnel)
 
@@ -147,3 +168,4 @@ Defining equation: **CMX / CDV = encoder feedback pulses per revolution ÷ comma
 - `references/safety.md` — shared safety red lines (bus discharge, vertical-axis fall arrest, voltage-verification procedure; mandatory reading)
 - `references/servo-alarm-codes.md` — four-brand high-confidence alarm-code tables + Inovance SV660 / Siemens V90 code-lookup paths
 - Public manual sources: Mitsubishi MR-J4/JE User Manual (alarm-code chapter), Yaskawa Σ-7 Instruction Manual (alarm list), Delta ASDA-B2/B3 User Manual (abnormal-alarm table), Panasonic MINAS A6 communication/user manual (Err alarms)
+- `scripts/servo_calc.py` — electronic gear ratio, inertia ratio, and regenerative-resistor estimator (`--selftest` self-check)

@@ -1,6 +1,6 @@
 ---
 name: power-calculation
-description: 用电负荷计算与变压器选型：需要系数法、视在功率与有功无功计算、变压器容量选择与标准容量序列、功率因数补偿容量计算。当用户问负荷怎么计算、变压器选多大容量、无功补偿装多少千乏、配电室容量怎么规划时使用。不用于电缆截面选择、保护整定计算或设备故障排查。 Electrical load calculation and transformer selection — demand-factor method, apparent/active/reactive power, transformer capacity selection and standard capacity series, and power-factor compensation sizing. Use when the user asks how to calculate load, what transformer capacity to choose, how much kvar of reactive compensation to install, or how to plan distribution-room capacity. Not for cable cross-section selection, protection-setting calculations, or equipment fault diagnosis.
+description: 用电负荷计算与变压器选型：需要系数法、视在功率与有功无功计算、变压器容量选择与标准容量序列、功率因数补偿容量计算。当用户问负荷怎么计算、变压器选多大容量、无功补偿装多少千乏、配电室容量怎么规划时使用。不用于电缆截面选择、保护整定计算或设备故障排查。 Use when the user asks to calculate load demand, transformer capacity, or reactive-power compensation.
 ---
 
 # 用电负荷计算与变压器选型
@@ -25,17 +25,36 @@ description: 用电负荷计算与变压器选型：需要系数法、视在功�
 - 保护整定计算——持证范围，只给思路
 - 设备故障排查——见对应排障技能
 
+## 查询路由
+
+先按本表定位，再读对应场景；表里没有的问题按「查不到时怎么办」处理。
+
+| 用户问题 | 先看 |
+|---|---|
+| 多组负荷怎么算、需要系数取多少 | 场景 1 |
+| 变压器选多大容量、用几台 | 场景 2 |
+| 无功补偿装多少 | 场景 3 |
+| 配电室巡检判据与倒闸要求 | 场景 4 |
+| 接地防雷与预算参考 | 场景 5 |
+| 按公式代入算一遍 | `scripts/load_calc.py` |
+
 ## 查不到时怎么办
 
-参考资料只覆盖常见机型与高频条目。遇到里面没有的型号、故障码、参数或判据时，**不许猜**：
+<!-- shared:lookup-fallback:start -->
+参考资料只覆盖常见机型、高频条目与通用条款。遇到资料里没有的型号、故障码、参数、场所或判据时，**不许猜**：
 
-1. **先查本地**：在 `SKILL.md` 与 `references/` 里按品牌、系列、代码检索，命中即回答并说明出自哪个文件。
-2. **本地没有再检索**：有联网能力时查官方资料——`"<品牌英文名> <系列> <代码> manual pdf"`、`"<品牌> <系列> site:<官网域名>"`，标准查 `<标准号> 条文`。官方渠道：厂商官网手册/官方 FAQ；国家标准全文公开系统 `openstd.samr.gov.cn`（不含工程建设、环保、食品安全类国标，工程建设类查住房和城乡建设部官网）；IEC 标准查 `webstore.iec.ch`。
-3. **来源分级**：官网手册、官方 FAQ、标准原文可直接采用；经销商页面、论坛帖、博客只当线索，不作结论。
-4. **标注出处**：写明文档名与章节或链接，没实际打开过的链接不许引用；与随机手册冲突时以随机手册为准。
-5. **查不到就停**：无联网能力或查不到官方资料时，明说"该条未核实"，只给排查方向、不给代码含义的断言，并向用户要铭牌型号、手册页码或照片。
+1. **先查本地**：在 `SKILL.md` 与 `references/` 里按品牌、系列、代码、场所名或标准号检索；命中即回答并说明出自哪个文件。
+2. **本地没有再检索**：有联网能力时按下方「本技能专属检索渠道」查官方手册、标准原文或厂家资料；没有专属渠道时用通用渠道（厂商官网手册与官方 FAQ、国家标准全文公开系统 `openstd.samr.gov.cn`、住房和城乡建设部官网、IEC `webstore.iec.ch`）。
+3. **来源分级**：标准原文、规范原文、厂家官方手册与检测报告可直接采用；经销商页面、设计院文章、论坛帖只当线索，不作结论。
+4. **标注出处**：写明标准号与条号，或文档名与章节/链接；没实际打开过的资料不许引用；与随机手册冲突时以随机手册为准。
+5. **查不到就停**：无联网能力或查不到原文时，明说「该条未核实」，只给排查方向、不报具体数值，并向用户要铭牌型号、手册页码或原文。
 
-安全红线不受影响：`references/safety.md` 的 LOTO、放电、验电规则始终优先。
+安全红线不受影响：`references/safety.md` 的停电、验电、挂牌上锁等规则始终优先。
+<!-- shared:lookup-fallback:end -->
+
+**本技能专属检索渠道**：
+
+- 需要系数、同时系数与单位面积指标：《工业与民用配电设计手册》同类设计手册与地方供电部门指引；变压器能效与容量序列：变压器厂家样本与能效标准原文（`openstd.samr.gov.cn`）。
 
 ## 工作流程
 
@@ -90,7 +109,7 @@ description: 用电负荷计算与变压器选型：需要系数法、视在功�
 - 预算参考：低压柜 3000-15000 元/台；干变约 300-600 元/kVA；油变 200-400 元/kVA；桥架镀锌含装 80-200 元/米；人工 100-300 元/点位；补偿柜 60-120 元/kvar（地区品牌差异大，以实际报价为准）。
 - 估算流程：列设备清单 → Pjs/Sjs → 定变压器 → 分回路 → 算电流选电缆断路器 → 累计电缆桥架柜体补偿 → 加基本预备费（可研阶段一般 5%~8%，以当地投资估算规定为准）与设计报装费。
 
-## 关键判据速查
+## 关键判据
 
 - 经济运行区按 GB/T 13462-2008（βJZ²~1，最佳 1.33βJZ²~0.75）；长期 <20% 宜改造（JGJ 176-2009 4.4.2）。
 - 单台电机 ≤30% 变压器容量属经验；母线电压按 GB 50055-2011 2.2.2 校验。
@@ -110,3 +129,4 @@ description: 用电负荷计算与变压器选型：需要系数法、视在功�
 
 - `references/safety.md` — 安全红线与倒闸规范（必读）
 - `references/power-distribution.md` — 系数表、算例、台数选择、巡检项、预算详细版
+- `scripts/load_calc.py` — 需要系数法负荷、变压器容量与无功补偿计算脚本（`--selftest` 自检）

@@ -40,9 +40,17 @@ jobs:
         run: python scripts/validate.py
         # validate.py 自身强制 0 错误 0 警告：errors 或 warnings 非空即非零退出，CI 直接失败
 
+      - name: Skill calculation scripts self-test
+        run: |
+          python skills/cable-sizing/scripts/cable_calc.py --selftest
+          python skills/lighting-emergency/scripts/lighting_calc.py --selftest
+          python skills/power-calculation/scripts/load_calc.py --selftest
+          python skills/servo-motion-troubleshooting/scripts/servo_calc.py --selftest
+        # 4 个计算型技能的确定性脚本自检（纯算术，不引入新判据；validate.py 也会逐个跑）
+
       - name: Shared files in sync
         run: python scripts/sync_shared.py --check
-        # shared/safety.md 是单一真源，各技能 references/safety.md 必须与之一致
+        # shared/safety.md 整文件同步 + shared/lookup-fallback.md 标记块同步（12 技能 × 中英）
 
       - name: Check interactive demo data is in sync
         run: python scripts/gen_demo.py --check
@@ -54,7 +62,7 @@ jobs:
 
       - name: Run behaviour eval
         run: python evals/run_eval.py
-        # 36 条行为评测用例：事实锚点 + 参考答案规则判分，任一失败退出码 1
+        # 42 条行为评测用例：事实锚点 + 参考答案规则判分，任一失败退出码 1
 
       - name: Unit tests (mdparse)
         run: python -m pytest tests -q
@@ -89,4 +97,4 @@ jobs:
       - name: ruff (syntax / undefined names)
         run: |
           python -m pip install ruff
-          ruff check --select E9,F63,F7,F82 scripts evals tests
+          ruff check --select E9,F63,F7,F82 scripts evals tests skills

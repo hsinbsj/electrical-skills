@@ -11,7 +11,7 @@ description: Automated production-line troubleshooting: high-frequency fault loc
 
 ## Purpose
 
-Provide a systematic troubleshooting flow for automated production lines (automotive welding/painting/final assembly, logistics sorting, robot/AGV lines): a rapid-localization roadmap, probability-ranked fault tables, and concrete verification methods. Determine the risk level first and read the safety red lines (`references/safety.md`).
+Provide a systematic troubleshooting flow for automated production lines (automotive welding/painting/final assembly, logistics sorting, robot/AGV lines): a rapid-localization roadmap, field-frequency-ranked fault tables, and concrete verification methods. Determine the risk level first and read the safety red lines (`references/safety.md`).
 
 ## Core principles
 
@@ -30,68 +30,52 @@ Provide a systematic troubleshooting flow for automated production lines (automo
 - General electrical wiring questions — see contactor-wiring, motor-control
 - Maintenance regimes and ledgers — see maintenance-plan
 
+## Query routing
+
+Locate the right section first, then read it; for anything not in this table follow "When information is unavailable".
+
+| User question | Start with |
+|---|---|
+| Whole line stopped: how to localize quickly | Scenario 1 |
+| Automotive welding / final-assembly line high-frequency faults | Scenario 2 |
+| Logistics sorting line high-frequency faults | Scenario 3 |
+| Robot / AGV / vision line high-frequency faults | Scenario 4 |
+
 ## When information is unavailable
 
-Reference material covers common models and frequent entries only. When a model, code, parameter, or criterion is not listed, **do not guess**:
+<!-- shared:lookup-fallback:start -->
+Reference material covers common models, frequent entries, and general clauses only. When a model, code, parameter, occupancy, or criterion is not listed, **do not guess**:
 
-1. **Check local files first**: Search `SKILL.md` and `references/` by brand, series, or code; answer only from a hit and name the source file.
-2. **Then consult official sources online**: Search manufacturer manuals, official FAQs, and standard texts. Official channels: manufacturer websites; the National Public Service Platform for Standards Information `openstd.samr.gov.cn` (does not include construction, environmental protection, or food-safety GB standards — for construction standards use the Ministry of Housing and Urban-Rural Development website); IEC standards at `webstore.iec.ch`.
-3. **Rank sources**: Official manuals, official FAQs, and standard texts may be used directly; distributor pages, forum posts, and blogs are leads only, not conclusions.
-4. **Cite the source**: Give the document name and section or link; never cite a link you have not opened. Where a conflict exists with the accompanying manual, the accompanying manual prevails.
-5. **Stop if unverified**: Without network access or official material, state "unverified", give only diagnostic direction, and ask the user for the nameplate model, manual page, or photo.
+1. **Check local files first**: Search `SKILL.md` and `references/` by brand, series, code, occupancy, or standard number; answer only from a hit and name the source file.
+2. **Then consult official sources online**: Follow the skill-specific channels below; if none are listed, use the general channels (manufacturer manuals and official FAQs, the National Public Service Platform for Standards Information `openstd.samr.gov.cn`, the Ministry of Housing and Urban-Rural Development website, IEC `webstore.iec.ch`).
+3. **Rank sources**: Standard and code texts, official manufacturer manuals and test reports may be used directly; distributor pages, design-institute articles, and forum posts are leads only, not conclusions.
+4. **Cite the source**: Give the standard and clause number, or the document name and section/link; never cite material you have not opened; where a conflict exists with the accompanying manual, the accompanying manual prevails.
+5. **Stop if unverified**: Without network access or the source text, state "unverified", give only diagnostic direction and no specific numbers, and ask the user for the nameplate model, manual page, or source document.
 
-Safety red lines are unaffected: the LOTO, discharge, and voltage-verification rules in `references/safety.md` always take priority.
+Safety red lines are unaffected: the de-energizing, voltage-verification, and lock-out/tag-out rules in `references/safety.md` always take priority.
+<!-- shared:lookup-fallback:end -->
+
+**Skill-specific channels**:
+
+- Line equipment (robots, welding controllers, code readers, VFDs, safety PLCs) parameters and maintenance intervals: manufacturer manuals and accompanying documentation.
 
 ## Workflow
 
 ### Scenario 1: Whole-line stoppage rapid-localization roadmap
 
-```
-Whole-line stoppage
- ├─ Read HMI first alarm → follow its prompt (most common direct hit)
- ├─ No alarm → check safety circuit (E-stop/door/light curtain/safety relay indicators)
- ├─ Safety OK → check energy sources (three-phase power, air, hydraulic) + upstream breaker
- ├─ Single-station manual test → locate the specific station
- │    ├─ Station dead → check that station's supply, PLC I/O, drive alarm, mechanical jam
- │    └─ Station OK → check communications and upstream/downstream interlock signals
- └─ Random stoppage → check interference, grounding, shielding, loose terminals, network packet loss
-```
+The rapid-localization roadmap for a whole-line stop (first HMI alarm → safety circuit → utilities → single-station manual test → communications) is in `references/production-lines.md` section 5; follow the "general iron rules" in section 1 of the same file first.
 
 ### Scenario 2: Automotive welding / final-assembly line high-frequency faults
 
-| Symptom | Common causes | Verification |
-|---|---|---|
-| Robot servo alarm (encoder/overload/position deviation) | Low encoder battery voltage, reducer wear, excessive load, broken drag-chain cable core | Read alarm code first; replace encoder battery on schedule (keep power on during replacement); check drag-chain cable continuity and shield |
-| Unstable weld quality, cold welds | Worn/oxidized electrode cap, insufficient welding current, large panel gap, shunting | Dress/replace electrode caps; check welding-controller parameters and secondary circuit |
-| Sudden whole-line stop with no alarm | Open safety circuit, communication station drop, upstream cabinet trip | Check safety relay lamps, switch lamps, upstream breaker |
-| Conveyor not moving | VFD alarm, mechanical jam, photoeye/proximity switch failure | Check VFD code, hand-turn for binding, sensor signal |
-| Clamp does not clamp / release | Reed switch failure, bad solenoid valve, bad PLC output | Check reed switch lamp, manual valve override, measure output point |
-| Workpiece mislocation | Vision calibration drift, worn locating pin, lost zero | Recalibrate, mechanical check, return to home |
-| Frequent random stops | Interference (VFD/welding current), poor grounding, wrong single-ended shield ground | Separate power and signal runs, check shield and grounding, add ferrite cores |
+The automotive welding/final-assembly fault table (robot servo alarms, unstable welds, line stop without alarm, conveyor not running, fixture failure, positioning drift, random nuisance stops) is in `references/production-lines.md` section 2, with line composition and maintenance focus.
 
 ### Scenario 3: Logistics sorting line high-frequency faults
 
-| Symptom | Common causes | Verification |
-|---|---|---|
-| High barcode read failure rate | Dirty lens, glare, creased/misplaced label, ageing light source, focus drift | Clean lens and light source, adjust focus and angle, check triggering photoeye |
-| Parcel jam | Belt slip, seized roller, misaligned guide, oversize parcel | Check belt tension, roller rotation, guide clearance |
-| Belt tracking off-centre | Non-parallel rollers, material buildup on drum, uneven tension | Track adjustment, clean material, adjust tension bolts |
-| Conveyor will not start | VFD overload/overcurrent alarm, E-stop not reset, pull-cord switch operated, photoeye blocked | Check VFD code (overload often buildup or seized bearing), reset E-stop and pull cord |
-| Wrong sorting chute | Encoder pulse loss, barcode-to-chute mapping error, PLC count deviation | Check encoder coupling and shield, verify WCS mapping, inspect counts |
-| Random stops, communication faults | Network packet loss, hot switch, loose fibre, IP conflict | Network diagnostics, switch status, optical module |
-| Inaccurate weighing | Load-cell off-centre loading, foundation vibration, calibration drift | Recalibrate, check mounting and vibration isolation |
+The logistics sorting-line fault table (scan failures, jams, belt misalignment, conveyor not starting, wrong chute assignment, random stops, weighing errors) is in `references/production-lines.md` section 3.
 
 ### Scenario 4: Robot / AGV line high-frequency faults
 
-| Symptom | Common causes |
-|---|---|
-| Robot body abnormal noise / judder | Reducer wear, loose belt, bad joint bearing, load exceeded |
-| Position deviation, inaccurate picking | Zero/calibration drift, TCP offset, failed vision calibration, worn gripper |
-| Servo alarm (overcurrent/overload/encoder) | Broken drag-chain cable core (high frequency), drive parameters, high reducer drag, low encoder battery |
-| Communication loss | Loose/worn bus cable, improper shield grounding, station-number conflict, switch fault |
-| Safety stop cannot be reset | Safety door/light curtain triggered, safety relay fault, safety PLC program alarm |
-| AGV veering / lost navigation | Worn floor QR codes, dirty LiDAR, shifted reflector, low battery |
-| Vision recognition failure | Light-source decay, dirty lens, calibration drift, reflective incoming material |
+The robot / AGV / vision line fault table and key maintenance items are in `references/production-lines.md` section 4.
 
 ## Key criteria
 
@@ -104,7 +88,7 @@ Whole-line stoppage
 
 - **Scenario and risk level** in one sentence
 - **Troubleshooting steps** (numbered, marked "de-energized OK / instrument required / licensed personnel required")
-- **Most likely causes** (ranked by probability + verification method)
+- **Most likely causes** (ranked by field frequency (empirical) + verification method)
 - **Key criteria** (air pressure, voltage, interval values)
 - **Safety red lines** (personnel evacuation, LOTO, energization confirmation)
 

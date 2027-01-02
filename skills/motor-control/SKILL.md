@@ -1,6 +1,6 @@
 ---
 name: motor-control
-description: 电机控制回路：正反转、星三角降压启动、制动（电磁抱闸/能耗/反接/变频）、软启动、多地点控制、保护配合，含端子号全图。当用户问电机正反转怎么接线、星三角切换、电机不启动、接触器频繁烧、制动失灵时使用。不用于伺服运动控制、变频器故障码查询或电缆截面选择。 Motor control circuits — forward/reverse, star-delta reduced-voltage starting, braking (electromagnetic brake / dynamic / plugging / VFD), soft starting, multi-location control, protection coordination, with complete terminal-number diagrams. Use when the user asks how to wire forward/reverse, how star-delta switching works, why a motor will not start, why contactors burn frequently, or why braking fails. Not for servo motion control, VFD fault-code lookup, or cable cross-section selection.
+description: 电机控制回路：正反转、星三角降压启动、制动（电磁抱闸/能耗/反接/变频）、软启动、多地点控制、保护配合，含端子号全图。当用户问电机正反转怎么接线、星三角切换、电机不启动、接触器频繁烧、制动失灵时使用。不用于伺服运动控制、变频器故障码查询或电缆截面选择。 Use when the user asks about forward/reverse wiring, star-delta starting, motor braking, or motor protection.
 ---
 
 # 电机控制回路
@@ -26,17 +26,35 @@ description: 电机控制回路：正反转、星三角降压启动、制动（�
 - 变频器故障码含义——见 vfd-fault-codes
 - 电缆与断路器配比计算——见 cable-sizing
 
+## 查询路由
+
+先按本表定位，再读对应场景；表里没有的问题按「查不到时怎么办」处理。
+
+| 用户问题 | 先看 |
+|---|---|
+| 正反转怎么接线 | 场景 1 |
+| 星三角降压启动接线与整定 | 场景 2 |
+| 电磁抱闸、能耗、反接、变频制动 | 场景 3 |
+| 电机不启动、切三角跳闸、接触器频繁烧 | 场景 4 |
+
 ## 查不到时怎么办
 
-参考资料只覆盖常见机型与高频条目。遇到里面没有的型号、故障码、参数或判据时，**不许猜**：
+<!-- shared:lookup-fallback:start -->
+参考资料只覆盖常见机型、高频条目与通用条款。遇到资料里没有的型号、故障码、参数、场所或判据时，**不许猜**：
 
-1. **先查本地**：在 `SKILL.md` 与 `references/` 里按品牌、系列、代码检索，命中即回答并说明出自哪个文件。
-2. **本地没有再检索**：有联网能力时查官方资料——`"<品牌英文名> <系列> <代码> manual pdf"`、`"<品牌> <系列> site:<官网域名>"`，标准查 `<标准号> 条文`。官方渠道：厂商官网手册/官方 FAQ；国家标准全文公开系统 `openstd.samr.gov.cn`（不含工程建设、环保、食品安全类国标，工程建设类查住房和城乡建设部官网）；IEC 标准查 `webstore.iec.ch`。
-3. **来源分级**：官网手册、官方 FAQ、标准原文可直接采用；经销商页面、论坛帖、博客只当线索，不作结论。
-4. **标注出处**：写明文档名与章节或链接，没实际打开过的链接不许引用；与随机手册冲突时以随机手册为准。
-5. **查不到就停**：无联网能力或查不到官方资料时，明说"该条未核实"，只给排查方向、不给代码含义的断言，并向用户要铭牌型号、手册页码或照片。
+1. **先查本地**：在 `SKILL.md` 与 `references/` 里按品牌、系列、代码、场所名或标准号检索；命中即回答并说明出自哪个文件。
+2. **本地没有再检索**：有联网能力时按下方「本技能专属检索渠道」查官方手册、标准原文或厂家资料；没有专属渠道时用通用渠道（厂商官网手册与官方 FAQ、国家标准全文公开系统 `openstd.samr.gov.cn`、住房和城乡建设部官网、IEC `webstore.iec.ch`）。
+3. **来源分级**：标准原文、规范原文、厂家官方手册与检测报告可直接采用；经销商页面、设计院文章、论坛帖只当线索，不作结论。
+4. **标注出处**：写明标准号与条号，或文档名与章节/链接；没实际打开过的资料不许引用；与随机手册冲突时以随机手册为准。
+5. **查不到就停**：无联网能力或查不到原文时，明说「该条未核实」，只给排查方向、不报具体数值，并向用户要铭牌型号、手册页码或原文。
 
-安全红线不受影响：`references/safety.md` 的 LOTO、放电、验电规则始终优先。
+安全红线不受影响：`references/safety.md` 的停电、验电、挂牌上锁等规则始终优先。
+<!-- shared:lookup-fallback:end -->
+
+**本技能专属检索渠道**：
+
+- 接触器/热继电器/时间继电器型号与整定：厂商官网样本与说明书；电机绕组、绝缘与启动电流数据：电机铭牌与厂家样本。
+- 标准原文：`openstd.samr.gov.cn`、住房和城乡建设部官网。
 
 ## 工作流程
 
@@ -69,9 +87,9 @@ description: 电机控制回路：正反转、星三角降压启动、制动（�
 | 反接制动 | 对调两相 + 速度继电器 | 复位转速（JY1 样本约 100r/min）时触点断开，串限流电阻 | 触点不断开会反向启动（危险） |
 | 变频器制动 | 制动单元+电阻 | 按手册选型，20%-50% 额定功率量级 | 报直流过压——制动单元未投/电阻断路 |
 
-### 场景 4：故障排查（按概率）
+### 场景 4：故障排查（按常见程度）
 
-| 现象 | 原因（按概率） | 处理 |
+| 现象 | 原因（按常见程度） | 处理 |
 |---|---|---|
 | 正转正常、反转不动作 | KM2 线圈 → 反转按钮常开 → KM1 互锁常闭氧化 | 逐点测通断与电压 |
 | 按正转跳闸（短路） | 互锁失效、KM1/KM2 同时吸合、换相接线错 | 立即停用查互锁与主回路 |

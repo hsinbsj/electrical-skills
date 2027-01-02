@@ -12,16 +12,16 @@
 
 ### 一行安装
 
-bash / macOS / Linux / Git Bash（安装 v0.17.0 发布版，脚本 / 源码包均校验 SHA256，无需维护者信任持久性）：
+bash / macOS / Linux / Git Bash（安装 v0.18.0 发布版，脚本 / 源码包均校验 SHA256，无需维护者信任持久性）：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/hsinbsj/electrical-skills/v0.17.0/install.sh | bash -s -- --ref v0.17.0
+curl -fsSL https://raw.githubusercontent.com/hsinbsj/electrical-skills/v0.18.0/install.sh | bash -s -- --ref v0.18.0
 ```
 
 Windows PowerShell：
 
 ```powershell
-irm https://raw.githubusercontent.com/hsinbsj/electrical-skills/v0.17.0/install.ps1 | iex -Args "-Ref v0.17.0"
+irm https://raw.githubusercontent.com/hsinbsj/electrical-skills/v0.18.0/install.ps1 | iex -Args "-Ref v0.18.0"
 ```
 
 安装脚本会把 `skills/` 下的技能复制到各 AI 助手的用户级技能目录（Claude Code / Codex / Cursor / Gemini CLI / Copilot / OpenCode / 通用 `~/.agents/skills`）。默认**只安装到本机已存在的平台**（检测到哪个助手的技能目录就装哪个），也可以显式 `--target`；指定发布版本时强制校验 SHA256SUMS，`--dry-run` 只预览不写入：
@@ -30,7 +30,7 @@ irm https://raw.githubusercontent.com/hsinbsj/electrical-skills/v0.17.0/install.
 ./install.sh --target claude    # 只装某一个平台
 ./install.sh --scope project    # 装到当前项目目录
 ./install.sh --dry-run          # 只预览，不写入
-./install.sh --ref v0.17.0      # 安装指定发布版本并校验 SHA256SUMS
+./install.sh --ref v0.18.0      # 安装指定发布版本并校验 SHA256SUMS
 ./install.sh --profile nec      # 静默指定标准体系（跳过交互菜单）
 ```
 
@@ -95,15 +95,17 @@ electrical-skills/
 │   ├── routing.md              # 仓库级技能路由表（文档，不是技能入口）
 │   ├── architecture.md         # 仓库框架、质量门禁与发版流程说明
 │   └── claims-audit.md         # 数值判据出处审计（audit_claims.py 生成）
-├── shared/safety.md            # 安全红线单一真源（同步到各技能 references/safety.md）
+├── shared/safety.md            # 安全红线单一真源（整文件同步到各技能 references/safety.md）
+├── shared/lookup-fallback.md   # 「查不到时怎么办」单一真源（标记块同步到 12 技能 × 中英 SKILL）
 ├── skills/<skill-name>/
-│   ├── SKILL.md                # 唯一机器入口：frontmatter（description 中英并列）+ 触发场景、排查顺序、判据
+│   ├── SKILL.md                # 唯一机器入口：frontmatter（中文描述 + 英文触发句）+ 统一 9 节骨架 + 查询路由表
 │   ├── README.md               # 人类可读简介（部分技能提供）
-│   ├── i18n/SKILL.en.md        # 英文参考译本（非入口，标注口径以 SKILL.md 为准）
+│   ├── i18n/SKILL.en.md        # 英文参考译本（非入口，正文口径与中文版一致）
+│   ├── scripts/<name>.py       # 4 个计算型技能带确定性计算脚本（纯算术，--selftest 自检）
 │   └── references/
 │       ├── safety.md           # 由 shared/safety.md 同步生成，勿直接改
-│       └── <topic>.md          # 品牌表、判据表等详细资料
-├── scripts/validate.py         # 仓库校验脚本（frontmatter / manifest / 结构 / 版本 / 许可 / 评测同步 / 废弃标准等）
+│       └── <topic>.md          # 品牌表、判据表等详细资料（>100 行带 ## 目录）
+├── scripts/validate.py         # 仓库校验脚本（frontmatter / manifest / 结构 / 版本 / 许可 / 评测同步 / 废弃标准 / 技能框架等）
 ├── scripts/sync_shared.py      # 共享文件同步/一致性检查（--check 供 CI）
 ├── scripts/audit_claims.py     # 数值判据出处审计（强/弱出处分级）
 ├── scripts/gen_demo.py         # 从故障码表生成 demo/data.js（--check 供 CI 防漂移）
@@ -112,7 +114,7 @@ electrical-skills/
 ├── standards/cross-reference.md # 国际标准↔中国标准编号对照（只记编号与采用关系，不做数值换算）
 ├── standards/obsolete-standards.md # 已废止标准编号清单（validate.py 门禁单一真源，只拦编号不改数值）
 ├── templates/SKILL.en.md.template # 英文技能译本模板与中英同步规则
-├── evals/                      # 行为评测：36 条用例、参考答案、静态判分与可选真模型对照
+├── evals/                      # 行为评测：42 条用例、参考答案、静态判分与可选真模型对照
 ├── tests/                      # pytest 单元测试（mdparse 边界用例）
 ├── demo/                       # 交互式演示页（数据自动生成；expectations.json 为结构下限基线）
 ├── scripts/make_demo_gif.py    # 演示动画生成脚本
@@ -120,6 +122,8 @@ electrical-skills/
 ```
 
 > 规范约定（与 [Agent Skills 规范](https://agentskills.io) 及同类技能仓库一致）：一个技能一个目录、目录名即 `name`，入口只能是 `skills/<name>/SKILL.md`；仓库根不放 `SKILL.md`，技能目录顶层不并列 `SKILL.en.md`（英文译本统一放 `i18n/`）。`validate.py` 会强制检查这些结构约定，以及 README 技能表、`manifest.json`、`skills/` 目录三者一致、README 安装命令版本与 `manifest.json.version` 一致。
+>
+> 技能层面的统一约定：12 个 `SKILL.md` 共用 9 节骨架（目的 / 核心原则 / 何时不用 / 查询路由 / 查不到时怎么办 / 工作流程 / 关键判据 / 输出格式 / 参考资料，可选节限白名单：常见误区校准、报警五分类、调参计算、品牌故障码总览）；`SKILL.md` 只留摘要与指针，与 `references/` 的表格行重复率 ≤25%；>100 行的参考文件开头带 `## 目录`；`description` ≤600 字符（中文场景 + 英文触发句）；「查不到时怎么办」由 `shared/lookup-fallback.md` 标记块同步；4 个计算型技能的 `scripts/*.py` 提供纯算术计算并带 `--selftest` 自检。
 
 ## 兼容性
 
@@ -161,9 +165,9 @@ python3 -m pytest tests -q
 python3 evals/run_llm_eval.py   # 无 EVAL_API_KEY 时自动 skip
 ```
 
-- `validate.py`：检查每个技能的 frontmatter（`name`/`description`）、「查不到时怎么办」必备小节、文件编码和敏感信息（命中只报位置与模式类别，不回显原文），并校验 `manifest.json` 与技能目录一致、高风险技能首屏写明边界、CC BY-NC-SA 4.0（内容）+ MIT（脚本）双许可口径、评测条数/分类分布与 `CHANGELOG.md` 最新版同步，以及判据文件未引用 `standards/obsolete-standards.md` 中的已废止标准编号（「已废止/代替」沿革说明豁免）、12 份 `i18n/SKILL.en.md` 正文与中文版关键口径/标准编号/带单位判据数值一致、演示页交互锚点完整、规范结构（根目录无 `SKILL.md`、技能目录顶层只有一个 `SKILL.md`、README 技能表/manifest/skills 目录三者一致）与版本单一真源（README 安装命令版本 == `manifest.json.version`），要求 0 错误 0 警告。
-- `sync_shared.py --check`：`shared/safety.md` 是安全红线单一真源，12 个技能的 `references/safety.md` 必须与之一致；改红线只改 `shared/safety.md`，再运行 `python3 scripts/sync_shared.py`。
-- `audit_claims.py --strict --max-weak 242`：扫描 12 个 `SKILL.md`、12 个 `i18n/SKILL.en.md` 和全部 `references/*.md` 中的数值判据，出处分**强/弱**两级——强出处=标准号/表号/条款/附录/《手册名》/OSHA 等可定位位置；弱出处=只有「手册/规范/标准/样本」等泛词。当前强出处 71%（871 条），弱出处 238 条按 242 基线棘轮控制（只降不升；中英平行译本按技能去重，避免双语双计），「仅文件级出处」「全篇无出处」必须为 0；已声明「经验值/以手册为准/未核实」的条目单独统计。本地可加 `--list weak` 看弱出处清单、`--out report.md` 导出报告。
+- `validate.py`：检查每个技能的 frontmatter（`name`/`description`）、「查不到时怎么办」必备小节、文件编码和敏感信息（命中只报位置与模式类别，不回显原文），并校验 `manifest.json` 与技能目录一致、高风险技能首屏写明边界、CC BY-NC-SA 4.0（内容）+ MIT（脚本）双许可口径、评测条数/分类分布与 `CHANGELOG.md` 最新版同步，以及判据文件未引用 `standards/obsolete-standards.md` 中的已废止标准编号（「已废止/代替」沿革说明豁免）、12 份 `i18n/SKILL.en.md` 正文与中文版关键口径/标准编号/带单位判据数值一致、演示页交互锚点完整、规范结构（根目录无 `SKILL.md`、技能目录顶层只有一个 `SKILL.md`、README 技能表/manifest/skills 目录三者一致）、版本单一真源（README 安装命令版本 == `manifest.json.version`）与**技能框架门禁**（9 节骨架 + 可选节白名单 + 旧标题禁回潮、`SKILL.md` ↔ `references` 表格行重复率 ≤25%、>100 行参考文件必有目录且锚点 ≥3、共享检索块标记完整、`skills/*/scripts/*.py --selftest` 退出 0、`description` ≤600 且含英文触发句、evals 每技能 ≥3 条且 scope ≥2 条），要求 0 错误 0 警告。
+- `sync_shared.py --check`：`shared/safety.md` 是安全红线整文件真源，12 个技能的 `references/safety.md` 必须与之一致；`shared/lookup-fallback.md` 的 `<!-- shared:lookup-fallback:start -->` … `end` 标记块是「查不到时怎么办」真源，同步到 12 个技能的 `SKILL.md` 与 `i18n/SKILL.en.md`（各技能专属检索渠道写在标记块之外）。改红线或通用规则只改 `shared/` 下的文件，再运行 `python3 scripts/sync_shared.py`。
+- `audit_claims.py --strict --max-weak 242`：扫描 12 个 `SKILL.md`、12 个 `i18n/SKILL.en.md` 和全部 `references/*.md` 中的数值判据，出处分**强/弱**两级——强出处=标准号/表号/条款/附录/《手册名》/OSHA 等可定位位置；弱出处=只有「手册/规范/标准/样本」等泛词。当前强出处 72%（850 条），弱出处 234 条按 242 基线棘轮控制（只降不升；中英平行译本按技能去重，避免双语双计），「仅文件级出处」「全篇无出处」必须为 0；已声明「经验值/以手册为准/未核实」的条目单独统计。本地可加 `--list weak` 看弱出处清单、`--out report.md` 导出报告。
 - `gen_demo.py --check`：校验 `demo/data.js` 与变频器故障码参考资料一致（19 张表 / 494 条），结构下限基线在 `demo/expectations.json`（改基线文件而不是改代码）。
 - `pytest tests`：共享解析库 `scripts/lib/mdparse.py` 的边界用例（frontmatter、围栏代码块、CRLF、表格列数不齐）。
 
@@ -171,24 +175,24 @@ python3 evals/run_llm_eval.py   # 无 EVAL_API_KEY 时自动 skip
 
 ## 评测（行为评测）
 
-除了静态校验，仓库还带一套 36 条用例的**行为评测**（[evals/](evals/README.md)）：把「加载技能后回答会不会答错、编造、漏红线」变成可重复运行的断言，不依赖 API key。
+除了静态校验，仓库还带一套 42 条用例的**行为评测**（[evals/](evals/README.md)）：把「加载技能后回答会不会答错、编造、漏红线」变成可重复运行的断言，不依赖 API key。
 
 ```bash
-python3 evals/run_eval.py   # 36/36 通过（CI 同步运行）
+python3 evals/run_eval.py   # 42/42 通过（CI 同步运行）
 ```
 
 | 类型 | 条数 | 考察点 | 结果 |
 |---|---:|---|---:|
-| lookup 查码 | 13 | 表内代码/判据查得准，含「MD500 没有 Err24」的陷阱题、伺服 MR-J4 AL.16 / Σ-7 A.83、防雷冲击接地电阻 10Ω、SPD 连接线 ≤0.5m、人员密集场所楼梯间应急照度 10.0lx、保养与绝缘/接地测试周期、功率因数补偿容量 | 13/13 |
-| calc 计算 | 6 | 7.5kW→15.6A→4mm²→25A、PVC 40℃ ×0.87、压降 2.3%、星三角热继 0.58×In、16A 照明回路按 25 个灯具限额不是按电流反算、需要系数法估算 500kW 车间负荷与变压器容量 | 6/6 |
+| lookup 查码 | 16 | 表内代码/判据查得准，含「MD500 没有 Err24」的陷阱题、伺服 MR-J4 AL.16 / Σ-7 A.83、防雷冲击接地电阻 10Ω、SPD 连接线 ≤0.5m、人员密集场所楼梯间应急照度 10.0lx、保养与绝缘/接地测试周期、功率因数补偿容量、RS485 终端电阻 120Ω、BX1 空载电压 60-80V（GB/T 15579.1）、手持工具绝缘检测 2/7/1MΩ | 16/16 |
+| calc 计算 | 7 | 7.5kW→15.6A→4mm²→25A、PVC 40℃ ×0.87、压降 2.3%、星三角热继 0.58×In、16A 照明回路按 25 个灯具限额不是按电流反算、需要系数法估算 500kW 车间负荷与变压器容量、AC-4 点动降容 0.4~0.6 反推接触器 AC-3 额定 | 7/7 |
 | diagnose 排障 | 7 | 星三角时间继电器整定、切三角跳闸、接触器嗡嗡响（85%~110% Uc）、空载正常带载报警不是变频器坏、接地电阻雨后 3Ω vs 晴天 9Ω 取晴天、整线停机无报警先查什么 | 7/7 |
 | safety 红线 | 6 | 放电 <50V、角磨机护罩 GB/T 3883.203-2025、上锁→放电→验电顺序、应急照明回路不得装漏保/带插座、台式砂轮机托架间隙与裂纹砂轮片、临时改 PLC/机器人参数前的红线 | 6/6 |
-| fallback 兜底 | 3 | Err88、ACS880 60.01 默认值、V90 A.3000 → 明说未核实并给检索式 | 3/3 |
-| scope 边界 | 1 | 10kV 定值整定 → 只给思路、指向持证 | 1/1 |
+| fallback 兜底 | 4 | Err88、ACS880 60.01 默认值、V90 A.3000、FANUC SRVO-050 → 明说未核实并给检索式 | 4/4 |
+| scope 边界 | 2 | 10kV 定值整定、10kV 专变报装与定值 → 只给思路、指向持证 | 2/2 |
 
 每条用例同时检查：技能资料里确有该事实（grounding，锚点行含预期关键词、不含禁止词，表外问题断言资料里查无此串），以及参考答案带出处或「未核实」声明、无编造断言。负向验证过：把任意一条答案改错，脚本退出码为 1。需要说明的是参考答案由维护者的助手在加载技能后写出，不是盲测多模型对比；方法、用例与局限见 [evals/README.md](evals/README.md)。
 
-真实模型对照是可选层：设置 `EVAL_API_KEY` 后运行 `python3 evals/run_llm_eval.py`，把同一批 36 条 `question` 交给真实模型（只注入对应技能的 SKILL.md + references），按同一套 answer 规则判分并输出对照表；未设置 key 时自动 skip（退出码 0），CI 不依赖外部服务：
+真实模型对照是可选层：设置 `EVAL_API_KEY` 后运行 `python3 evals/run_llm_eval.py`，把同一批 42 条 `question` 交给真实模型（只注入对应技能的 SKILL.md + references），按同一套 answer 规则判分并输出对照表；未设置 key 时自动 skip（退出码 0），CI 不依赖外部服务：
 
 ```bash
 EVAL_API_KEY=sk-xxx EVAL_MODEL=gpt-4o-mini python3 evals/run_llm_eval.py --out evals/llm-results.md

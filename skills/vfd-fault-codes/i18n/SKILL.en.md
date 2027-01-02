@@ -27,17 +27,33 @@ VFD fault codes **vary by brand and model**; generic codes give direction only. 
 - Brand-agnostic generic troubleshooting flows — see plc-vfd-troubleshooting
 - VFD selection and load calculations — see power-calculation
 
+## Query routing
+
+Locate the right section first, then read it; for anything not in this table follow "When information is unavailable".
+
+| User question | Start with |
+|---|---|
+| A concrete brand and fault code is reported | Brand fault-code overview → `references/vfd-fault-codes.md` |
+| Only a generic code such as OC/OV/UV/OH/GF/CE is given | Workflow: grasp the key criteria |
+| Brand unknown, need the diagnosis order first | Workflow: four localization steps |
+
 ## When information is unavailable
 
-Reference material covers common models and frequent entries only. When a model, code, parameter, or criterion is not listed, **do not guess**:
+<!-- shared:lookup-fallback:start -->
+Reference material covers common models, frequent entries, and general clauses only. When a model, code, parameter, occupancy, or criterion is not listed, **do not guess**:
 
-1. **Check local files first**: Search `SKILL.md` and `references/` by brand, series, or code; answer only from a hit and name the source file.
-2. **Then consult official sources online**: Search manufacturer manuals, official FAQs, and standard texts. Official channels: manufacturer websites; the National Public Service Platform for Standards Information `openstd.samr.gov.cn` (does not include construction, environmental protection, or food-safety GB standards — for construction standards use the Ministry of Housing and Urban-Rural Development website); IEC standards at `webstore.iec.ch`.
-3. **Rank sources**: Official manuals, official FAQs, and standard texts may be used directly; distributor pages, forum posts, and blogs are leads only, not conclusions.
-4. **Cite the source**: Give the document name and section or link; never cite a link you have not opened. Where a conflict exists with the accompanying manual, the accompanying manual prevails.
-5. **Stop if unverified**: Without network access or official material, state "unverified", give only diagnostic direction, and ask the user for the nameplate model, manual page, or photo.
+1. **Check local files first**: Search `SKILL.md` and `references/` by brand, series, code, occupancy, or standard number; answer only from a hit and name the source file.
+2. **Then consult official sources online**: Follow the skill-specific channels below; if none are listed, use the general channels (manufacturer manuals and official FAQs, the National Public Service Platform for Standards Information `openstd.samr.gov.cn`, the Ministry of Housing and Urban-Rural Development website, IEC `webstore.iec.ch`).
+3. **Rank sources**: Standard and code texts, official manufacturer manuals and test reports may be used directly; distributor pages, design-institute articles, and forum posts are leads only, not conclusions.
+4. **Cite the source**: Give the standard and clause number, or the document name and section/link; never cite material you have not opened; where a conflict exists with the accompanying manual, the accompanying manual prevails.
+5. **Stop if unverified**: Without network access or the source text, state "unverified", give only diagnostic direction and no specific numbers, and ask the user for the nameplate model, manual page, or source document.
 
-Safety red lines are unaffected: the LOTO, discharge, and voltage-verification rules in `references/safety.md` always take priority.
+Safety red lines are unaffected: the de-energizing, voltage-verification, and lock-out/tag-out rules in `references/safety.md` always take priority.
+<!-- shared:lookup-fallback:end -->
+
+**Skill-specific channels**:
+
+- Brand fault codes and reset methods: manufacturer manuals and official FAQs (public manuals/guides for the 15 brands are listed under References); non-public or internal material is not included.
 
 ## Workflow
 
@@ -57,7 +73,7 @@ Safety red lines are unaffected: the LOTO, discharge, and voltage-verification r
 - **Earth fault (GF class)**: motor/cable insulation — megger it; do not blame the VFD first. **Whether EF belongs to this class depends on the brand: EF is earth fault on Fuji, but external-terminal fault on Delta and external fault on INVT — always go back to the brand table, never group by code name across brands.**
 - **Communication (CE/COM class)**: 485 A/B, termination resistors (standard TIA/EIA-485-A: one 120Ω at each end only), station number/baud rate, shield grounding. **CF is not a communication code: CFF/CFI on Schneider are configuration errors and cF1~cF3 on Delta are memory/internal-circuit faults; treat it as communication class only after checking the brand table.**
 
-## Brand fault-code overview (15 brands)
+## Brand fault-code overview
 
 > Detailed troubleshooting tables are in `references/vfd-fault-codes.md` (progressive disclosure: the body keeps only localization pointers; read the detailed table for the relevant brand; each brand section header names the manual and chapter). Lookup order: identify brand/series → determine code family in the table below → read the corresponding brand table in references.
 
@@ -79,7 +95,7 @@ Safety red lines are unaffected: the LOTO, discharge, and voltage-verification r
 | Omron 3G3MX2 | E numeric codes + subcodes | E01 constant-speed overcurrent / E03 accel overcurrent / E07 overvoltage (.□ is a phase subcode) |
 | Sanken VM06 | Phase-letter codes | oCA accel overcurrent / oCd decel overcurrent / ouA overvoltage / LuA undervoltage / oH overheat |
 
-## Generic criteria / tips
+## Key criteria
 
 - **Ask three questions first**: what brand/model / when does it occur (power-on, acceleration, constant speed, deceleration) / has it been repeatedly reset? With those three, table lookup accuracy improves markedly.
 - **Insulation criterion**: phase-to-phase resistance is a conducting resistance (ohm level), not judged in MΩ; insulation means phase-to-earth — **disconnect motor/cable from the VFD before meggering** (to avoid damaging the drive), 500V megohmmeter; acceptance limit per motor manual (e.g. ABB specifies >100MΩ under stated conditions), field experience flags <5MΩ as risky.
@@ -91,7 +107,7 @@ Safety red lines are unaffected: the LOTO, discharge, and voltage-verification r
 
 - **Brand/series confirmation** in one sentence (e.g. Inovance MD500, Err02 acceleration overcurrent)
 - **Troubleshooting steps** (numbered, marked "de-energized OK / instrument required / licensed personnel required")
-- **Priority checks** (ranked by probability)
+- **Priority checks** (ranked by field frequency (empirical))
 - **Reset method** + safety reminder (de-energize / discharge)
 
 ## References

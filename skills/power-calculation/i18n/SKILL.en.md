@@ -27,17 +27,36 @@ Provide a directly applicable calculation and selection workflow: formulas, coef
 - Protection-setting calculations — licensed scope, give direction only
 - Equipment fault diagnosis — see the corresponding troubleshooting skills
 
+## Query routing
+
+Locate the right section first, then read it; for anything not in this table follow "When information is unavailable".
+
+| User question | Start with |
+|---|---|
+| How to calculate load for several groups and pick demand factors | Scenario 1 |
+| Transformer capacity and number of units | Scenario 2 |
+| How much reactive compensation to install | Scenario 3 |
+| Distribution-room inspection criteria and switching rules | Scenario 4 |
+| Grounding, lightning protection, and budget references | Scenario 5 |
+| Run the formulas with your own numbers | `scripts/load_calc.py` |
+
 ## When information is unavailable
 
-Reference material covers common models and frequent entries only. When a model, code, parameter, or criterion is not listed, **do not guess**:
+<!-- shared:lookup-fallback:start -->
+Reference material covers common models, frequent entries, and general clauses only. When a model, code, parameter, occupancy, or criterion is not listed, **do not guess**:
 
-1. **Check local files first**: Search `SKILL.md` and `references/` by brand, series, or code; answer only from a hit and name the source file.
-2. **Then consult official sources online**: Search manufacturer manuals, official FAQs, and standard texts. Official channels: manufacturer websites; the National Public Service Platform for Standards Information `openstd.samr.gov.cn` (does not include construction, environmental protection, or food-safety GB standards — for construction standards use the Ministry of Housing and Urban-Rural Development website); IEC standards at `webstore.iec.ch`.
-3. **Rank sources**: Official manuals, official FAQs, and standard texts may be used directly; distributor pages, forum posts, and blogs are leads only, not conclusions.
-4. **Cite the source**: Give the document name and section or link; never cite a link you have not opened. Where a conflict exists with the accompanying manual, the accompanying manual prevails.
-5. **Stop if unverified**: Without network access or official material, state "unverified", give only diagnostic direction, and ask the user for the nameplate model, manual page, or photo.
+1. **Check local files first**: Search `SKILL.md` and `references/` by brand, series, code, occupancy, or standard number; answer only from a hit and name the source file.
+2. **Then consult official sources online**: Follow the skill-specific channels below; if none are listed, use the general channels (manufacturer manuals and official FAQs, the National Public Service Platform for Standards Information `openstd.samr.gov.cn`, the Ministry of Housing and Urban-Rural Development website, IEC `webstore.iec.ch`).
+3. **Rank sources**: Standard and code texts, official manufacturer manuals and test reports may be used directly; distributor pages, design-institute articles, and forum posts are leads only, not conclusions.
+4. **Cite the source**: Give the standard and clause number, or the document name and section/link; never cite material you have not opened; where a conflict exists with the accompanying manual, the accompanying manual prevails.
+5. **Stop if unverified**: Without network access or the source text, state "unverified", give only diagnostic direction and no specific numbers, and ask the user for the nameplate model, manual page, or source document.
 
-Safety red lines are unaffected: the LOTO, discharge, and voltage-verification rules in `references/safety.md` always take priority.
+Safety red lines are unaffected: the de-energizing, voltage-verification, and lock-out/tag-out rules in `references/safety.md` always take priority.
+<!-- shared:lookup-fallback:end -->
+
+**Skill-specific channels**:
+
+- Demand factors, simultaneity factors, and per-area indices: equivalent design handbooks and local utility guidance; transformer efficiency and capacity series: manufacturer catalogues and energy-efficiency standard texts (`openstd.samr.gov.cn`).
 
 ## Workflow
 
@@ -93,7 +112,7 @@ Multiple groups: calculate by category, sum, then apply simultaneity factor
 - Budget reference: LV cabinet ¥3000-15000 per unit; dry-type transformer about ¥300-600 per kVA; oil-immersed ¥200-400 per kVA; galvanized tray installed ¥80-200 per metre; labour ¥100-300 per point; compensation cabinet ¥60-120 per kvar (large regional/brand variation; subject to actual quotations).
 - Estimation flow: list equipment → Pjs/Sjs → select transformer → divide circuits → calculate current and select cable/breaker → sum cable/tray/cabinets/compensation → add basic contingency (generally 5%~8% at feasibility stage, subject to local investment-estimation rules) and design/utility application fees.
 
-## Key criteria at a glance
+## Key criteria
 
 - Economic operating zone per GB/T 13462-2008 (βJZ²~1, optimal 1.33βJZ²~0.75); long-term <20% suggests retrofit (JGJ 176-2009 4.4.2).
 - Single motor ≤30% of transformer capacity is empirical; bus voltage verified per GB 50055-2011 2.2.2.
@@ -113,3 +132,4 @@ Multiple groups: calculate by category, sum, then apply simultaneity factor
 
 - `references/safety.md` — safety red lines and switching procedures (mandatory reading)
 - `references/power-distribution.md` — coefficient tables, examples, unit-count selection, inspection items, detailed budget
+- `scripts/load_calc.py` — demand-factor load, transformer capacity, and reactive-compensation calculator (`--selftest` self-check)
