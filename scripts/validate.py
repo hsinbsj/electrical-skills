@@ -15,6 +15,9 @@
 11. 英文技能对照防漂移：i18n/SKILL.en.md 与模板、frontmatter、关键口径、标准编号与带单位判据数值逐项一致
 12. 规范结构门禁：仓库根不得放 SKILL.md；技能目录顶层只允许一个 SKILL*.md 且必须为 SKILL.md；i18n/ 只放 SKILL.en.md；README 技能表与目录一致
 13. 版本单一真源：README 安装命令引用的版本必须等于 manifest.json.version（与 CHANGELOG 最新版一致）
+14. 技能框架门禁：统一 9 节骨架（可选节白名单、禁旧标题）、SKILL.md 与 references 表格行重复率 ≤25%、
+    >100 行参考文件必有目录且锚点 ≥3、共享检索块标记完整、scripts/*.py --selftest 退出 0、
+    description ≤600 且含英文触发句、evals 每技能 ≥3 条且 scope ≥2 条
 
 用法: python3 scripts/validate.py
 """
@@ -651,6 +654,153 @@ def check_version_consistency():
             )
 
 
+# ── 技能框架门禁（对齐 agentskills.io 三级披露与同类仓库惯例）────────────────
+REQUIRED_H2 = [
+    "目的", "核心原则", "何时不用", "查询路由", "查不到时怎么办",
+    "工作流程", "关键判据", "输出格式", "参考资料",
+]
+OPTIONAL_H2 = {"常见误区校准", "报警五分类", "调参计算", "品牌故障码总览"}
+BANNED_H2 = [
+    "关键判据速查", "关键判据汇总", "几个最容易搞错的点（先校准认知）",
+    "报警五分类（一切排查从这里开始）", "品牌故障码总览（15 品牌）", "通用判据 / 技巧",
+]
+SHARED_START = "<!-- shared:lookup-fallback:start -->"
+SHARED_END = "<!-- shared:lookup-fallback:end -->"
+MAX_TABLE_OVERLAP = 0.25
+DESC_MAX = 600
+
+
+def _h2_titles(text: str):
+    titles, in_code = [], False
+    for line in text.splitlines():
+        if line.strip().startswith("```"):
+            in_code = not in_code
+            continue
+        if not in_code and line.startswith("## "):
+            titles.append(line[3:].strip())
+    return titles
+
+
+def _table_rows(text: str):
+    rows = []
+    for line in text.splitlines():
+        s = line.strip()
+        if s.startswith("|") and not re.fullmatch(r"\|[\s:|-]+\|", s):
+            rows.append(re.sub(r"\s+", " ", s))
+    return rows
+
+
+def check_skill_framework(skill_names) -> None:
+    """技能层面框架门禁：统一骨架、去重、references 目录、共享块、脚本自检、description 长度。"""
+    import subprocess
+
+    for name in skill_names:
+        skill_dir = SKILLS_DIR / name
+        cn_path = skill_dir / "SKILL.md"
+        if not cn_path.exists():
+            continue
+        cn_text = cn_path.read_text(encoding="utf-8")
+
+        # G1 统一骨架：9 个必有小节按序齐全；可选节限白名单；旧标题禁止回潮
+        titles = _h2_titles(cn_text)
+        for bad in BANNED_H2:
+            if bad in titles:
+                errors.append(f"{name}/SKILL.md: 出现已废弃的小节标题「## {bad}」（统一骨架禁用旧标题）")
+        unknown = [t for t in titles if t not in REQUIRED_H2 and t not in OPTIONAL_H2]
+        if unknown:
+            errors.append(f"{name}/SKILL.md: 小节不在统一骨架/可选节白名单内：{unknown}")
+        core = [t for t in titles if t in REQUIRED_H2]
+        if core != REQUIRED_H2:
+            missing = [t for t in REQUIRED_H2 if t not in core]
+            errors.append(
+                f"{name}/SKILL.md: 必有小节缺失或顺序不符（缺 {missing}；实际顺序 {core}）"
+            )
+
+        # G2 去重：SKILL.md 表格行与 references 表格行重叠率 ≤25%
+        cn_rows = set(_table_rows(cn_text))
+        ref_rows = set()
+        refs_dir = skill_dir / "references"
+        if refs_dir.exists():
+            for rf in sorted(refs_dir.glob("*.md")):
+                ref_rows |= set(_table_rows(rf.read_text(encoding="utf-8")))
+        if cn_rows:
+            overlap = cn_rows & ref_rows
+            ratio = len(overlap) / len(cn_rows)
+            if ratio > MAX_TABLE_OVERLAP:
+                errors.append(
+                    f"{name}/SKILL.md: 与 references 的表格行重复率 {ratio:.0%} 超过 {MAX_TABLE_OVERLAP:.0%}"
+                    f"（{len(overlap)}/{len(cn_rows)} 行，细节只应留在 references）"
+                )
+
+        # G3 references 目录：>100 行的主题参考文件必有「## 目录」且锚点 ≥3；不做目录的短文件不强制
+        if refs_dir.exists():
+            for rf in sorted(refs_dir.glob("*.md")):
+                rtext = rf.read_text(encoding="utf-8")
+                n_lines = len(rtext.splitlines())
+                anchors = len(re.findall(r"\]\(#[^)]+\)", rtext))
+                has_toc = "目录" in _h2_titles(rtext)[:1]
+                if n_lines > 100 and not has_toc:
+                    errors.append(f"{rf.relative_to(ROOT)}: {n_lines} 行但缺少「## 目录」（>100 行的参考文件必须有目录）")
+                if has_toc and anchors < 3:
+                    errors.append(f"{rf.relative_to(ROOT)}: 目录锚点仅 {anchors} 个（应 ≥3，且目录应为首个 ## 小节）")
+                if has_toc and _h2_titles(rtext)[0:1] != ["目录"]:
+                    errors.append(f"{rf.relative_to(ROOT)}: 「## 目录」必须是第一个 ## 小节")
+
+        # G4 查不到时怎么办：共享块标记完整存在（内容一致性由 scripts/sync_shared.py --check 负责）
+        for rel, txt in (("SKILL.md", cn_text), ("i18n/SKILL.en.md", None)):
+            if txt is None:
+                ep = skill_dir / rel
+                if not ep.exists():
+                    continue
+                txt = ep.read_text(encoding="utf-8")
+            if SHARED_START not in txt or SHARED_END not in txt or txt.index(SHARED_START) > txt.index(SHARED_END):
+                errors.append(f"{name}/{rel}: 缺少共享检索块标记（{SHARED_START} … {SHARED_END}）")
+
+        # G7 description：≤600 字符且含英文触发句（完整英文描述留在 i18n/SKILL.en.md）
+        m = re.search(r"^description:\s*(.+)$", cn_text, re.M)
+        if m:
+            desc = m.group(1).strip()
+            if len(desc) > DESC_MAX:
+                errors.append(f"{name}/SKILL.md: description 超长（{len(desc)} > {DESC_MAX} 字符）")
+            if "Use when" not in desc:
+                errors.append(f"{name}/SKILL.md: description 缺少英文触发句（Use when ...）")
+
+    # G5 scripts/ 确定性脚本：每个 skills/*/scripts/*.py 的 --selftest 必须退出 0
+    for py in sorted(SKILLS_DIR.glob("*/scripts/*.py")):
+        try:
+            r = subprocess.run(
+                [sys.executable, str(py), "--selftest"],
+                capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60,
+            )
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"{py.relative_to(ROOT)}: --selftest 运行失败（{e}）")
+            continue
+        if r.returncode != 0:
+            tail = (r.stderr or r.stdout or "").strip().splitlines()[-1:] or [""]
+            errors.append(f"{py.relative_to(ROOT)}: --selftest 退出码 {r.returncode}（{tail[0][:160]}）")
+
+
+def check_eval_coverage(skill_names) -> None:
+    """G6 评测覆盖：每个技能 ≥3 条、跨技能路由 scope ≥2 条。"""
+    import collections
+    import json
+
+    cases_path = ROOT / "evals" / "cases.json"
+    if not cases_path.exists():
+        return
+    try:
+        cases = json.loads(cases_path.read_text(encoding="utf-8"))["cases"]
+    except Exception:  # noqa: BLE001
+        return
+    per = collections.Counter(c.get("skill") for c in cases if isinstance(c, dict))
+    for name in skill_names:
+        if per.get(name, 0) < 3:
+            errors.append(f"evals/cases.json: 技能 {name} 仅 {per.get(name, 0)} 条用例（每技能至少 3 条）")
+    scope_n = sum(1 for c in cases if isinstance(c, dict) and c.get("type") == "scope")
+    if scope_n < 2:
+        errors.append(f"evals/cases.json: 跨技能路由 scope 用例仅 {scope_n} 条（至少 2 条）")
+
+
 def validate():
     if not SKILLS_DIR.exists():
         errors.append(f"缺少技能目录: {SKILLS_DIR}")
@@ -682,6 +832,8 @@ def validate():
     check_demo_ux()
     check_skill_en()
     check_obsolete_standards()
+    check_skill_framework(skill_names)
+    check_eval_coverage(skill_names)
 
     # 全库扫描（覆盖 markdown/脚本/配置；排除验证器与批注工具自身——它们的源码必然包含敏感模式定义文本）
     SKIP_SELF = {"validate.py"}

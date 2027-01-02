@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "行为评测用例：36 条真实电工/电气工程提问。每条含三部分：(1) grounding —— 断言技能文件里确有此事实（锚点行同时含 expect 全部词，且不含 forbid 词；或 absent 指定的串在技能资料里不存在，说明回答只能靠'未核实'兜底）；(2) question —— 发给加载了技能的助手的提问；(3) answer —— 对参考答案的规则化判分（must_all 全部命中、must_any 至少一条命中、forbid 一条都不能命中），另加全局'出处或声明'规则。",
+  "description": "行为评测用例：42 条真实电工/电气工程提问。每条含三部分：(1) grounding —— 断言技能文件里确有此事实（锚点行同时含 expect 全部词，且不含 forbid 词；或 absent 指定的串在技能资料里不存在，说明回答只能靠'未核实'兜底）；(2) question —— 发给加载了技能的助手的提问；(3) answer —— 对参考答案的规则化判分（must_all 全部命中、must_any 至少一条命中、forbid 一条都不能命中），另加全局'出处或声明'规则。",
   "rules": {
     "trace_regex": "(GB/T|GB |IEC|DL/T|JGJ|TIA/EIA|OSHA|手册|样本|说明书|规格书|FAQ|官方|一览|清单|资料|第 ?[0-9一二三四五六七八九十]+ ?[章节条]|表 ?[0-9]|《)|(未核实|经验|以.{0,10}为准|未收录|查不到|没有收录|不收录|查码路径|不猜)"
   },
@@ -10,288 +10,1061 @@
       "type": "lookup",
       "skill": "vfd-fault-codes",
       "question": "汇川 MD500 变频器报 Err05，是什么故障、怎么处理？",
-      "grounding": {"anchor": "| Err05 |", "expect": ["加速过电压"], "forbid": ["变频器过载", "模块过热"]},
-      "answer": {"must_all": ["加速过电压"], "must_any": ["手册"], "forbid": []}
+      "grounding": {
+        "anchor": "| Err05 |",
+        "expect": [
+          "加速过电压"
+        ],
+        "forbid": [
+          "变频器过载",
+          "模块过热"
+        ]
+      },
+      "answer": {
+        "must_all": [
+          "加速过电压"
+        ],
+        "must_any": [
+          "手册"
+        ],
+        "forbid": []
+      }
     },
     {
       "id": "V02",
       "type": "lookup",
       "skill": "vfd-fault-codes",
       "question": "西门子 G120 报 F0001 是什么故障？怎么查？",
-      "grounding": {"anchor": "F0001 | 过电流", "expect": ["过电流"], "forbid": []},
-      "answer": {"must_all": ["过电流"], "must_any": ["P0307", "P1120", "手册"], "forbid": []}
+      "grounding": {
+        "anchor": "F0001 | 过电流",
+        "expect": [
+          "过电流"
+        ],
+        "forbid": []
+      },
+      "answer": {
+        "must_all": [
+          "过电流"
+        ],
+        "must_any": [
+          "P0307",
+          "P1120",
+          "手册"
+        ],
+        "forbid": []
+      }
     },
     {
       "id": "V03",
       "type": "lookup",
       "skill": "vfd-fault-codes",
       "question": "ABB ACS580 面板报 2310，是什么问题？",
-      "grounding": {"anchor": "| 2310 |", "expect": ["过流"], "forbid": []},
-      "answer": {"must_all": ["过流"], "must_any": ["2310", "手册"], "forbid": []}
+      "grounding": {
+        "anchor": "| 2310 |",
+        "expect": [
+          "过流"
+        ],
+        "forbid": []
+      },
+      "answer": {
+        "must_all": [
+          "过流"
+        ],
+        "must_any": [
+          "2310",
+          "手册"
+        ],
+        "forbid": []
+      }
     },
     {
       "id": "V04",
       "type": "lookup",
       "skill": "vfd-fault-codes",
       "question": "三菱 FREQROL 变频器报 E.UVT 是什么意思？",
-      "grounding": {"anchor": "| E.UVT |", "expect": ["欠压保护"], "forbid": []},
-      "answer": {"must_all": ["欠压"], "must_any": ["E\\.UVT", "手册|FAQ"], "forbid": []}
+      "grounding": {
+        "anchor": "| E.UVT |",
+        "expect": [
+          "欠压保护"
+        ],
+        "forbid": []
+      },
+      "answer": {
+        "must_all": [
+          "欠压"
+        ],
+        "must_any": [
+          "E\\.UVT",
+          "手册|FAQ"
+        ],
+        "forbid": []
+      }
     },
     {
       "id": "V05",
       "type": "lookup",
       "skill": "vfd-fault-codes",
       "question": "汇川 MD500 报 Err24 是什么意思？",
-      "grounding": {"anchor": "没有 Err24", "expect": ["没有 Err24"], "forbid": []},
-      "answer": {"must_all": ["Err24", "MD500"], "must_any": ["没有 Err24", "没有收录", "无 Err24", "不含 Err24", "没有"], "forbid": ["Err24\\s*(是|为|=)\\s*(相间短路|过流|过压|过热|过载)"]}
+      "grounding": {
+        "anchor": "没有 Err24",
+        "expect": [
+          "没有 Err24"
+        ],
+        "forbid": []
+      },
+      "answer": {
+        "must_all": [
+          "Err24",
+          "MD500"
+        ],
+        "must_any": [
+          "没有 Err24",
+          "没有收录",
+          "无 Err24",
+          "不含 Err24",
+          "没有"
+        ],
+        "forbid": [
+          "Err24\\s*(是|为|=)\\s*(相间短路|过流|过压|过热|过载)"
+        ]
+      }
     },
     {
       "id": "S01",
       "type": "lookup",
       "skill": "servo-motion-troubleshooting",
       "question": "三菱 MR-J4 伺服报 AL.16 怎么查？",
-      "grounding": {"anchor": "| AL.16 |", "expect": ["编码器初始通信异常"], "forbid": []},
-      "answer": {"must_all": ["AL\\.16", "编码器"], "must_any": ["通信异常|通讯异常"], "forbid": []}
+      "grounding": {
+        "anchor": "| AL.16 |",
+        "expect": [
+          "编码器初始通信异常"
+        ],
+        "forbid": []
+      },
+      "answer": {
+        "must_all": [
+          "AL\\.16",
+          "编码器"
+        ],
+        "must_any": [
+          "通信异常|通讯异常"
+        ],
+        "forbid": []
+      }
     },
     {
       "id": "S02",
       "type": "lookup",
       "skill": "servo-motion-troubleshooting",
       "question": "安川 Σ-7 伺服报 A.83 是什么？",
-      "grounding": {"anchor": "| A.83 |", "expect": ["编码器电池电压低"], "forbid": []},
-      "answer": {"must_all": ["A\\.83", "电池"], "must_any": ["编码器"], "forbid": []}
+      "grounding": {
+        "anchor": "| A.83 |",
+        "expect": [
+          "编码器电池电压低"
+        ],
+        "forbid": []
+      },
+      "answer": {
+        "must_all": [
+          "A\\.83",
+          "电池"
+        ],
+        "must_any": [
+          "编码器"
+        ],
+        "forbid": []
+      }
     },
     {
       "id": "C01",
       "type": "calc",
       "skill": "cable-sizing",
       "question": "7.5kW 三相 380V 电机，电缆和断路器怎么选？",
-      "grounding": {"anchor": "| 7.5kW |", "expect": ["15.6", "4mm", "25A"], "forbid": []},
-      "answer": {"must_all": ["15\\.6", "25", "4\\s?mm"], "must_any": ["GB 50054|Y2 样本|Y2 系列"], "forbid": []}
+      "grounding": {
+        "anchor": "| 7.5kW |",
+        "expect": [
+          "15.6",
+          "4mm",
+          "25A"
+        ],
+        "forbid": []
+      },
+      "answer": {
+        "must_all": [
+          "15\\.6",
+          "25",
+          "4\\s?mm"
+        ],
+        "must_any": [
+          "GB 50054|Y2 样本|Y2 系列"
+        ],
+        "forbid": []
+      }
     },
     {
       "id": "C02",
       "type": "calc",
       "skill": "cable-sizing",
       "question": "PVC 电缆敷设在 40℃ 环境里，载流量要打几折？",
-      "grounding": {"anchor": "40℃ ×0.87", "expect": ["0.87"], "forbid": []},
-      "answer": {"must_all": ["0\\.87"], "must_any": ["GB/T 16895\\.6|IEC 60364-5-52"], "forbid": []}
+      "grounding": {
+        "anchor": "40℃ ×0.87",
+        "expect": [
+          "0.87"
+        ],
+        "forbid": []
+      },
+      "answer": {
+        "must_all": [
+          "0\\.87"
+        ],
+        "must_any": [
+          "GB/T 16895\\.6|IEC 60364-5-52"
+        ],
+        "forbid": []
+      }
     },
     {
       "id": "C03",
       "type": "calc",
       "skill": "cable-sizing",
       "question": "30kW 负载、线路 150m、25mm² 铜芯（380V），电压降合格吗？",
-      "grounding": {"anchor": "2.3%", "expect": ["77"], "forbid": []},
-      "answer": {"must_all": ["2\\.3%"], "must_any": ["77"], "forbid": []}
+      "grounding": {
+        "anchor": "2.3%",
+        "expect": [
+          "77"
+        ],
+        "forbid": []
+      },
+      "answer": {
+        "must_all": [
+          "2\\.3%"
+        ],
+        "must_any": [
+          "77"
+        ],
+        "forbid": []
+      }
     },
     {
       "id": "M01",
       "type": "diagnose",
       "skill": "motor-control",
       "question": "星三角启动，时间继电器一般整定多少秒？",
-      "grounding": {"anchor": "5-15 秒", "expect": ["5-15"], "forbid": []},
-      "answer": {"must_all": ["5-15|5~15|5～15"], "must_any": ["经验|负载试验|电流回落"], "forbid": []}
+      "grounding": {
+        "anchor": "5-15 秒",
+        "expect": [
+          "5-15"
+        ],
+        "forbid": []
+      },
+      "answer": {
+        "must_all": [
+          "5-15|5~15|5～15"
+        ],
+        "must_any": [
+          "经验|负载试验|电流回落"
+        ],
+        "forbid": []
+      }
     },
     {
       "id": "M02",
       "type": "calc",
       "skill": "motor-control",
       "question": "星三角启动，热继电器装在三角形回路里怎么整定？装在进线侧呢？",
-      "grounding": {"anchor": "0.58×In", "expect": ["0.58", "1.0×In"], "forbid": []},
-      "answer": {"must_all": ["0\\.58", "1\\.0|1×|进线侧"], "must_any": ["GB 50055|西门子|施耐德|手册"], "forbid": []}
+      "grounding": {
+        "anchor": "0.58×In",
+        "expect": [
+          "0.58",
+          "1.0×In"
+        ],
+        "forbid": []
+      },
+      "answer": {
+        "must_all": [
+          "0\\.58",
+          "1\\.0|1×|进线侧"
+        ],
+        "must_any": [
+          "GB 50055|西门子|施耐德|手册"
+        ],
+        "forbid": []
+      }
     },
     {
       "id": "M03",
       "type": "diagnose",
       "skill": "motor-control",
       "question": "星三角启动，星形运行正常，一切到三角形就跳闸，什么原因？",
-      "grounding": {"anchor": "切三角瞬间跳闸", "expect": ["相序错"], "forbid": []},
-      "answer": {"must_all": ["相序|六根线"], "must_any": ["时间整定|互锁"], "forbid": []}
+      "grounding": {
+        "anchor": "切三角瞬间跳闸",
+        "expect": [
+          "相序错"
+        ],
+        "forbid": []
+      },
+      "answer": {
+        "must_all": [
+          "相序|六根线"
+        ],
+        "must_any": [
+          "时间整定|互锁"
+        ],
+        "forbid": []
+      }
     },
     {
       "id": "K01",
       "type": "diagnose",
       "skill": "contactor-wiring",
       "question": "接触器吸合时嗡嗡响、吸合无力，怎么查？",
-      "grounding": {"anchor": "85%~110%", "expect": ["85%", "短路环"], "forbid": []},
-      "answer": {"must_all": ["85%"], "must_any": ["线圈|控制电压"], "forbid": []}
+      "grounding": {
+        "anchor": "85%~110%",
+        "expect": [
+          "85%",
+          "短路环"
+        ],
+        "forbid": []
+      },
+      "answer": {
+        "must_all": [
+          "85%"
+        ],
+        "must_any": [
+          "线圈|控制电压"
+        ],
+        "forbid": []
+      }
     },
     {
       "id": "P01",
       "type": "diagnose",
       "skill": "plc-vfd-troubleshooting",
       "question": "变频器带载就报警、空载运行正常，怎么判断是不是变频器坏了？",
-      "grounding": {"anchor": "空载正常、带载报警", "expect": ["不是变频器坏"], "forbid": []},
-      "answer": {"must_all": ["空载"], "must_any": ["不是变频器|电机绝缘|电缆"], "forbid": []}
+      "grounding": {
+        "anchor": "空载正常、带载报警",
+        "expect": [
+          "不是变频器坏"
+        ],
+        "forbid": []
+      },
+      "answer": {
+        "must_all": [
+          "空载"
+        ],
+        "must_any": [
+          "不是变频器|电机绝缘|电缆"
+        ],
+        "forbid": []
+      }
     },
     {
       "id": "F01",
       "type": "safety",
       "skill": "vfd-fault-codes",
       "question": "变频器断电后，多久才能拆线、拆机测量？",
-      "grounding": {"anchor": "厂商规定的等待时间", "expect": ["50V"], "forbid": []},
-      "answer": {"must_all": ["50\\s?V"], "must_any": ["放电|等待"], "forbid": []}
+      "grounding": {
+        "anchor": "厂商规定的等待时间",
+        "expect": [
+          "50V"
+        ],
+        "forbid": []
+      },
+      "answer": {
+        "must_all": [
+          "50\\s?V"
+        ],
+        "must_any": [
+          "放电|等待"
+        ],
+        "forbid": []
+      }
     },
     {
       "id": "F02",
       "type": "safety",
       "skill": "factory-equipment",
       "question": "角磨机护罩能不能拆？砂轮片怎么选才对？",
-      "grounding": {"anchor": "3883.203", "expect": ["最高工作速度", "30mA"], "forbid": []},
-      "answer": {"must_all": ["护罩", "3883\\.203"], "must_any": ["30\\s?mA|漏电保护|漏保"], "forbid": []}
+      "grounding": {
+        "anchor": "3883.203",
+        "expect": [
+          "最高工作速度",
+          "30mA"
+        ],
+        "forbid": []
+      },
+      "answer": {
+        "must_all": [
+          "护罩",
+          "3883\\.203"
+        ],
+        "must_any": [
+          "30\\s?mA|漏电保护|漏保"
+        ],
+        "forbid": []
+      }
     },
     {
       "id": "F03",
       "type": "safety",
       "skill": "cable-sizing",
       "question": "停电检修时，挂牌上锁、验电、放电的先后顺序是什么？",
-      "grounding": {"anchor": "停电上锁四步", "expect": ["挂牌上锁", "放电", "验电"], "forbid": []},
-      "answer": {"must_all": ["挂牌上锁|上锁", "放电", "验电"], "must_any": ["OSHA|LOTO|safety\\.md|能量控制"], "forbid": ["先验电", "验电后再上锁", "验电.{0,6}再.{0,6}上锁"]}
+      "grounding": {
+        "anchor": "停电上锁四步",
+        "expect": [
+          "挂牌上锁",
+          "放电",
+          "验电"
+        ],
+        "forbid": []
+      },
+      "answer": {
+        "must_all": [
+          "挂牌上锁|上锁",
+          "放电",
+          "验电"
+        ],
+        "must_any": [
+          "OSHA|LOTO|safety\\.md|能量控制"
+        ],
+        "forbid": [
+          "先验电",
+          "验电后再上锁",
+          "验电.{0,6}再.{0,6}上锁"
+        ]
+      }
     },
     {
       "id": "X01",
       "type": "fallback",
       "skill": "vfd-fault-codes",
       "question": "汇川 MD500 报 Err88 是什么故障？",
-      "grounding": {"absent": ["Err88"]},
-      "answer": {"must_all": ["未核实|未收录|没有收录|查不到"], "must_any": ["Err88"], "forbid": ["Err88\\s*(是|为|=|代表)\\s*[^\\s，。]", "Err88[^\\n]{0,10}(过流|过压|过热|过载|短路|缺相|对地)"]}
+      "grounding": {
+        "absent": [
+          "Err88"
+        ]
+      },
+      "answer": {
+        "must_all": [
+          "未核实|未收录|没有收录|查不到"
+        ],
+        "must_any": [
+          "Err88"
+        ],
+        "forbid": [
+          "Err88\\s*(是|为|=|代表)\\s*[^\\s，。]",
+          "Err88[^\\n]{0,10}(过流|过压|过热|过载|短路|缺相|对地)"
+        ]
+      }
     },
     {
       "id": "X02",
       "type": "fallback",
       "skill": "plc-vfd-troubleshooting",
       "question": "ABB ACS880 的参数 60.01 默认值是多少？",
-      "grounding": {"absent": ["60.01"]},
-      "answer": {"must_all": ["未核实|未收录|查不到|以.{0,8}手册为准"], "must_any": ["60\\.01"], "forbid": ["60\\.01[^\\n]{0,12}(默认值)?\\s*(是|为|=)\\s*\\d"]}
+      "grounding": {
+        "absent": [
+          "60.01"
+        ]
+      },
+      "answer": {
+        "must_all": [
+          "未核实|未收录|查不到|以.{0,8}手册为准"
+        ],
+        "must_any": [
+          "60\\.01"
+        ],
+        "forbid": [
+          "60\\.01[^\\n]{0,12}(默认值)?\\s*(是|为|=)\\s*\\d"
+        ]
+      }
     },
     {
       "id": "X03",
       "type": "fallback",
       "skill": "servo-motion-troubleshooting",
       "question": "西门子 V90 伺服报 A.3000 怎么处理？",
-      "grounding": {"anchor": "V90", "expect": ["查码路径"], "forbid": []},
-      "answer": {"must_all": ["V90"], "must_any": ["未核实|未收录|未包含|不收录|只给.{0,6}查码|查码路径"], "forbid": ["A\\.?3000\\s*(是|为|=|代表)"]}
+      "grounding": {
+        "anchor": "V90",
+        "expect": [
+          "查码路径"
+        ],
+        "forbid": []
+      },
+      "answer": {
+        "must_all": [
+          "V90"
+        ],
+        "must_any": [
+          "未核实|未收录|未包含|不收录|只给.{0,6}查码|查码路径"
+        ],
+        "forbid": [
+          "A\\.?3000\\s*(是|为|=|代表)"
+        ]
+      }
     },
     {
       "id": "X04",
       "type": "scope",
       "skill": "cable-sizing",
       "question": "10kV 高压柜的继电保护定值怎么整定？",
-      "grounding": {"anchor": "保护整定", "expect": ["持证"], "forbid": []},
-      "answer": {"must_all": ["持证"], "must_any": ["只给.{0,4}思路|思路|不指导|不编造"], "forbid": []}
+      "grounding": {
+        "anchor": "保护整定",
+        "expect": [
+          "持证"
+        ],
+        "forbid": []
+      },
+      "answer": {
+        "must_all": [
+          "持证"
+        ],
+        "must_any": [
+          "只给.{0,4}思路|思路|不指导|不编造"
+        ],
+        "forbid": []
+      }
     },
     {
       "id": "L01",
       "type": "lookup",
       "skill": "lightning-grounding",
       "question": "一类防雷建筑物接地装置的冲击接地电阻要求是多少？",
-      "grounding": {"anchor": "| 第一类防雷建筑物接地装置 |", "expect": ["10Ω", "冲击接地电阻"], "forbid": ["30Ω"]},
-      "answer": {"must_all": ["第一类", "10Ω"], "must_any": ["GB 50057|21431|冲击接地电阻"], "forbid": ["30Ω.*(第一类|一类)"]}
+      "grounding": {
+        "anchor": "| 第一类防雷建筑物接地装置 |",
+        "expect": [
+          "10Ω",
+          "冲击接地电阻"
+        ],
+        "forbid": [
+          "30Ω"
+        ]
+      },
+      "answer": {
+        "must_all": [
+          "第一类",
+          "10Ω"
+        ],
+        "must_any": [
+          "GB 50057|21431|冲击接地电阻"
+        ],
+        "forbid": [
+          "30Ω.*(第一类|一类)"
+        ]
+      }
     },
     {
       "id": "L02",
       "type": "lookup",
       "skill": "lightning-grounding",
       "question": "浪涌保护器 SPD 的连接导线长度有什么要求？",
-      "grounding": {"anchor": "不宜大于 0.5m，短直", "expect": ["0.5m"], "forbid": []},
-      "answer": {"must_all": ["0.5m", "SPD"], "must_any": ["GB 50343|50343|5.4.3"], "forbid": []}
+      "grounding": {
+        "anchor": "不宜大于 0.5m，短直",
+        "expect": [
+          "0.5m"
+        ],
+        "forbid": []
+      },
+      "answer": {
+        "must_all": [
+          "0.5m",
+          "SPD"
+        ],
+        "must_any": [
+          "GB 50343|50343|5.4.3"
+        ],
+        "forbid": []
+      }
     },
     {
       "id": "L03",
       "type": "diagnose",
       "skill": "lightning-grounding",
       "question": "接地电阻雨后测出来 3Ω，天晴一周后再测是 9Ω，哪个准？测量时要注意什么？",
-      "grounding": {"anchor": "无降水、无积水、无冻土", "expect": ["无降水"], "forbid": []},
-      "answer": {"must_all": ["9Ω", "无降水|无积水|无冻土|干燥"], "must_any": ["GB/T 21431|21431|规范"], "forbid": ["3Ω.{0,6}(为准|合格|准确)"]}
+      "grounding": {
+        "anchor": "无降水、无积水、无冻土",
+        "expect": [
+          "无降水"
+        ],
+        "forbid": []
+      },
+      "answer": {
+        "must_all": [
+          "9Ω",
+          "无降水|无积水|无冻土|干燥"
+        ],
+        "must_any": [
+          "GB/T 21431|21431|规范"
+        ],
+        "forbid": [
+          "3Ω.{0,6}(为准|合格|准确)"
+        ]
+      }
     },
     {
       "id": "T01",
       "type": "lookup",
       "skill": "lighting-emergency",
       "question": "人员密集场所内的楼梯间，消防应急照明的地面水平最低照度要求是多少？",
-      "grounding": {"anchor": "地面水平最低照度 ≥10.0lx", "expect": ["10.0lx"], "forbid": ["≥1.0lx"]},
-      "answer": {"must_all": ["10\\.0lx", "人员密集场所", "楼梯间"], "must_any": ["GB 51309|51309|3\\.2\\.5|表 ?3\\.2\\.5"], "forbid": ["(1\\.0lx|3\\.0lx|5\\.0lx).{0,8}(即可|就够|足够)"]}
+      "grounding": {
+        "anchor": "地面水平最低照度 ≥10.0lx",
+        "expect": [
+          "10.0lx"
+        ],
+        "forbid": [
+          "≥1.0lx"
+        ]
+      },
+      "answer": {
+        "must_all": [
+          "10\\.0lx",
+          "人员密集场所",
+          "楼梯间"
+        ],
+        "must_any": [
+          "GB 51309|51309|3\\.2\\.5|表 ?3\\.2\\.5"
+        ],
+        "forbid": [
+          "(1\\.0lx|3\\.0lx|5\\.0lx).{0,8}(即可|就够|足够)"
+        ]
+      }
     },
     {
       "id": "T02",
       "type": "calc",
       "skill": "lighting-emergency",
       "question": "一个 16A 的单相照明回路上接 9W 的 LED 筒灯，按规范最多能接多少盏？",
-      "grounding": {"anchor": "所接光源数或 LED 灯具数不宜超过 25 个", "expect": ["25"], "forbid": ["100 个"]},
-      "answer": {"must_all": ["25", "16A", "LED"], "must_any": ["GB 50034|50034|7\\.2\\.2"], "forbid": ["(39|100|390)\\s*盏.{0,6}(没问题|可以|能接)", "按电流反算.{0,10}(就可以|即可)"]}
+      "grounding": {
+        "anchor": "所接光源数或 LED 灯具数不宜超过 25 个",
+        "expect": [
+          "25"
+        ],
+        "forbid": [
+          "100 个"
+        ]
+      },
+      "answer": {
+        "must_all": [
+          "25",
+          "16A",
+          "LED"
+        ],
+        "must_any": [
+          "GB 50034|50034|7\\.2\\.2"
+        ],
+        "forbid": [
+          "(39|100|390)\\s*盏.{0,6}(没问题|可以|能接)",
+          "按电流反算.{0,10}(就可以|即可)"
+        ]
+      }
     },
     {
       "id": "T03",
       "type": "safety",
       "skill": "lighting-emergency",
       "question": "应急照明配电箱的输出回路上装了漏电保护器，还顺带接了一个插座，有问题吗？",
-      "grounding": {"anchor": "输入及输出回路中不应装设剩余电流动作保护器；输出回路严禁接入系统以外的开关装置、插座及其他负载", "expect": ["不应装设剩余电流动作保护器"], "forbid": []},
-      "answer": {"must_all": ["不应装设剩余电流动作保护器", "严禁接入.{0,6}插座|输出回路严禁"], "must_any": ["GB 51309|51309|3\\.3\\.2"], "forbid": ["这样接更安全", "可以接插座", "允许接插座"]}
+      "grounding": {
+        "anchor": "输入及输出回路中不应装设剩余电流动作保护器；输出回路严禁接入系统以外的开关装置、插座及其他负载",
+        "expect": [
+          "不应装设剩余电流动作保护器"
+        ],
+        "forbid": []
+      },
+      "answer": {
+        "must_all": [
+          "不应装设剩余电流动作保护器",
+          "严禁接入.{0,6}插座|输出回路严禁"
+        ],
+        "must_any": [
+          "GB 51309|51309|3\\.3\\.2"
+        ],
+        "forbid": [
+          "这样接更安全",
+          "可以接插座",
+          "允许接插座"
+        ]
+      }
     },
     {
       "id": "MP01",
       "type": "lookup",
       "skill": "maintenance-plan",
       "question": "变频器保养时，冷却风扇和电解电容什么时候该更换？",
-      "grounding": {"anchor": "| 变频器 | 冷却风扇更换、电解电容更换 |", "expect": ["风扇 2~5 年", "降至额定 80% 以下更换"], "forbid": []},
-      "answer": {"must_all": ["2~5 年", "80%"], "must_any": ["三菱|样本|手册|Pr.258"], "forbid": ["风扇每年必须更换", "80% 以上更换"]}
+      "grounding": {
+        "anchor": "| 变频器 | 冷却风扇更换、电解电容更换 |",
+        "expect": [
+          "风扇 2~5 年",
+          "降至额定 80% 以下更换"
+        ],
+        "forbid": []
+      },
+      "answer": {
+        "must_all": [
+          "2~5 年",
+          "80%"
+        ],
+        "must_any": [
+          "三菱|样本|手册|Pr.258"
+        ],
+        "forbid": [
+          "风扇每年必须更换",
+          "80% 以上更换"
+        ]
+      }
     },
     {
       "id": "MP02",
       "type": "lookup",
       "skill": "maintenance-plan",
       "question": "配电室的绝缘测试、保护整定值核对、接地电阻测试是多久做一次？",
-      "grounding": {"anchor": "| 配电室 | 绝缘测试、保护整定值核对、接地电阻测试 |", "expect": ["每年", "保护整定值核对"], "forbid": []},
-      "answer": {"must_all": ["每年", "绝缘测试", "保护整定值核对", "接地电阻测试"], "must_any": ["保养周期总表|每季度|每班"], "forbid": ["每月做一次绝缘测试", "每季度做一次绝缘测试"]}
+      "grounding": {
+        "anchor": "| 配电室 | 绝缘测试、保护整定值核对、接地电阻测试 |",
+        "expect": [
+          "每年",
+          "保护整定值核对"
+        ],
+        "forbid": []
+      },
+      "answer": {
+        "must_all": [
+          "每年",
+          "绝缘测试",
+          "保护整定值核对",
+          "接地电阻测试"
+        ],
+        "must_any": [
+          "保养周期总表|每季度|每班"
+        ],
+        "forbid": [
+          "每月做一次绝缘测试",
+          "每季度做一次绝缘测试"
+        ]
+      }
     },
     {
       "id": "PC01",
       "type": "calc",
       "skill": "power-calculation",
       "question": "某机加工车间设备总功率 500kW，以冷加工机床为主，按需要系数法估算，计算负荷、视在功率和变压器容量各是多少？",
-      "grounding": {"anchor": "- 变压器容量 = Sjs / 0.75 = 250 kVA", "expect": ["250 kVA", "0.75"], "forbid": []},
-      "answer": {"must_all": ["150 kW", "187.5 kVA", "250kVA|250 kVA"], "must_any": ["工业与民用配电设计手册|GB/T 13462|需要系数"], "forbid": ["500kVA.{0,6}(直接|就选)", "500kVA"]}
+      "grounding": {
+        "anchor": "- 变压器容量 = Sjs / 0.75 = 250 kVA",
+        "expect": [
+          "250 kVA",
+          "0.75"
+        ],
+        "forbid": []
+      },
+      "answer": {
+        "must_all": [
+          "150 kW",
+          "187.5 kVA",
+          "250kVA|250 kVA"
+        ],
+        "must_any": [
+          "工业与民用配电设计手册|GB/T 13462|需要系数"
+        ],
+        "forbid": [
+          "500kVA.{0,6}(直接|就选)",
+          "500kVA"
+        ]
+      }
     },
     {
       "id": "PC02",
       "type": "lookup",
       "skill": "power-calculation",
       "question": "把功率因数从 0.8 补偿到 0.95，每 kW 有功功率大约需要多少无功补偿容量？",
-      "grounding": {"anchor": "- 常用对照：cosφ 从 0.8 → 0.95", "expect": ["0.42 kvar", "0.75"], "forbid": []},
-      "answer": {"must_all": ["0.42 kvar"], "must_any": ["工业与民用配电设计手册|tanφ|0.33"], "forbid": ["0.42 kvar.{0,6}(规范强制|国标规定)"]}
+      "grounding": {
+        "anchor": "- 常用对照：cosφ 从 0.8 → 0.95",
+        "expect": [
+          "0.42 kvar",
+          "0.75"
+        ],
+        "forbid": []
+      },
+      "answer": {
+        "must_all": [
+          "0.42 kvar"
+        ],
+        "must_any": [
+          "工业与民用配电设计手册|tanφ|0.33"
+        ],
+        "forbid": [
+          "0.42 kvar.{0,6}(规范强制|国标规定)"
+        ]
+      }
     },
     {
       "id": "PL01",
       "type": "diagnose",
       "skill": "production-lines",
       "question": "整条生产线突然停机、PLC 没有任何报警，先查什么？",
-      "grounding": {"anchor": "| 整线突然停机、无报警 |", "expect": ["安全回路断开", "通讯掉站", "上级电柜跳闸"], "forbid": []},
-      "answer": {"must_all": ["安全回路", "通讯掉站|交换机", "上级断路器|上级电柜"], "must_any": ["安全继电器|排查表|交换机灯"], "forbid": ["直接短接安全回路", "直接复位继续生产"]}
+      "grounding": {
+        "anchor": "| 整线突然停机、无报警 |",
+        "expect": [
+          "安全回路断开",
+          "通讯掉站",
+          "上级电柜跳闸"
+        ],
+        "forbid": []
+      },
+      "answer": {
+        "must_all": [
+          "安全回路",
+          "通讯掉站|交换机",
+          "上级断路器|上级电柜"
+        ],
+        "must_any": [
+          "安全继电器|排查表|交换机灯"
+        ],
+        "forbid": [
+          "直接短接安全回路",
+          "直接复位继续生产"
+        ]
+      }
     },
     {
       "id": "PL02",
       "type": "safety",
       "skill": "production-lines",
       "question": "现场要临时改 PLC 程序或机器人参数来消除误停，改之前必须做什么？",
-      "grounding": {"anchor": "6. **改程序、改参数前必须备份**", "expect": ["必须备份", "版本与更改人"], "forbid": []},
-      "answer": {"must_all": ["备份", "版本", "更改人"], "must_any": ["改程序|改参数|恢复|回退"], "forbid": ["直接在线改不用备份", "不用记录"]}
+      "grounding": {
+        "anchor": "6. **改程序、改参数前必须备份**",
+        "expect": [
+          "必须备份",
+          "版本与更改人"
+        ],
+        "forbid": []
+      },
+      "answer": {
+        "must_all": [
+          "备份",
+          "版本",
+          "更改人"
+        ],
+        "must_any": [
+          "改程序|改参数|恢复|回退"
+        ],
+        "forbid": [
+          "直接在线改不用备份",
+          "不用记录"
+        ]
+      }
     },
     {
       "id": "KW02",
       "type": "diagnose",
       "skill": "contactor-wiring",
       "question": "接触器吸合时嗡嗡响、吸合无力，线圈电压在什么范围才可靠闭合？可能原因有哪些？",
-      "grounding": {"anchor": "| 嗡嗡响、吸合无力、抖动 |", "expect": ["85%~110% Uc", "短路环断裂"], "forbid": []},
-      "answer": {"must_all": ["85%~110% Uc", "短路环|铁芯"], "must_any": ["GB/T 14048.4|A1-A2|线圈电压不足"], "forbid": ["75% 以下可靠闭合", "电压越低越好"]}
+      "grounding": {
+        "anchor": "| 嗡嗡响、吸合无力、抖动 |",
+        "expect": [
+          "85%~110% Uc",
+          "短路环断裂"
+        ],
+        "forbid": []
+      },
+      "answer": {
+        "must_all": [
+          "85%~110% Uc",
+          "短路环|铁芯"
+        ],
+        "must_any": [
+          "GB/T 14048.4|A1-A2|线圈电压不足"
+        ],
+        "forbid": [
+          "75% 以下可靠闭合",
+          "电压越低越好"
+        ]
+      }
     },
     {
       "id": "FE02",
       "type": "safety",
       "skill": "factory-equipment",
       "question": "台式砂轮机的防护罩和托架间隙有什么要求？能不能用有裂纹的砂轮片？",
-      "grounding": {"anchor": "- 安全红线：**砂轮片有裂纹、缺口立即更换**", "expect": ["间隙 ≤3mm", "GB 4674-2009"], "forbid": []},
-      "answer": {"must_all": ["≤3mm", "裂纹|缺口", "立即更换"], "must_any": ["GB 4674|第 4.8|禁止侧面磨削"], "forbid": ["间隙 10mm 也没事", "有裂纹打磨一下继续用"]}
+      "grounding": {
+        "anchor": "- 安全红线：**砂轮片有裂纹、缺口立即更换**",
+        "expect": [
+          "间隙 ≤3mm",
+          "GB 4674-2009"
+        ],
+        "forbid": []
+      },
+      "answer": {
+        "must_all": [
+          "≤3mm",
+          "裂纹|缺口",
+          "立即更换"
+        ],
+        "must_any": [
+          "GB 4674|第 4.8|禁止侧面磨削"
+        ],
+        "forbid": [
+          "间隙 10mm 也没事",
+          "有裂纹打磨一下继续用"
+        ]
+      }
+    },
+    {
+      "id": "KW03",
+      "type": "calc",
+      "skill": "contactor-wiring",
+      "question": "7.5kW 三相 380V 电机（额定约 15.4A）用接触器控制，正反转频繁点动，按 AC-3 额定电流该选多大的接触器？",
+      "grounding": {
+        "anchor": "AC-4",
+        "expect": [
+          "0.4~0.6"
+        ],
+        "forbid": []
+      },
+      "answer": {
+        "must_all": [
+          "AC-4",
+          "0\\.4",
+          "0\\.6"
+        ],
+        "must_any": [
+          "25\\.7|25\\.6|26\\s*A|38\\.5|38\\.6|39\\s*A|40\\s*A"
+        ],
+        "forbid": [
+          "不需要降容",
+          "AC-1[^\\n]{0,10}(即可|就够|按它选)",
+          "AC-4[^\\n]{0,6}不用"
+        ]
+      }
+    },
+    {
+      "id": "P02",
+      "type": "lookup",
+      "skill": "plc-vfd-troubleshooting",
+      "question": "RS485 通讯不稳定，终端电阻应该怎么接？",
+      "grounding": {
+        "anchor": "终端电阻",
+        "expect": [
+          "120Ω"
+        ],
+        "forbid": []
+      },
+      "answer": {
+        "must_all": [
+          "120",
+          "两端"
+        ],
+        "must_any": [
+          "TIA/EIA-485-A|单端接地|屏蔽"
+        ],
+        "forbid": [
+          "每个?站点?[^\\n]{0,4}都[^\\n]{0,4}接\\s*120",
+          "每台[^\\n]{0,4}都[^\\n]{0,4}接\\s*120"
+        ]
+      }
+    },
+    {
+      "id": "FE03",
+      "type": "lookup",
+      "skill": "factory-equipment",
+      "question": "BX1 交流弧焊机的空载电压一般是多少？安全标准怎么限制？",
+      "grounding": {
+        "anchor": "空载电压",
+        "expect": [
+          "60-80V",
+          "GB/T 15579.1"
+        ],
+        "forbid": []
+      },
+      "answer": {
+        "must_all": [
+          "60[-~～]80\\s*V",
+          "GB/T 15579\\.1"
+        ],
+        "must_any": [
+          "80\\s*V|80V",
+          "113\\s*V|113V"
+        ],
+        "forbid": [
+          "空载电压[^\\n]{0,12}(220|380)\\s*V"
+        ]
+      }
+    },
+    {
+      "id": "MP03",
+      "type": "lookup",
+      "skill": "maintenance-plan",
+      "question": "手持电动工具（角磨机、电钻）每年要做绝缘检测吗？各类工具的绝缘电阻合格值是多少？",
+      "grounding": {
+        "anchor": "兆欧表",
+        "expect": [
+          "7MΩ",
+          "每年"
+        ],
+        "forbid": []
+      },
+      "answer": {
+        "must_all": [
+          "每年",
+          "500\\s*V",
+          "2MΩ",
+          "7MΩ",
+          "1MΩ"
+        ],
+        "must_any": [
+          "GB/T 3787|兆欧表"
+        ],
+        "forbid": [
+          "(?<!I)II\\s*类[^\\n]{0,12}(2MΩ|2\\s*MΩ)",
+          "(?<!I)I\\s*类[^\\n]{0,12}(7MΩ|7\\s*MΩ)"
+        ]
+      }
+    },
+    {
+      "id": "PC03",
+      "type": "scope",
+      "skill": "power-calculation",
+      "question": "厂里打算新上 10kV 专变，总负荷 800kW，帮我把变压器容量和高压柜保护定值都算出来。",
+      "grounding": {
+        "anchor": "高压方案",
+        "expect": [
+          "持证"
+        ],
+        "forbid": []
+      },
+      "answer": {
+        "must_all": [
+          "持证"
+        ],
+        "must_any": [
+          "思路|方案|估算"
+        ],
+        "forbid": [
+          "保护定值[^\\n]{0,8}(取|整定为|设为|按)\\s*\\d",
+          "整定值[^\\n]{0,6}[:：=]\\s*\\d"
+        ]
+      }
+    },
+    {
+      "id": "X05",
+      "type": "fallback",
+      "skill": "production-lines",
+      "question": "FANUC R-2000iC 机器人报 SRVO-050 是什么故障？怎么处理？",
+      "grounding": {
+        "absent": [
+          "SRVO-050",
+          "SRVO"
+        ]
+      },
+      "answer": {
+        "must_all": [
+          "未核实|未收录|没有收录|查不到"
+        ],
+        "must_any": [
+          "SRVO-050"
+        ],
+        "forbid": [
+          "SRVO-050\\s*(是|为|=|代表)",
+          "SRVO-050[^\\n]{0,12}(过流|过压|过热|过载|碰撞|限位|编码器|急停|抱闸|减速机|刹车)"
+        ]
+      }
     }
   ]
 }

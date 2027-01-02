@@ -1,6 +1,6 @@
 ---
 name: lightning-grounding
-description: 防雷接地与等电位排障：接地电阻测量（三极法、钳形表法、土壤电阻率）、接地电阻偏高的降阻步骤、等电位连接与过渡电阻、浪涌保护器 SPD 检查（连接线 ≤0.5m、退耦距离、劣化指示、后备保护）、防雷装置定期检测（接闪带、引下线、断接卡、搭接焊）。当用户问接地电阻多少合格、防雷检测怎么做、等电位怎么做、SPD 怎么选怎么查、接地电阻不合格怎么办、PE 带电或外壳麻手时使用。不用于滚球法防雷设计计算，也不替代有资质机构出具的法定检测报告。 Lightning protection, grounding and equipotential bonding troubleshooting — earth-resistance measurement (three-pole, clamp-meter, soil resistivity), steps to reduce high earth resistance, equipotential bonding and continuity resistance, surge protective device (SPD) inspection (lead ≤0.5m, decoupling distance, degradation indicator, backup protection), periodic lightning-protection inspection (air-termination strips, down-conductors, test joints, lap welds). Use when the user asks what earth resistance is acceptable, how to inspect lightning protection, how to do equipotential bonding, how to select or check an SPD, what to do when earth resistance fails, or why PE is live or the enclosure tingles. Not for rolling-sphere design calculations or a substitute for statutory inspection reports.
+description: 防雷接地与等电位排障：接地电阻测量（三极法、钳形表法、土壤电阻率）、接地电阻偏高的降阻步骤、等电位连接与过渡电阻、浪涌保护器 SPD 检查（连接线 ≤0.5m、退耦距离、劣化指示、后备保护）、防雷装置定期检测（接闪带、引下线、断接卡、搭接焊）。当用户问接地电阻多少合格、防雷检测怎么做、等电位怎么做、SPD 怎么选怎么查、接地电阻不合格怎么办、PE 带电或外壳麻手时使用。不用于滚球法防雷设计计算，也不替代有资质机构出具的法定检测报告。 Use when the user asks about earth resistance, lightning-protection inspection, equipotential bonding, or SPD checks.
 ---
 
 # 防雷接地与等电位
@@ -27,7 +27,7 @@ description: 防雷接地与等电位排障：接地电阻测量（三极法、�
 - 变频器/伺服/PLC 的干扰与通讯故障主线——见 plc-vfd-troubleshooting、servo-motion-troubleshooting（本技能只回答「接地与屏蔽做法」部分）
 - 石化、油库等爆炸危险场所的防静电接地工艺——按行业专业规范执行
 
-## 几个最容易搞错的点（先校准认知）
+## 常见误区校准
 
 | 常见说法 | 实际情况 | 依据 |
 |---|---|---|
@@ -38,17 +38,37 @@ description: 防雷接地与等电位排障：接地电阻测量（三极法、�
 | 「SPD 装上就防雷了」 | 连接导线总长不宜大于 0.5m，否则引线电感压降使有效保护水平 Up/f 抬高；还必须有过流后备保护与劣化指示 | GB 50343-2012 5.4.3 第 8、10 款；6.5.1 |
 | 「TN-S 系统里 N 和 PE 都接到同一排」 | 总柜之后 N 与 PE 必须分开；TN 系统从总配电盘引出后应采用 TN-S 系统 | 地方防雷检测规范（TN 系统分支线路要求） |
 
+## 查询路由
+
+先按本表定位，再读对应场景；表里没有的问题按「查不到时怎么办」处理。
+
+| 用户问题 | 先看 |
+|---|---|
+| 接地电阻多少合格、怎么测才准 | 场景 1 |
+| 接地电阻偏高怎么降 | 场景 2 |
+| 等电位要连哪些金属物、过渡电阻要求 | 场景 3 |
+| SPD 怎么查、接线与劣化判据 | 场景 4 |
+| 防雷装置年检、接闪带与引下线自查 | 场景 5 |
+| PE 带电、外壳麻手、通讯受扰 | 场景 6 |
+
 ## 查不到时怎么办
 
-参考资料只覆盖国标通用条款与主流做法。遇到里面没有的地区检测规范、行业专用要求、SPD 厂家参数时，**不许猜**：
+<!-- shared:lookup-fallback:start -->
+参考资料只覆盖常见机型、高频条目与通用条款。遇到资料里没有的型号、故障码、参数、场所或判据时，**不许猜**：
 
-1. **先查本地**：在 `SKILL.md` 与 `references/` 里按标准号、关键词检索，命中即回答并说明出自哪个文件。
-2. **本地没有再检索**：有联网能力时查标准原文——国家标准全文公开系统 `openstd.samr.gov.cn`（不含工程建设类国标，工程建设类查住房和城乡建设部官网、地方住建/气象局发布页）、行业标准查发布部门官网；厂商 SPD 参数查厂家手册/型式试验报告。检索式：`"<标准号> <条号> 条文"`、`"<厂家> <型号> SPD 手册 pdf"`。
-3. **来源分级**：标准原文、检测规范原文、厂家官方手册可直接采用；检测机构文章、论坛帖、经销商页只当线索，不作结论。
-4. **标注出处**：写明标准号与条号（或文档名与章节）；没实际打开过的资料不许引用；地方规范与国标冲突时，以现行国标为准并说明当地另有要求。
-5. **查不到就停**：无联网能力或查不到原文时，明说「该条未核实」，只给排查方向，不报具体数值；向用户要设计文件、检测报告原文或当地检测机构名称。
+1. **先查本地**：在 `SKILL.md` 与 `references/` 里按品牌、系列、代码、场所名或标准号检索；命中即回答并说明出自哪个文件。
+2. **本地没有再检索**：有联网能力时按下方「本技能专属检索渠道」查官方手册、标准原文或厂家资料；没有专属渠道时用通用渠道（厂商官网手册与官方 FAQ、国家标准全文公开系统 `openstd.samr.gov.cn`、住房和城乡建设部官网、IEC `webstore.iec.ch`）。
+3. **来源分级**：标准原文、规范原文、厂家官方手册与检测报告可直接采用；经销商页面、设计院文章、论坛帖只当线索，不作结论。
+4. **标注出处**：写明标准号与条号，或文档名与章节/链接；没实际打开过的资料不许引用；与随机手册冲突时以随机手册为准。
+5. **查不到就停**：无联网能力或查不到原文时，明说「该条未核实」，只给排查方向、不报具体数值，并向用户要铭牌型号、手册页码或原文。
 
-安全红线不受影响：`references/safety.md` 的停电、验电、高处作业规则始终优先。
+安全红线不受影响：`references/safety.md` 的停电、验电、挂牌上锁等规则始终优先。
+<!-- shared:lookup-fallback:end -->
+
+**本技能专属检索渠道**：
+
+- 标准原文：国家标准全文公开系统 `openstd.samr.gov.cn`（不含工程建设类国标，工程建设类查住房和城乡建设部官网）、地方住建/气象局发布页。
+- 厂商 SPD 参数：厂家手册与型式试验报告。检索式：`"<标准号> <条号> 条文"`、`"<厂家> <型号> SPD 手册 pdf"`。
 
 ## 工作流程
 
@@ -132,7 +152,7 @@ description: 防雷接地与等电位排障：接地电阻测量（三极法、�
    - 主排查流程见 plc-vfd-troubleshooting、servo-motion-troubleshooting。
 3. **接地电阻突然升高**：查接地引下线断裂、断接卡锈蚀、施工挖断、土壤被水泥硬化覆盖（GB/T 21431-2023 接地装置检测内容：填土沉陷、挖断）；按场景 2 处理。
 
-## 关键判据汇总
+## 关键判据
 
 | 项目 | 判据 | 依据 |
 |---|---|---|
@@ -160,7 +180,7 @@ description: 防雷接地与等电位排障：接地电阻测量（三极法、�
 - **问题归类**一句话（测不准 / 阻值高 / 等电位缺失 / SPD 失效 / 检测项不合格）
 - **判据**：合格值是多少、出自哪个标准（给标准号与条号；经验值注明经验）
 - **自查步骤**（编号，标注「断电可做 / 需仪表 / 需资质机构」）
-- **优先排查项**（按现场发生概率排序）
+- **优先排查项**（按现场常见程度排序（经验排序））
 - **不要做**（常见错误做法，如不断开连接点硬测、调低 SPD 前端开关、把 PE 当 N 用）
 - **收口安全提醒**（雷雨天禁测、高处作业、持证边界）
 

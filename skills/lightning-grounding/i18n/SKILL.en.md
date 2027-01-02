@@ -29,7 +29,7 @@ Organize frequent field questions — "how many ohms is acceptable for grounding
 - Main troubleshooting path for VFD/servo/PLC interference and communication faults — see plc-vfd-troubleshooting, servo-motion-troubleshooting (this skill covers "grounding and shielding practice" only)
 - Antistatic grounding workmanship in petrochemical/oil-depot explosive atmospheres — follow industry-specific codes
 
-## Common misconceptions (calibrate first)
+## Common misconceptions
 
 | Common claim | Actual situation | Basis |
 |---|---|---|
@@ -40,17 +40,37 @@ Organize frequent field questions — "how many ohms is acceptable for grounding
 | "Installing an SPD protects against lightning" | Total connecting lead length should not exceed 0.5m, otherwise lead inductance voltage drop raises the effective protection level Up/f; overcurrent backup protection and a degradation indicator are also required | GB 50343-2012 5.4.3 items 8, 10; 6.5.1 |
 | "In a TN-S system N and PE both connect to the same bar" | Downstream of the main cabinet, N and PE must be separated; a TN system must use TN-S downstream of the main distribution board | Local lightning-protection inspection codes (TN branch-circuit requirements) |
 
+## Query routing
+
+Locate the right section first, then read it; for anything not in this table follow "When information is unavailable".
+
+| User question | Start with |
+|---|---|
+| What earth resistance is acceptable, how to measure it correctly | Scenario 1 |
+| How to lower excessive earth resistance | Scenario 2 |
+| What to bond and the continuity-resistance limits | Scenario 3 |
+| How to inspect an SPD, wiring and degradation criteria | Scenario 4 |
+| Periodic lightning-protection inspection, air-termination and down-conductor self-checks | Scenario 5 |
+| Live PE, tingling enclosure, disturbed communications | Scenario 6 |
+
 ## When information is unavailable
 
-Reference material covers general national-standard clauses and mainstream practice. For regional inspection codes, industry-specific requirements, or manufacturer SPD parameters not covered here, **do not guess**:
+<!-- shared:lookup-fallback:start -->
+Reference material covers common models, frequent entries, and general clauses only. When a model, code, parameter, occupancy, or criterion is not listed, **do not guess**:
 
-1. **Check local files first**: Search `SKILL.md` and `references/` by standard number or keyword; answer only from a hit and name the source file.
-2. **Then consult official sources online**: Standard texts on the National Public Service Platform for Standards Information `openstd.samr.gov.cn` (excludes construction GB standards — for those use the MOHURD website, local housing/meteorological authority pages), industry standards on the issuing department's website, manufacturer SPD manuals/type-test reports. Search patterns: `"<standard number> <clause> text"`, `"<manufacturer> <model> SPD manual pdf"`.
-3. **Rank sources**: Standard and inspection-code texts, official manufacturer manuals may be used directly; inspection-agency articles, forum posts, and distributor pages are leads only, not conclusions.
-4. **Cite the source**: Give the standard and clause number (or document name and section); never cite material you have not opened; where a local code conflicts with a national standard, the current national standard prevails — state that local requirements also exist.
-5. **Stop if unverified**: Without network access or the source text, state "unverified", give only diagnostic direction, no specific numbers; request design documents, original inspection reports, or the local inspection agency name.
+1. **Check local files first**: Search `SKILL.md` and `references/` by brand, series, code, occupancy, or standard number; answer only from a hit and name the source file.
+2. **Then consult official sources online**: Follow the skill-specific channels below; if none are listed, use the general channels (manufacturer manuals and official FAQs, the National Public Service Platform for Standards Information `openstd.samr.gov.cn`, the Ministry of Housing and Urban-Rural Development website, IEC `webstore.iec.ch`).
+3. **Rank sources**: Standard and code texts, official manufacturer manuals and test reports may be used directly; distributor pages, design-institute articles, and forum posts are leads only, not conclusions.
+4. **Cite the source**: Give the standard and clause number, or the document name and section/link; never cite material you have not opened; where a conflict exists with the accompanying manual, the accompanying manual prevails.
+5. **Stop if unverified**: Without network access or the source text, state "unverified", give only diagnostic direction and no specific numbers, and ask the user for the nameplate model, manual page, or source document.
 
-Safety red lines are unaffected: the de-energizing, voltage-verification, and work-at-height rules in `references/safety.md` always take priority.
+Safety red lines are unaffected: the de-energizing, voltage-verification, and lock-out/tag-out rules in `references/safety.md` always take priority.
+<!-- shared:lookup-fallback:end -->
+
+**Skill-specific channels**:
+
+- Standard texts: National Public Service Platform for Standards Information `openstd.samr.gov.cn` (excludes construction GB standards — for those use the MOHURD website), local housing/meteorological authority pages.
+- Manufacturer SPD parameters: manufacturer manuals and type-test reports. Search patterns: `"<standard number> <clause> text"`, `"<manufacturer> <model> SPD manual pdf"`.
 
 ## Workflow
 
@@ -134,7 +154,7 @@ Follow four steps: "look at appearance → measure wiring → check coordination
    - Main troubleshooting flows: plc-vfd-troubleshooting, servo-motion-troubleshooting.
 3. **Sudden rise in earth resistance**: check broken down-conductor, corroded test link, excavation damage, or soil covered by concrete hardening (GB/T 21431-2023 earthing arrangement inspection items: backfill settlement, excavation damage); handle per Scenario 2.
 
-## Key criteria summary
+## Key criteria
 
 | Item | Criterion | Basis |
 |---|---|---|
@@ -162,7 +182,7 @@ Follow four steps: "look at appearance → measure wiring → check coordination
 - **Problem classification** in one sentence (inaccurate measurement / high resistance / missing equipotential / SPD failure / failed inspection item)
 - **Criteria**: passing value and standard with clause number (label empirical values as such)
 - **Self-check steps** (numbered, marked "de-energized OK / instrument required / qualified agency required")
-- **Prioritized checks** (ranked by field probability)
+- **Prioritized checks** (ranked by field frequency (empirical))
 - **Do not do** (common mistakes such as forcing a measurement without disconnecting the connection point, lowering the upstream SPD breaker rating, using PE as N)
 - **Closing safety reminder** (no measurement in thunderstorms, work at height, licensed boundaries)
 

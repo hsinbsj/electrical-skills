@@ -11,7 +11,7 @@ description: Electrical repair of individual factory machines: AC/DC/inverter we
 
 ## Purpose
 
-Provide electrical troubleshooting flows for common individual factory machines (welders, angle grinders, bench grinders, saws, machine tools): probability-ranked cause tables, actionable verification methods, and repair safety essentials. Determine the risk level first and read the safety red lines (`references/safety.md`).
+Provide electrical troubleshooting flows for common individual factory machines (welders, angle grinders, bench grinders, saws, machine tools): field-frequency-ranked cause tables, actionable verification methods, and repair safety essentials. Determine the risk level first and read the safety red lines (`references/safety.md`).
 
 ## Core principles
 
@@ -28,52 +28,50 @@ Provide electrical troubleshooting flows for common individual factory machines 
 - Distribution room / transformer system problems — see power-calculation
 - Brand-specific VFD fault codes — see vfd-fault-codes
 
+## Query routing
+
+Locate the right section first, then read it; for anything not in this table follow "When information is unavailable".
+
+| User question | Start with |
+|---|---|
+| AC/DC/inverter welder faults | Scenario 1 |
+| Angle grinder dead, heavy sparking, RCD tripping | Scenario 2 |
+| Bench grinder dead, vibration, wheel safety | Scenario 3 |
+| Saw not raising/lowering, blade breakage, poor clamping | Scenario 4 |
+| Machine-tool spindle dead, servo alarm, E-stop will not reset | Scenario 5 |
+
 ## When information is unavailable
 
-Reference material covers common models and frequent entries only. When a model, code, parameter, or criterion is not listed, **do not guess**:
+<!-- shared:lookup-fallback:start -->
+Reference material covers common models, frequent entries, and general clauses only. When a model, code, parameter, occupancy, or criterion is not listed, **do not guess**:
 
-1. **Check local files first**: Search `SKILL.md` and `references/` by brand, series, or code; answer only from a hit and name the source file.
-2. **Then consult official sources online**: Search manufacturer manuals, official FAQs, and standard texts. Official channels: manufacturer websites; the National Public Service Platform for Standards Information `openstd.samr.gov.cn` (does not include construction, environmental protection, or food-safety GB standards — for construction standards use the Ministry of Housing and Urban-Rural Development website); IEC standards at `webstore.iec.ch`.
-3. **Rank sources**: Official manuals, official FAQs, and standard texts may be used directly; distributor pages, forum posts, and blogs are leads only, not conclusions.
-4. **Cite the source**: Give the document name and section or link; never cite a link you have not opened. Where a conflict exists with the accompanying manual, the accompanying manual prevails.
-5. **Stop if unverified**: Without network access or official material, state "unverified", give only diagnostic direction, and ask the user for the nameplate model, manual page, or photo.
+1. **Check local files first**: Search `SKILL.md` and `references/` by brand, series, code, occupancy, or standard number; answer only from a hit and name the source file.
+2. **Then consult official sources online**: Follow the skill-specific channels below; if none are listed, use the general channels (manufacturer manuals and official FAQs, the National Public Service Platform for Standards Information `openstd.samr.gov.cn`, the Ministry of Housing and Urban-Rural Development website, IEC `webstore.iec.ch`).
+3. **Rank sources**: Standard and code texts, official manufacturer manuals and test reports may be used directly; distributor pages, design-institute articles, and forum posts are leads only, not conclusions.
+4. **Cite the source**: Give the standard and clause number, or the document name and section/link; never cite material you have not opened; where a conflict exists with the accompanying manual, the accompanying manual prevails.
+5. **Stop if unverified**: Without network access or the source text, state "unverified", give only diagnostic direction and no specific numbers, and ask the user for the nameplate model, manual page, or source document.
 
-Safety red lines are unaffected: the LOTO, discharge, and voltage-verification rules in `references/safety.md` always take priority.
+Safety red lines are unaffected: the de-energizing, voltage-verification, and lock-out/tag-out rules in `references/safety.md` always take priority.
+<!-- shared:lookup-fallback:end -->
+
+**Skill-specific channels**:
+
+- Machine-specific parameters and service data for welders, angle grinders, bench grinders, saws, and machine tools: manufacturer websites and accompanying manuals.
+- Safety standard texts: `openstd.samr.gov.cn` and the Ministry of Housing and Urban-Rural Development website.
 
 ## Workflow
 
 ### Scenario 1: Welding machines
 
-**AC arc welders (BX1 moving-core / BX3 moving-coil)**:
-| Symptom | Common causes | Action |
-|---|---|---|
-| No arc, no open-circuit voltage | Primary winding open, supply phase loss, poor switch contact, broken electrode cable core | Measure primary circuit voltage and winding continuity |
-| Hard to strike, low current | Poor secondary contact, electrode lead too thin/long (voltage drop), inter-turn short, core out of position | Replace with thicker/shorter lead; check winding insulation and connections |
-| Welding current not adjustable | Adjustment mechanism jammed, handle slipping | Clean and lubricate; repair mechanism |
-| Overheating, frequent trips | Used above duty cycle, blocked air path, fan failure | Operate within duty cycle; clean dust; repair fan |
-| Primary fuse blows repeatedly | Primary winding short, rectifier breakdown | Measure insulation and components; **never replace a fuse with iron wire** |
+The complete symptom → cause → action tables for AC arc welders (BX1 moving-iron / BX3 moving-coil) and DC/inverter welders (mainly ZX7) are in `references/factory-equipment.md` sections 1.1 and 1.2 and are not duplicated here.
 
-**DC / inverter welders (mainly ZX7)**:
-| Symptom | Common causes |
-|---|---|
-| Fan runs on power-up, no welding output | Driver board failure, IGBT breakdown, secondary fast-recovery diode breakdown, control board fault |
-| Trips / explodes as soon as welding starts | IGBT breakdown shorting the rectifier bridge, capacitor failure |
-| Low or unstable output current | Fast-recovery diode degradation, abnormal current feedback (Hall sensor / shunt) |
-| Frequent protection trips | Overheating (fan, air path), low input voltage, duty cycle exceeded |
-
-**Repair essentials**: discharge after de-energizing (large capacitors); when replacing an IGBT also inspect the driver board and snubber circuit; secondary rectifier diodes must be the same model and batch; apply thermal grease and proper fastening torque.
+**Service notes**: discharge the large capacitors after de-energizing; when replacing an IGBT also check the drive board and snubber circuit; secondary rectifier diodes must be the same model and batch; apply thermal paste and tighten to spec.
 
 ### Scenario 2: Angle grinder (universal-motor handheld tool)
 
-| Symptom | Common causes | Action |
-|---|---|---|
-| Does not turn, no sound | Broken power cord core (most common), bad switch, worn-out carbon brushes | Test cord section by section; replace brushes (replace at about 1/3 of original length, or if chipped/sparking; length subject to the model's manual) |
-| Intermittent running, heavy sparking | Poor brush contact, worn or oily commutator | Replace brushes, clean commutator (fine abrasive cloth), check spring pressure |
-| Weak, overheating | Stator/rotor winding short or open, bearing damage, low voltage | Measure winding resistance; replace bearings |
-| Abnormal noise, hot | Gearbox lacking lubricant, worn gears | Add specified grease; replace worn gears |
-| Trips (RCD operates) | Degraded winding-to-earth insulation, moisture, damaged cable sheath | Measure insulation (GB/T 3787: Class I ≥2MΩ, Class II ≥7MΩ); dry or rewind |
+The angle-grinder fault table (dead / heavy sparking / weak and hot / abnormal noise / RCD tripping) is in `references/factory-equipment.md` section 2.
 
-**Safety red lines**: guard must be fitted and must not be removed (GB/T 3883.203-2025); wheel free of cracks, marked maximum operating speed not below the tool's rated no-load speed; RCD protection mandatory (≤30mA, GB/T 13955-2017 5.7 a)).
+**Safety red line**: the guard must be fitted and must not be removed (GB/T 3883.203-2025); the wheel must be crack-free and its marked maximum speed not below the tool no-load speed; an RCD is mandatory (≤30mA, GB/T 13955-2017 5.7 a)).
 
 ### Scenario 3: Bench grinder
 
@@ -83,30 +81,15 @@ Safety red lines are unaffected: the LOTO, discharge, and voltage-verification r
 
 ### Scenario 4: Saws (hacksaw / bandsaw)
 
-| Symptom | Common causes |
-|---|---|
-| Blade does not rise / descend | Faulty limit switch, sticking hydraulic valve, insufficient/dirty hydraulic oil |
-| Blade breaks | Excessive tension, feed too fast, material too hard, worn guide blocks |
-| Cannot clamp workpiece | Insufficient hydraulic pressure, worn clamp, cylinder seal leak |
-| No coolant | Coolant pump blocked/damaged, blocked piping |
-| Motor overheats | Excessive load, low voltage, winding problem |
+The saw fault table (no raise/lower, blade breakage, poor clamping, no coolant, motor overheating) is in `references/factory-equipment.md` section 4.
 
-Maintenance: change hydraulic oil and filter at the manufacturer's interval; clean iron filing from the coolant tank; verify limit switch reliability.
+Maintenance: change hydraulic oil and filter at manufacturer intervals, clean swarf from the coolant tank, and check limit-switch reliability.
 
 ### Scenario 5: Machine-tool electrics (lathe / mill / drill / machining centre)
 
-| Symptom | Common causes |
-|---|---|
-| Spindle does not turn | Contactor not picking up, thermal relay tripped, open button/limit switch, VFD alarm |
-| Spindle rotates wrong way | Wrong phase sequence (swap two phases); VFD direction parameter |
-| Coolant pump delivers nothing | Pump blocked/bad, contactor not picking up, low level |
-| CNC servo alarm | Dirty encoder/scale, servo drive overload, broken cable, encoder battery alarm |
-| Limit function fails | Oxidized limit-switch contacts, loose trip dog, improper soft-limit setting |
-| Cannot reset after E-stop | E-stop not fully released, open safety circuit (series E-stops), faulty safety relay |
-| Lighting / indication not lit | Control transformer fault (primary/secondary winding, fuse) |
-| Contact contacts burn frequently | Excessive load current, frequent jogging, insufficient contact rating |
+The machine-tool fault table (spindle dead, wrong rotation, no coolant, CNC servo alarm, limit failure, E-stop will not reset, no lighting, frequent contactor burn-out) is in `references/factory-equipment.md` section 5.
 
-**Maintenance**: clean dust quarterly; de-energized terminal tightening annually; check whether protection settings have been altered (shift-handover focus); back up CNC parameters and PLC programs on schedule; replace encoder batteries with power on; guideway/leadscrew lubrication affects load current — investigate abnormal heating together with mechanical checks.
+**Maintenance**: clean quarterly; retighten terminals annually with power off; check that protection settings have not been changed (a shift-handover focus); back up CNC parameters and PLC programs on schedule and replace encoder batteries with power on; guideway/screw lubrication affects load current — judge abnormal heating together with mechanical checks.
 
 ## Key criteria
 
@@ -118,7 +101,7 @@ Maintenance: change hydraulic oil and filter at the manufacturer's interval; cle
 ## Output format
 
 - **Scenario and risk level** in one sentence
-- **Most likely causes** (ranked by probability + verification method)
+- **Most likely causes** (ranked by field frequency (empirical) + verification method)
 - **Troubleshooting steps** (numbered, marked "de-energized OK / instrument required / licensed personnel required")
 - **Key criteria** (voltage, resistance, insulation values)
 - **Safety red lines** (discharge, guards, RCD)

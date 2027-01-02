@@ -11,7 +11,7 @@ description: Contactor and relay wiring and troubleshooting: AC/DC contactor sel
 
 ## Purpose
 
-Provide wiring methods and troubleshooting flows that can be followed directly: terminal numbers one-to-one, failure causes ranked by probability, and numeric criteria. Determine the risk level first and read the safety red lines (see `references/safety.md`); refer high-voltage or live work to licensed personnel.
+Provide wiring methods and troubleshooting flows that can be followed directly: terminal numbers one-to-one, failure causes ranked by field frequency (empirical), and numeric criteria. Determine the risk level first and read the safety red lines (see `references/safety.md`); refer high-voltage or live work to licensed personnel.
 
 ## Core principles
 
@@ -27,17 +27,35 @@ Provide wiring methods and troubleshooting flows that can be followed directly: 
 - PLC programs and I/O issues — see plc-vfd-troubleshooting
 - Overall motor control circuit design — see motor-control
 
+## Query routing
+
+Locate the right section first, then read it; for anything not in this table follow "When information is unavailable".
+
+| User question | Start with |
+|---|---|
+| How to wire jog, latch, or interlock circuits | Scenario 1 |
+| No pickup, humming, phase loss, burnt coil, motor keeps running after stop | Scenario 2 |
+| DC contactors, intermediate/thermal/timer/speed relays | Scenario 3 |
+| Rating selection, contact life, thermal-relay setting | Key criteria |
+
 ## When information is unavailable
 
-Reference material covers common models and frequent entries only. When a model, code, parameter, or criterion is not listed, **do not guess**:
+<!-- shared:lookup-fallback:start -->
+Reference material covers common models, frequent entries, and general clauses only. When a model, code, parameter, occupancy, or criterion is not listed, **do not guess**:
 
-1. **Check local files first**: Search `SKILL.md` and `references/` by brand, series, or code; answer only from a hit and name the source file.
-2. **Then consult official sources online**: Search manufacturer manuals, official FAQs, and standard texts. Official channels: manufacturer websites; the National Public Service Platform for Standards Information `openstd.samr.gov.cn` (does not include construction, environmental protection, or food-safety GB standards — for construction standards use the Ministry of Housing and Urban-Rural Development website); IEC standards at `webstore.iec.ch`.
-3. **Rank sources**: Official manuals, official FAQs, and standard texts may be used directly; distributor pages, forum posts, and blogs are leads only, not conclusions.
-4. **Cite the source**: Give the document name and section or link; never cite a link you have not opened. Where a conflict exists with the accompanying manual, the accompanying manual prevails.
-5. **Stop if unverified**: Without network access or official material, state "unverified", give only diagnostic direction, and ask the user for the nameplate model, manual page, or photo.
+1. **Check local files first**: Search `SKILL.md` and `references/` by brand, series, code, occupancy, or standard number; answer only from a hit and name the source file.
+2. **Then consult official sources online**: Follow the skill-specific channels below; if none are listed, use the general channels (manufacturer manuals and official FAQs, the National Public Service Platform for Standards Information `openstd.samr.gov.cn`, the Ministry of Housing and Urban-Rural Development website, IEC `webstore.iec.ch`).
+3. **Rank sources**: Standard and code texts, official manufacturer manuals and test reports may be used directly; distributor pages, design-institute articles, and forum posts are leads only, not conclusions.
+4. **Cite the source**: Give the standard and clause number, or the document name and section/link; never cite material you have not opened; where a conflict exists with the accompanying manual, the accompanying manual prevails.
+5. **Stop if unverified**: Without network access or the source text, state "unverified", give only diagnostic direction and no specific numbers, and ask the user for the nameplate model, manual page, or source document.
 
-Safety red lines are unaffected: the LOTO, discharge, and voltage-verification rules in `references/safety.md` always take priority.
+Safety red lines are unaffected: the de-energizing, voltage-verification, and lock-out/tag-out rules in `references/safety.md` always take priority.
+<!-- shared:lookup-fallback:end -->
+
+**Skill-specific channels**:
+
+- Contactor/relay models, coil voltages, auxiliary contacts, and electrical-life curves: manufacturer catalogues and maintenance manuals.
+- Terminal numbering and utilization-category rules: standard texts (`openstd.samr.gov.cn`).
 
 ## Workflow
 
@@ -48,9 +66,9 @@ Safety red lines are unaffected: the LOTO, discharge, and voltage-verification r
 3. **Interlock (reversal prevention, anti-short-circuit)**: cross-wire the normally closed auxiliary contacts of the two contactors into each other's coil circuit (electrical interlock); add mechanical interlock for high power.
 4. **The stop button must use an NC contact** in series in the circuit (open wire stops the machine, fail-safe principle).
 
-### Scenario 2: Troubleshooting (ranked by probability)
+### Scenario 2: Troubleshooting (ranked by field frequency (empirical))
 
-| Symptom | Causes (by probability) | Check / action |
+| Symptom | Causes (by field frequency) | Check / action |
 |---|---|---|
 | Does not pick up, no sound | Coil open → control supply lost → button/thermal relay NC contact open | Measure coil continuity; measure voltage at A1-A2; jumper-section to locate the break |
 | Humming, weak pickup | Coil voltage too low (below 85% rated; GB/T 14048.4 requires reliable pickup at 85%~110% Uc) → shading ring broken → dirt on pole faces | Measure control voltage; clean pole faces; replace contactor if shading ring is broken |

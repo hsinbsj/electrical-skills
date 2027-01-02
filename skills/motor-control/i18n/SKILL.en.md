@@ -28,17 +28,35 @@ Provide wiring and troubleshooting flows that can be followed directly: phase-sw
 - VFD fault-code meanings — see vfd-fault-codes
 - Cable and breaker sizing calculations — see cable-sizing
 
+## Query routing
+
+Locate the right section first, then read it; for anything not in this table follow "When information is unavailable".
+
+| User question | Start with |
+|---|---|
+| How to wire forward/reverse | Scenario 1 |
+| Star-delta reduced-voltage starting: wiring and settings | Scenario 2 |
+| Electromagnetic, dynamic, plugging, and VFD braking | Scenario 3 |
+| Motor will not start, trip on delta switchover, contactors burn out frequently | Scenario 4 |
+
 ## When information is unavailable
 
-Reference material covers common models and frequent entries only. When a model, code, parameter, or criterion is not listed, **do not guess**:
+<!-- shared:lookup-fallback:start -->
+Reference material covers common models, frequent entries, and general clauses only. When a model, code, parameter, occupancy, or criterion is not listed, **do not guess**:
 
-1. **Check local files first**: Search `SKILL.md` and `references/` by brand, series, or code; answer only from a hit and name the source file.
-2. **Then consult official sources online**: Search manufacturer manuals, official FAQs, and standard texts. Official channels: manufacturer websites; the National Public Service Platform for Standards Information `openstd.samr.gov.cn` (does not include construction, environmental protection, or food-safety GB standards — for construction standards use the Ministry of Housing and Urban-Rural Development website); IEC standards at `webstore.iec.ch`.
-3. **Rank sources**: Official manuals, official FAQs, and standard texts may be used directly; distributor pages, forum posts, and blogs are leads only, not conclusions.
-4. **Cite the source**: Give the document name and section or link; never cite a link you have not opened. Where a conflict exists with the accompanying manual, the accompanying manual prevails.
-5. **Stop if unverified**: Without network access or official material, state "unverified", give only diagnostic direction, and ask the user for the nameplate model, manual page, or photo.
+1. **Check local files first**: Search `SKILL.md` and `references/` by brand, series, code, occupancy, or standard number; answer only from a hit and name the source file.
+2. **Then consult official sources online**: Follow the skill-specific channels below; if none are listed, use the general channels (manufacturer manuals and official FAQs, the National Public Service Platform for Standards Information `openstd.samr.gov.cn`, the Ministry of Housing and Urban-Rural Development website, IEC `webstore.iec.ch`).
+3. **Rank sources**: Standard and code texts, official manufacturer manuals and test reports may be used directly; distributor pages, design-institute articles, and forum posts are leads only, not conclusions.
+4. **Cite the source**: Give the standard and clause number, or the document name and section/link; never cite material you have not opened; where a conflict exists with the accompanying manual, the accompanying manual prevails.
+5. **Stop if unverified**: Without network access or the source text, state "unverified", give only diagnostic direction and no specific numbers, and ask the user for the nameplate model, manual page, or source document.
 
-Safety red lines are unaffected: the LOTO, discharge, and voltage-verification rules in `references/safety.md` always take priority.
+Safety red lines are unaffected: the de-energizing, voltage-verification, and lock-out/tag-out rules in `references/safety.md` always take priority.
+<!-- shared:lookup-fallback:end -->
+
+**Skill-specific channels**:
+
+- Contactor/thermal-relay/timer models and settings: manufacturer catalogues and manuals; winding, insulation, and starting-current data: motor nameplate and manufacturer catalogues.
+- Standard texts: `openstd.samr.gov.cn` and the MOHURD website.
 
 ## Workflow
 
@@ -71,9 +89,9 @@ Safety red lines are unaffected: the LOTO, discharge, and voltage-verification r
 | Plugging brake | Swap two phases + speed relay | Contacts open at reset speed (about 100r/min per JY1 catalog) with series current-limiting resistor | Contacts failing to open cause reverse restart (dangerous) |
 | VFD braking | Braking unit + resistor | Select per manual, order of magnitude 20%-50% of rated power | DC overvoltage alarm — braking unit not enabled / resistor open |
 
-### Scenario 4: Troubleshooting (by probability)
+### Scenario 4: Troubleshooting (by field frequency)
 
-| Symptom | Causes (by probability) | Action |
+| Symptom | Causes (by field frequency) | Action |
 |---|---|---|
 | Forward works, reverse does nothing | KM2 coil → reverse button NO → KM1 interlock NC oxidized | Check continuity and voltage point by point |
 | Forward trip (short circuit) | Interlock failure, KM1/KM2 simultaneous pickup, wrong phase-swap wiring | Stop immediately; inspect interlock and main circuit |

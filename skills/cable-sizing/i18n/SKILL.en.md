@@ -28,38 +28,45 @@ Provide a directly usable cable-sizing and breaker-coordination workflow: three-
 - Specific equipment fault diagnosis — see the corresponding troubleshooting skill
 - Cable installation workmanship — give direction only; do not supervise on-site construction
 
+## Query routing
+
+Locate the right section first, then read it; for anything not in this table follow "When information is unavailable".
+
+| User question | Start with |
+|---|---|
+| Cable and breaker for a given motor power | Scenario 1 |
+| Derating for ambient temperature, grouping, or conduit | Scenario 2 |
+| Voltage drop on a long run | Scenario 3 |
+| Selection and routing for damp, hot, explosive, or fire circuits | Scenario 4 |
+| Tray spacing, insulation testing, budget | Scenario 5 |
+| Exact current, voltage-drop, and breaker check | `scripts/cable_calc.py` |
+
 ## When information is unavailable
 
-Reference material covers common models and frequent entries only. When a model, code, parameter, or criterion is not listed, **do not guess**:
+<!-- shared:lookup-fallback:start -->
+Reference material covers common models, frequent entries, and general clauses only. When a model, code, parameter, occupancy, or criterion is not listed, **do not guess**:
 
-1. **Check local files first**: Search `SKILL.md` and `references/` by brand, series, or code; answer only from a hit and name the source file.
-2. **Then consult official sources online**: Search manufacturer manuals, official FAQs, and standard texts. Official channels: manufacturer websites; the National Public Service Platform for Standards Information `openstd.samr.gov.cn` (does not include construction, environmental protection, or food-safety GB standards — for construction standards use the Ministry of Housing and Urban-Rural Development website); IEC standards at `webstore.iec.ch`.
-3. **Rank sources**: Official manuals, official FAQs, and standard texts may be used directly; distributor pages, forum posts, and blogs are leads only, not conclusions.
-4. **Cite the source**: Give the document name and section or link; never cite a link you have not opened. Where a conflict exists with the accompanying manual, the accompanying manual prevails.
-5. **Stop if unverified**: Without network access or official material, state "unverified", give only diagnostic direction, and ask the user for the nameplate model, manual page, or photo.
+1. **Check local files first**: Search `SKILL.md` and `references/` by brand, series, code, occupancy, or standard number; answer only from a hit and name the source file.
+2. **Then consult official sources online**: Follow the skill-specific channels below; if none are listed, use the general channels (manufacturer manuals and official FAQs, the National Public Service Platform for Standards Information `openstd.samr.gov.cn`, the Ministry of Housing and Urban-Rural Development website, IEC `webstore.iec.ch`).
+3. **Rank sources**: Standard and code texts, official manufacturer manuals and test reports may be used directly; distributor pages, design-institute articles, and forum posts are leads only, not conclusions.
+4. **Cite the source**: Give the standard and clause number, or the document name and section/link; never cite material you have not opened; where a conflict exists with the accompanying manual, the accompanying manual prevails.
+5. **Stop if unverified**: Without network access or the source text, state "unverified", give only diagnostic direction and no specific numbers, and ask the user for the nameplate model, manual page, or source document.
 
-Safety red lines are unaffected: the LOTO, discharge, and voltage-verification rules in `references/safety.md` always take priority.
+Safety red lines are unaffected: the de-energizing, voltage-verification, and lock-out/tag-out rules in `references/safety.md` always take priority.
+<!-- shared:lookup-fallback:end -->
+
+**Skill-specific channels**:
+
+- Standard texts: National Public Service Platform for Standards Information `openstd.samr.gov.cn` (construction standards on the Ministry of Housing and Urban-Rural Development website), IEC standards at `webstore.iec.ch`.
+- Ampacity, correction factors, and cable model data: public cable-manufacturer catalogues and equivalent design handbooks.
 
 ## Workflow
 
 ### Scenario 1: Select cable and breaker by motor power (380V quick reference)
 
-> Rated currents are taken from Y2-series 4-pole 380V motor catalogs; cables and breakers are verified against the ampacity tables in `references/cable-sizing.md` and GB 50054-2011 6.3.3 (IB ≤ In ≤ Iz). This table is an excerpt of 13 steps; the full table and sources are in that file.
+The full 13-step table of "rated current → copper cable → breaker (Type D)" (1.5kW~75kW, Y2-series 4-pole 380V catalogue) is in `references/cable-sizing.md` section 2 and is not duplicated here.
 
-| Motor power | Rated current | Copper cable | Breaker (Type D) |
-|---|---|---|---|
-| 1.5kW | 3.7A | 1.5mm² | 6A |
-| 7.5kW | 15.6A | 4mm² | 25A |
-| 11kW | 22.5A | 6mm² | 32A |
-| 15kW | 30.0A | 10mm² | 40A |
-| 22kW | 42.9A | 16mm² | 63A |
-| 30kW | 58A | 25mm² | 80A |
-| 37kW | 70.4A | 35mm² | 100A |
-| 45kW | 85A | 50mm² | 125A |
-| 55kW | 103A | 70mm² | 160A |
-| 75kW | 140A | 95mm² | 200A |
-
-(Full 13-step table in `references/cable-sizing.md`, consistent with the Y2-series 4-pole catalog values; rough rule of thumb: 380V motor 1kW≈2A is only a coarse estimate)
+After selecting, check ampacity derating (Scenario 2) and voltage drop (Scenario 3), and verify breaker/cable coordination with GB 50054-2011 6.3.3 (IB ≤ In ≤ Iz); the rule of thumb (380V motor 1kW≈2A) is a coarse estimate only. For exact current and voltage-drop figures use `scripts/cable_calc.py`.
 
 ### Scenario 2: Derate ampacity (never use the bare table value)
 
@@ -89,14 +96,7 @@ With 10mm² → 5.8% >5%, fails; increase the cross-section.
 
 ### Scenario 4: Installation method and environment selection
 
-| Environment | Method | Material |
-|---|---|---|
-| General workshop | Tray / raceway | Galvanized steel cable tray |
-| Damp, oily | Armoured in conduit | YJV22-0.6/1kV |
-| High temperature (smelting / boiler room) | Heat-resistant | YGC silicone rubber (YJV derated at high temperature or replaced) |
-| Explosive atmosphere | Explosion-proof tray / conduit | Per GB50058, explosion-proof flexible conduit |
-| Mobile equipment | Drag chain / busbar | Drag-chain cable, safety busbar |
-| Fire circuits | Fire-resistant | NH-YJV |
+The full environment → installation method → cable table (general workshop, damp/oily, high temperature, explosive atmosphere, mobile equipment, fire circuits) is in `references/cable-sizing.md` section 3. For explosive atmospheres follow GB50058.
 
 ### Scenario 5: Installation and budget essentials
 
@@ -106,7 +106,7 @@ With 10mm² → 5.8% >5%, fails; increase the cross-section.
 - Budget template (ready to apply): transformer → HV/LV switchgear → capacitor compensation → feeder cabinet → cable (with 5%-10% allowance) → tray/conduit → motor circuits → lighting/sockets → grounding → labour and commissioning → design and utility application → basic contingency 5%~8% (feasibility study, subject to local rules).
 - Cable quantity = route length × 1.1 + 1-2m allowance at each end; applied capacity = 1.15-1.25 × calculated value (both are empirical estimates at proposal stage, not code or quota requirements).
 
-## Key criteria at a glance
+## Key criteria
 
 - Three principles: derated ampacity ≥ calculated current; ΔU ≤5% (tighter for lighting/long runs per design code); mechanical strength.
 - Breaker per GB 50054-2011 6.3.3: IB ≤ In ≤ Iz (calculated current ≤ breaker rating ≤ cable ampacity); a 1.2~1.3 margin is empirical practice.
@@ -124,3 +124,4 @@ With 10mm² → 5.8% >5%, fails; increase the cross-section.
 
 - `references/safety.md` — safety red lines (mandatory reading)
 - `references/cable-sizing.md` — 13-step ampacity tables, motor pairing tables, installation code, detailed budget template
+- `scripts/cable_calc.py` — current, voltage-drop, and breaker-coordination calculator (`--selftest` self-check)

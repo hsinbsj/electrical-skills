@@ -37,7 +37,7 @@ except Exception:
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from lib.mdparse import iter_lines  # noqa: E402
 
-SKIP_SECTIONS = ("收口话术", "资料来源", "查不到时怎么办", "参考来源",
+SKIP_SECTIONS = ("收口话术", "资料来源", "查不到时怎么办", "参考来源", "查询路由", "Query routing",
                  "When information is unavailable", "References", "Sources")
 CODE_TOKEN = re.compile(r"[A-Za-z][A-Za-z0-9]*(?:[./-][A-Za-z0-9]+)*\d[A-Za-z0-9]*(?:[./-][A-Za-z0-9]+)*")
 DIGIT = re.compile(r"\d")
@@ -97,6 +97,10 @@ def has_source(text):
 
 
 LIST_MARK = re.compile(r"^(?:\d+[.)]\s+|-\s+|\*\s+|>\s+|\[ \]\s*)")
+# 物理量/量词：判定一行是否真的含「数值判据」（用于把纯交叉引用句排除在外）
+UNIT_VALUE = re.compile(
+    r"\d+(?:\.\d+)?\s*(?:mm²|mm2|mm|m²|m2|m|kV|kVA|kvar|kW|mV|mA|V|A|MΩ|mΩ|Ω|lx|cd|℃|°C|%|Hz|kHz|r/min|rpm|MPa|kPa|Pa|kg|h|s|min|小时|天|年|个月|倍|级|档|次|只|盏|台|根)"
+)
 
 
 def strip_row_number(line):
@@ -133,7 +137,7 @@ def classify_file(path):
             title = m.group(2)
             if skip_level is not None and level <= skip_level:
                 skip_level = None
-            if skip_level is None and any(k in title for k in SKIP_SECTIONS):
+            if skip_level is None and (any(k in title for k in SKIP_SECTIONS) or title.strip() == "目录"):
                 skip_level = level
                 continue
             if skip_level is None:
@@ -149,6 +153,8 @@ def classify_file(path):
             continue
         if line.startswith("#"):
             continue
+        if re.match(r"^-\s+\[.*\]\(#", line):
+            continue  # 目录导航行不是判据（标题里的数字只是章节编号/摘要）
         # 小节开头的说明性文字 / 引用块可作为整张表的出处
         if line.startswith(">") or (not line.startswith("|") and line.endswith(("：", ":"))):
             if has_strong(line):
@@ -158,6 +164,9 @@ def classify_file(path):
             if not has_digit_value(line):
                 continue
         if not has_digit_value(line):
+            continue
+        # 指向 references 的交叉引用句（“详见 references/xxx 第 N 节”）不含判据值，章节号不算数值判据
+        if "references/" in line and not UNIT_VALUE.search(CODE_TOKEN.sub(" ", line)):
             continue
 
         if has_strong(line):

@@ -11,7 +11,7 @@ description: PLC and VFD troubleshooting: indicator interpretation, I/O point ch
 
 ## Purpose
 
-Provide a systematic PLC/VFD troubleshooting flow: outside-in, ranked by probability, with specific numeric criteria. Most alarms (empirically about 70% in the field) are not in the VFD itself but on the input side / output side / parameters — rule out the periphery before opening the unit.
+Provide a systematic PLC/VFD troubleshooting flow: outside-in, ranked by field frequency (empirical), with specific numeric criteria. Most alarms (empirically about 70% in the field) are not in the VFD itself but on the input side / output side / parameters — rule out the periphery before opening the unit.
 
 ## Core principles
 
@@ -28,17 +28,33 @@ Provide a systematic PLC/VFD troubleshooting flow: outside-in, ranked by probabi
 - Servo drive alarms — see servo-motion-troubleshooting
 - Control-circuit wiring design — see motor-control, contactor-wiring
 
+## Query routing
+
+Locate the right section first, then read it; for anything not in this table follow "When information is unavailable".
+
+| User question | Start with |
+|---|---|
+| PLC lamp meanings, I/O points not actuating, program loss | Scenario 1 |
+| Three-step localization of a VFD trip | Scenario 2 |
+| Troubleshooting direction for generic codes such as OC/OU/LU/OH | Scenario 3 |
+
 ## When information is unavailable
 
-Reference material covers common models and frequent entries only. When a model, code, parameter, or criterion is not listed, **do not guess**:
+<!-- shared:lookup-fallback:start -->
+Reference material covers common models, frequent entries, and general clauses only. When a model, code, parameter, occupancy, or criterion is not listed, **do not guess**:
 
-1. **Check local files first**: Search `SKILL.md` and `references/` by brand, series, or code; answer only from a hit and name the source file.
-2. **Then consult official sources online**: Search manufacturer manuals, official FAQs, and standard texts. Official channels: manufacturer websites; the National Public Service Platform for Standards Information `openstd.samr.gov.cn` (does not include construction, environmental protection, or food-safety GB standards — for construction standards use the Ministry of Housing and Urban-Rural Development website); IEC standards at `webstore.iec.ch`.
-3. **Rank sources**: Official manuals, official FAQs, and standard texts may be used directly; distributor pages, forum posts, and blogs are leads only, not conclusions.
-4. **Cite the source**: Give the document name and section or link; never cite a link you have not opened. Where a conflict exists with the accompanying manual, the accompanying manual prevails.
-5. **Stop if unverified**: Without network access or official material, state "unverified", give only diagnostic direction, and ask the user for the nameplate model, manual page, or photo.
+1. **Check local files first**: Search `SKILL.md` and `references/` by brand, series, code, occupancy, or standard number; answer only from a hit and name the source file.
+2. **Then consult official sources online**: Follow the skill-specific channels below; if none are listed, use the general channels (manufacturer manuals and official FAQs, the National Public Service Platform for Standards Information `openstd.samr.gov.cn`, the Ministry of Housing and Urban-Rural Development website, IEC `webstore.iec.ch`).
+3. **Rank sources**: Standard and code texts, official manufacturer manuals and test reports may be used directly; distributor pages, design-institute articles, and forum posts are leads only, not conclusions.
+4. **Cite the source**: Give the standard and clause number, or the document name and section/link; never cite material you have not opened; where a conflict exists with the accompanying manual, the accompanying manual prevails.
+5. **Stop if unverified**: Without network access or the source text, state "unverified", give only diagnostic direction and no specific numbers, and ask the user for the nameplate model, manual page, or source document.
 
-Safety red lines are unaffected: the LOTO, discharge, and voltage-verification rules in `references/safety.md` always take priority.
+Safety red lines are unaffected: the de-energizing, voltage-verification, and lock-out/tag-out rules in `references/safety.md` always take priority.
+<!-- shared:lookup-fallback:end -->
+
+**Skill-specific channels**:
+
+- PLC indicator lamps, I/O addressing, and module errors: PLC manufacturer manuals and system guides; VFD parameters and trip thresholds: VFD manufacturer manuals and official FAQs.
 
 ## Workflow
 
@@ -85,7 +101,7 @@ Safety red lines are unaffected: the LOTO, discharge, and voltage-verification r
 
 - **Scenario and risk level** in one sentence
 - **Troubleshooting steps** (numbered, marked "de-energized OK / instrument required / licensed personnel required")
-- **Possible causes** (ranked by probability + verification method)
+- **Possible causes** (ranked by field frequency (empirical) + verification method)
 - **Key criteria** (voltage, resistance, interval values)
 - **Safety red lines** (de-energize and discharge, never open live)
 
