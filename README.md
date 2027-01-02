@@ -12,16 +12,16 @@
 
 ### 一行安装
 
-bash / macOS / Linux / Git Bash（安装 v0.16.1 发布版，脚本 / 源码包均校验 SHA256，无需维护者信任持久性）：
+bash / macOS / Linux / Git Bash（安装 v0.17.0 发布版，脚本 / 源码包均校验 SHA256，无需维护者信任持久性）：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/hsinbsj/electrical-skills/v0.16.1/install.sh | bash -s -- --ref v0.16.1
+curl -fsSL https://raw.githubusercontent.com/hsinbsj/electrical-skills/v0.17.0/install.sh | bash -s -- --ref v0.17.0
 ```
 
 Windows PowerShell：
 
 ```powershell
-irm https://raw.githubusercontent.com/hsinbsj/electrical-skills/v0.16.1/install.ps1 | iex -Args "-Ref v0.16.1"
+irm https://raw.githubusercontent.com/hsinbsj/electrical-skills/v0.17.0/install.ps1 | iex -Args "-Ref v0.17.0"
 ```
 
 安装脚本会把 `skills/` 下的技能复制到各 AI 助手的用户级技能目录（Claude Code / Codex / Cursor / Gemini CLI / Copilot / OpenCode / 通用 `~/.agents/skills`）。默认**只安装到本机已存在的平台**（检测到哪个助手的技能目录就装哪个），也可以显式 `--target`；指定发布版本时强制校验 SHA256SUMS，`--dry-run` 只预览不写入：
@@ -30,7 +30,7 @@ irm https://raw.githubusercontent.com/hsinbsj/electrical-skills/v0.16.1/install.
 ./install.sh --target claude    # 只装某一个平台
 ./install.sh --scope project    # 装到当前项目目录
 ./install.sh --dry-run          # 只预览，不写入
-./install.sh --ref v0.14.0      # 安装指定发布版本并校验 SHA256SUMS
+./install.sh --ref v0.17.0      # 安装指定发布版本并校验 SHA256SUMS
 ./install.sh --profile nec      # 静默指定标准体系（跳过交互菜单）
 ```
 
@@ -88,16 +88,22 @@ cp -r electrical-skills/skills/* ~/.claude/skills/
 
 ```
 electrical-skills/
-├── SKILL.md                    # 仓库级入口与技能路由
-├── manifest.json               # 机器可读技能元数据（技能清单 + risk 等级）
+├── README.md / README.en.md    # 入口文档（中 / 英）
+├── manifest.json               # 机器可读技能元数据（技能清单 + risk 等级；version 为版本单一真源）
+├── LICENSE / LICENSE-CODE      # 内容 CC BY-NC-SA 4.0；脚本代码 MIT
+├── docs/
+│   ├── routing.md              # 仓库级技能路由表（文档，不是技能入口）
+│   ├── architecture.md         # 仓库框架、质量门禁与发版流程说明
+│   └── claims-audit.md         # 数值判据出处审计（audit_claims.py 生成）
 ├── shared/safety.md            # 安全红线单一真源（同步到各技能 references/safety.md）
 ├── skills/<skill-name>/
-│   ├── SKILL.md                # 触发场景、排查顺序、判据
-│   ├── SKILL.en.md             # 英文参考译本（只读镜像，标注口径以 SKILL.md 为准）
+│   ├── SKILL.md                # 唯一机器入口：frontmatter（description 中英并列）+ 触发场景、排查顺序、判据
+│   ├── README.md               # 人类可读简介（部分技能提供）
+│   ├── i18n/SKILL.en.md        # 英文参考译本（非入口，标注口径以 SKILL.md 为准）
 │   └── references/
 │       ├── safety.md           # 由 shared/safety.md 同步生成，勿直接改
 │       └── <topic>.md          # 品牌表、判据表等详细资料
-├── scripts/validate.py         # 仓库校验脚本（含 manifest 一致性、高风险技能边界声明）
+├── scripts/validate.py         # 仓库校验脚本（frontmatter / manifest / 结构 / 版本 / 许可 / 评测同步 / 废弃标准等）
 ├── scripts/sync_shared.py      # 共享文件同步/一致性检查（--check 供 CI）
 ├── scripts/audit_claims.py     # 数值判据出处审计（强/弱出处分级）
 ├── scripts/gen_demo.py         # 从故障码表生成 demo/data.js（--check 供 CI 防漂移）
@@ -112,6 +118,8 @@ electrical-skills/
 ├── scripts/make_demo_gif.py    # 演示动画生成脚本
 └── assets/                     # demo.gif
 ```
+
+> 规范约定（与 [Agent Skills 规范](https://agentskills.io) 及同类技能仓库一致）：一个技能一个目录、目录名即 `name`，入口只能是 `skills/<name>/SKILL.md`；仓库根不放 `SKILL.md`，技能目录顶层不并列 `SKILL.en.md`（英文译本统一放 `i18n/`）。`validate.py` 会强制检查这些结构约定，以及 README 技能表、`manifest.json`、`skills/` 目录三者一致、README 安装命令版本与 `manifest.json.version` 一致。
 
 ## 兼容性
 
@@ -153,9 +161,9 @@ python3 -m pytest tests -q
 python3 evals/run_llm_eval.py   # 无 EVAL_API_KEY 时自动 skip
 ```
 
-- `validate.py`：检查每个技能的 frontmatter（`name`/`description`）、「查不到时怎么办」必备小节、文件编码和敏感信息（命中只报位置与模式类别，不回显原文），并校验 `manifest.json` 与技能目录一致、高风险技能首屏写明边界、CC BY-NC-SA 4.0 许可口径、评测条数/分类分布与 `CHANGELOG.md` 最新版同步，以及判据文件未引用 `standards/obsolete-standards.md` 中的已废止标准编号（「已废止/代替」沿革说明豁免）、12 份 `SKILL.en.md` 与中文版 frontmatter/关键口径/标准编号/带单位判据数值一致、演示页交互锚点完整，要求 0 错误 0 警告。
+- `validate.py`：检查每个技能的 frontmatter（`name`/`description`）、「查不到时怎么办」必备小节、文件编码和敏感信息（命中只报位置与模式类别，不回显原文），并校验 `manifest.json` 与技能目录一致、高风险技能首屏写明边界、CC BY-NC-SA 4.0（内容）+ MIT（脚本）双许可口径、评测条数/分类分布与 `CHANGELOG.md` 最新版同步，以及判据文件未引用 `standards/obsolete-standards.md` 中的已废止标准编号（「已废止/代替」沿革说明豁免）、12 份 `i18n/SKILL.en.md` 正文与中文版关键口径/标准编号/带单位判据数值一致、演示页交互锚点完整、规范结构（根目录无 `SKILL.md`、技能目录顶层只有一个 `SKILL.md`、README 技能表/manifest/skills 目录三者一致）与版本单一真源（README 安装命令版本 == `manifest.json.version`），要求 0 错误 0 警告。
 - `sync_shared.py --check`：`shared/safety.md` 是安全红线单一真源，12 个技能的 `references/safety.md` 必须与之一致；改红线只改 `shared/safety.md`，再运行 `python3 scripts/sync_shared.py`。
-- `audit_claims.py --strict --max-weak 242`：扫描 12 个 `SKILL.md`、12 个 `SKILL.en.md` 和全部 `references/*.md` 中的数值判据，出处分**强/弱**两级——强出处=标准号/表号/条款/附录/《手册名》/OSHA 等可定位位置；弱出处=只有「手册/规范/标准/样本」等泛词。当前强出处 71%（871 条），弱出处 238 条按 242 基线棘轮控制（只降不升；中英平行译本按技能去重，避免双语双计），「仅文件级出处」「全篇无出处」必须为 0；已声明「经验值/以手册为准/未核实」的条目单独统计。本地可加 `--list weak` 看弱出处清单、`--out report.md` 导出报告。
+- `audit_claims.py --strict --max-weak 242`：扫描 12 个 `SKILL.md`、12 个 `i18n/SKILL.en.md` 和全部 `references/*.md` 中的数值判据，出处分**强/弱**两级——强出处=标准号/表号/条款/附录/《手册名》/OSHA 等可定位位置；弱出处=只有「手册/规范/标准/样本」等泛词。当前强出处 71%（871 条），弱出处 238 条按 242 基线棘轮控制（只降不升；中英平行译本按技能去重，避免双语双计），「仅文件级出处」「全篇无出处」必须为 0；已声明「经验值/以手册为准/未核实」的条目单独统计。本地可加 `--list weak` 看弱出处清单、`--out report.md` 导出报告。
 - `gen_demo.py --check`：校验 `demo/data.js` 与变频器故障码参考资料一致（19 张表 / 494 条），结构下限基线在 `demo/expectations.json`（改基线文件而不是改代码）。
 - `pytest tests`：共享解析库 `scripts/lib/mdparse.py` 的边界用例（frontmatter、围栏代码块、CRLF、表格列数不齐）。
 
@@ -192,4 +200,6 @@ EVAL_API_KEY=sk-xxx EVAL_MODEL=gpt-4o-mini python3 evals/run_llm_eval.py --out e
 
 ## 许可
 
-**CC BY-NC-SA 4.0**（署名-非商业性使用-相同方式共享 4.0 国际），见 [LICENSE](LICENSE)。自 v0.14.0 起生效：允许个人学习、研究与非商业分享（须署名并以相同许可共享改编版）；**商业使用不在授权范围内**，需事先取得书面授权，可通过 GitHub Issue / Discussion 联系。v0.13.0 及之前的历史版本仍按当时随附的 MIT License 授权。GitHub 自动许可识别清单不含 CC BY-NC-SA 4.0，因此仓库页许可证栏显示 `Other`，实际许可以 [LICENSE](LICENSE) 全文为准。使用前请阅读 [DISCLAIMER.md](DISCLAIMER.md)。
+- **内容**（`skills/` 下全部技能文本与参考资料、`docs/`、`standards/`、`templates/`、`demo/data.js`、`README*`、`DISCLAIMER.md` 等）：**CC BY-NC-SA 4.0**（署名-非商业性使用-相同方式共享 4.0 国际），见 [LICENSE](LICENSE)。自 v0.14.0 起生效：允许个人学习、研究与非商业分享（须署名并以相同许可共享改编版）；**商业使用不在授权范围内**，需事先取得书面授权，可通过 GitHub Issue / Discussion 联系。
+- **代码**（`install.sh`、`install.ps1`、`scripts/`、`tests/`、`evals/*.py`、`.github/workflows/`、`demo/index.html`）：**MIT License**，见 [LICENSE-CODE](LICENSE-CODE)。
+- v0.13.0 及之前的历史版本整体按当时随附的 MIT License 授权。GitHub 自动许可识别清单不含 CC BY-NC-SA 4.0，仓库页许可证栏显示 `Other` 属平台识别限制；实际许可分别以 [LICENSE](LICENSE) 与 [LICENSE-CODE](LICENSE-CODE) 全文为准。使用前请阅读 [DISCLAIMER.md](DISCLAIMER.md)。

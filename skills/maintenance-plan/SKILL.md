@@ -1,6 +1,6 @@
 ---
 name: maintenance-plan
-description: 电气设备保养与点检制度：保养周期总表、日/周巡检记录表模板、故障台账、备件清单与定额、维修管理制度。当用户需要制定设备保养计划、做点检巡检表、建设备故障台账、确定备件库存定额或建立车间维修管理制度时使用。不用于具体故障的实时排查（见各排障技能）或电气计算选型。
+description: 电气设备保养与点检制度：保养周期总表、日/周巡检记录表模板、故障台账、备件清单与定额、维修管理制度。当用户需要制定设备保养计划、做点检巡检表、建设备故障台账、确定备件库存定额或建立车间维修管理制度时使用。不用于具体故障的实时排查（见各排障技能）或电气计算选型。 Electrical equipment maintenance and inspection regimes — master maintenance-interval table, daily/weekly inspection log templates, fault ledger, spare-parts list and stocking quotas, and repair-management procedures. Use when the user needs to build an equipment maintenance plan, inspection checklists, a fault ledger, spare-parts inventory quotas, or a workshop repair-management system. Not for real-time troubleshooting of a specific fault (see the troubleshooting skills) or electrical calculation/sizing.
 ---
 
 # 电气设备保养与巡检制度

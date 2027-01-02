@@ -1,6 +1,6 @@
 ---
 name: factory-equipment
-description: 工厂单机设备电气维修：交流/直流/逆变电焊机、角磨机、砂轮机、弓锯床/带锯床、机床电气，含通用维修六步法。当用户问焊机不打火、偏弧、角磨机转不动、砂轮机不启动、锯床电气故障、机床电机不转时使用。不用于生产线联机故障、配电室系统问题或变频器品牌故障码。
+description: 工厂单机设备电气维修：交流/直流/逆变电焊机、角磨机、砂轮机、弓锯床/带锯床、机床电气，含通用维修六步法。当用户问焊机不打火、偏弧、角磨机转不动、砂轮机不启动、锯床电气故障、机床电机不转时使用。不用于生产线联机故障、配电室系统问题或变频器品牌故障码。 Electrical repair of individual factory machines — AC/DC/inverter welding machines, angle grinders, bench grinders, hacksaws/bandsaws, and machine-tool electrics, including a six-step general repair method. Use when the user asks why a welder will not arc, arcs unstably, an angle grinder will not turn, a bench grinder will not start, a saw has an electrical fault, or a machine-tool motor will not run. Not for production-line interlinked faults, distribution-room system problems, or brand-specific VFD fault codes.
 ---
 
 # 工厂单机设备电气维修

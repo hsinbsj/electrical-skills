@@ -1,6 +1,6 @@
 ---
 name: lighting-emergency
-description: 照明与应急照明回路设计及排障：照度标准值（办公室/车间/仓库等）与照明功率密度 LPD 限值、单相照明回路 16A 与 25 个灯具限额、照明配电与开关控制、消防应急照明与疏散指示（疏散照度分档 10/5/3/1lx、持续供电时间、A/B 型灯具、应急回路 60 只/6A/10A/80% 限额）、照度测量与验收，以及灯闪、频闪、跳闸、灯暗、应急灯不转换等排查。当用户问某场所照度要多少 lx、一个回路能带多少盏灯、照明线用几平方、应急灯要亮多久/怎么装、灯为什么闪或跳闸时使用。不用于爆炸危险场所照明设计、建筑采光计算，也不替代设计院施工图与消防验收意见。
+description: 照明与应急照明回路设计及排障：照度标准值（办公室/车间/仓库等）与照明功率密度 LPD 限值、单相照明回路 16A 与 25 个灯具限额、照明配电与开关控制、消防应急照明与疏散指示（疏散照度分档 10/5/3/1lx、持续供电时间、A/B 型灯具、应急回路 60 只/6A/10A/80% 限额）、照度测量与验收，以及灯闪、频闪、跳闸、灯暗、应急灯不转换等排查。当用户问某场所照度要多少 lx、一个回路能带多少盏灯、照明线用几平方、应急灯要亮多久/怎么装、灯为什么闪或跳闸时使用。不用于爆炸危险场所照明设计、建筑采光计算，也不替代设计院施工图与消防验收意见。 Lighting and emergency lighting design and troubleshooting — illuminance criteria (offices/workshops/warehouses), LPD limits, single-phase 16A and 25-luminaire circuit limits, lighting distribution, fire emergency lighting and exit signs (evacuation illuminance tiers 10/5/3/1lx, battery duration, Type A/B, circuit limits 60 units / 6A / 10A / 80%), illuminance measurement and acceptance, flicker, tripping and emergency transfer faults. Use when the user asks how many lux a space needs, how many luminaires one circuit serves, cable size, how long emergency lights last, or why a lamp flickers or trips. Not for hazardous-area lighting design, daylighting calculations, or a substitute for design drawings and fire acceptance opinions.
 ---
 
 # 照明与应急照明回路

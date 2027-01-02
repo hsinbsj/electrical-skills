@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this repository in teaching, research or engineering work, please cite it as below."
+type: software
+title: "electrical-skills: AI Agent Skills for industrial electrical work"
+abstract: "Agent Skills (SKILL.md) for industrial electrical work: cable sizing, motor control, contactor wiring, PLC/VFD troubleshooting, power calculation, production lines, factory equipment, maintenance plans, VFD fault codes, servo alarms, lightning protection/grounding and lighting/emergency lighting."
+authors:
+  - name: "hsinbsj"
+version: 0.17.0
+date-released: 2027-01-02
+url: "https://github.com/hsinbsj/electrical-skills"
+repository-code: "https://github.com/hsinbsj/electrical-skills"
+license: CC-BY-NC-SA-4.0
+keywords:
+  - agent-skills
+  - electrical-engineering
+  - industrial-automation
+  - plc
+  - vfd
+  - servo
+  - grounding
+  - lighting
+  - safety
+  - chinese-standards

@@ -57,7 +57,7 @@ footer a{color:var(--blue);text-decoration:none}
     <div class="stats">
       <div class="stat"><b>12</b>个技能</div>
       <div class="stat"><b>15</b>品牌变频器故障码</div>
-      <div class="stat"><b>CC BY-NC-SA 4.0</b>许可（非商业）</div>
+      <div class="stat"><b>CC BY-NC-SA 4.0 + MIT</b>内容 / 脚本双许可</div>
     </div>
     <div class="cta">
       <a class="btn btn-primary" href="https://github.com/hsinbsj/electrical-skills">GitHub 仓库</a>
@@ -81,7 +81,7 @@ footer a{color:var(--blue);text-decoration:none}
 <section>
   <div class="wrap">
     <h2>技能列表</h2>
-    <p class="lead">每个技能 = SKILL.md（触发场景、排查顺序、判据）+ references（品牌表、判据表等详细资料）。</p>
+    <p class="lead">每个技能 = SKILL.md（触发场景、排查顺序、判据；description 中英并列，英文提问也能触发）+ references（品牌表、判据表等详细资料），英文参考译本在 i18n/。</p>
     <div class="grid">
       <div class="card"><h3>vfd-fault-codes</h3><p>15 品牌变频器故障码：汇川、西门子、ABB、施耐德、三菱、台达、英威腾、东元、森兰、Rockwell、丹佛斯、富士、日立、欧姆龙、三垦的高频码、排查方向与复位方式。</p></div>
       <div class="card"><h3>servo-motion-troubleshooting</h3><p>伺服排障：报警五分类定位、位置偏差、原点回归、抱闸时序、电子齿轮比与惯量比、再生电阻；三菱 MR-J4、安川 Σ-7、台达 ASDA、松下 MINAS A6 报警码。</p></div>
@@ -111,8 +111,8 @@ footer a{color:var(--blue);text-decoration:none}
     </div>
     <div style="height:20px"></div>
     <div class="install">
-<span class="cmt"># 一行安装：下载 v0.16.1 发布版（SHA256 校验）并复制到本机各助手技能目录</span><br>
-<span class="cmd">curl -fsSL https://raw.githubusercontent.com/hsinbsj/electrical-skills/v0.16.1/install.sh | bash -s -- --ref v0.16.1</span><br>
+<span class="cmt"># 一行安装：下载 v0.17.0 发布版（SHA256 校验）并复制到本机各助手技能目录</span><br>
+<span class="cmd">curl -fsSL https://raw.githubusercontent.com/hsinbsj/electrical-skills/v0.17.0/install.sh | bash -s -- --ref v0.17.0</span><br>
 <span class="cmt"># 克隆后安装；平台可选 claude / codex / cursor / gemini / copilot / opencode / agents</span><br>
 <span class="cmd">git clone https://github.com/hsinbsj/electrical-skills.git &amp;&amp; cd electrical-skills</span><br>
 <span class="cmt"># Linux / macOS</span><br>
@@ -128,7 +128,7 @@ footer a{color:var(--blue);text-decoration:none}
     <h2>适用范围与限制</h2>
     <div class="limit">
       <ul>
-        <li><strong>许可与商用界限</strong>：自 v0.14.0 起采用 <a href="https://github.com/hsinbsj/electrical-skills/blob/main/LICENSE">CC BY-NC-SA 4.0</a>，仅限个人学习、研究与非商业分享（需署名、相同方式共享）；禁止商业使用，商用需事先取得书面授权。v0.13.0 及之前历史版本仍按 MIT 授权，不追溯。GitHub 自动许可识别清单不含 CC BY-NC-SA 4.0，仓库页许可证栏显示 Other，实际许可以 LICENSE 全文为准。</li>
+        <li><strong>许可与商用界限</strong>：自 v0.14.0 起内容采用 <a href="https://github.com/hsinbsj/electrical-skills/blob/main/LICENSE">CC BY-NC-SA 4.0</a>，仅限个人学习、研究与非商业分享（需署名、相同方式共享）；禁止商业使用，商用需事先取得书面授权。自 v0.17.0 起仓库脚本代码（install.*、scripts/、tests/、evals/*.py、demo 页面代码）另按 <a href="https://github.com/hsinbsj/electrical-skills/blob/main/LICENSE-CODE">MIT</a> 授权。v0.13.0 及之前历史版本仍按 MIT 授权，不追溯。GitHub 自动许可识别清单不含 CC BY-NC-SA 4.0，仓库页许可证栏显示 Other，实际许可以 LICENSE 与 LICENSE-CODE 全文为准。</li>
         <li><strong>只整理资料，不给具体工程结论</strong>：本仓库内容不构成设计、施工、验收、检测或安全鉴定意见，不对任何具体项目作合格/不合格判定。</li>
         <li><strong>适用范围</strong>：数值判据转录自中国现行国家标准（GB、GB/T 与强制性工程建设规范），仅适用于中国大陆；其他地区请对照 IEC / EN / NEC 等当地标准（变频器故障码等厂商资料不受地域限制）。</li><li><strong>标准体系可选</strong>：安装结束弹出选择（直接回车 = 默认 IEC 国际参照，面向全球读者）；判据数值始终按中国现行标准整理，脚本只增删标注块、绝不修改数值，编号对照见 standards/cross-reference.md（采标关系经 SAMR 官方核实），本仓库不提供跨体系数值换算。</li>
         <li>内容整理自公开的国家标准（GB 系列）、IEC 标准和厂商公开手册，不是逐条经过现场专家审校的稿子。</li>

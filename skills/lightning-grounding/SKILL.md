@@ -1,6 +1,6 @@
 ---
 name: lightning-grounding
-description: 防雷接地与等电位排障：接地电阻测量（三极法、钳形表法、土壤电阻率）、接地电阻偏高的降阻步骤、等电位连接与过渡电阻、浪涌保护器 SPD 检查（连接线 ≤0.5m、退耦距离、劣化指示、后备保护）、防雷装置定期检测（接闪带、引下线、断接卡、搭接焊）。当用户问接地电阻多少合格、防雷检测怎么做、等电位怎么做、SPD 怎么选怎么查、接地电阻不合格怎么办、PE 带电或外壳麻手时使用。不用于滚球法防雷设计计算，也不替代有资质机构出具的法定检测报告。
+description: 防雷接地与等电位排障：接地电阻测量（三极法、钳形表法、土壤电阻率）、接地电阻偏高的降阻步骤、等电位连接与过渡电阻、浪涌保护器 SPD 检查（连接线 ≤0.5m、退耦距离、劣化指示、后备保护）、防雷装置定期检测（接闪带、引下线、断接卡、搭接焊）。当用户问接地电阻多少合格、防雷检测怎么做、等电位怎么做、SPD 怎么选怎么查、接地电阻不合格怎么办、PE 带电或外壳麻手时使用。不用于滚球法防雷设计计算，也不替代有资质机构出具的法定检测报告。 Lightning protection, grounding and equipotential bonding troubleshooting — earth-resistance measurement (three-pole, clamp-meter, soil resistivity), steps to reduce high earth resistance, equipotential bonding and continuity resistance, surge protective device (SPD) inspection (lead ≤0.5m, decoupling distance, degradation indicator, backup protection), periodic lightning-protection inspection (air-termination strips, down-conductors, test joints, lap welds). Use when the user asks what earth resistance is acceptable, how to inspect lightning protection, how to do equipotential bonding, how to select or check an SPD, what to do when earth resistance fails, or why PE is live or the enclosure tingles. Not for rolling-sphere design calculations or a substitute for statutory inspection reports.
 ---
 
 # 防雷接地与等电位
