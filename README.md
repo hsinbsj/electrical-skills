@@ -12,16 +12,16 @@
 
 ### 一行安装
 
-bash / macOS / Linux / Git Bash：
+bash / macOS / Linux / Git Bash（安装 v0.16.1 发布版，脚本 / 源码包均校验 SHA256，无需维护者信任持久性）：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/hsinbsj/electrical-skills/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/hsinbsj/electrical-skills/v0.16.1/install.sh | bash -s -- --ref v0.16.1
 ```
 
 Windows PowerShell：
 
 ```powershell
-irm https://raw.githubusercontent.com/hsinbsj/electrical-skills/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/hsinbsj/electrical-skills/v0.16.1/install.ps1 | iex -Args "-Ref v0.16.1"
 ```
 
 安装脚本会把 `skills/` 下的技能复制到各 AI 助手的用户级技能目录（Claude Code / Codex / Cursor / Gemini CLI / Copilot / OpenCode / 通用 `~/.agents/skills`）。默认**只安装到本机已存在的平台**（检测到哪个助手的技能目录就装哪个），也可以显式 `--target`；指定发布版本时强制校验 SHA256SUMS，`--dry-run` 只预览不写入：

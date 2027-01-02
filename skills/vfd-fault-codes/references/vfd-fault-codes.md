@@ -387,7 +387,7 @@
 
 ---
 
-## 9. 森兰（SUNFAR）
+## 9. 森兰（Hope Senlan，品牌 SLANVERT；注意不是 SUNFAR）
 
 ### 9.1 SB200 系列（Er.xx 码，官方用户手册故障表）
 
