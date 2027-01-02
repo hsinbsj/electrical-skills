@@ -1,6 +1,6 @@
 ---
 name: servo-motion-troubleshooting
-description: 伺服驱动与运动控制排障：报警五分类（电源/过载/编码器/位置控制/机械）、位置偏差过大、原点回归失败、震荡增益整定、垂直轴抱闸时序、再生电阻、电子齿轮比与惯量比。当用户问伺服报警（MR-J4 AL.xx、Σ-7 A.xx、ASDA AL0xx、MINAS Err.xx）、伺服不转、定位不准、过冲震荡、原点丢失时使用。不用于变频器通用故障码查询或普通电机控制回路。
+description: 伺服驱动与运动控制排障：报警五分类（电源/过载/编码器/位置控制/机械）、位置偏差过大、原点回归失败、震荡增益整定、垂直轴抱闸时序、再生电阻、电子齿轮比与惯量比。当用户问伺服报警（MR-J4 AL.xx、Σ-7 A.xx、ASDA AL0xx、MINAS Err.xx）、伺服不转、定位不准、过冲震荡、原点丢失时使用。不用于变频器通用故障码查询或普通电机控制回路。 Servo drive and motion-control troubleshooting — five-category alarm classification (power/overload/encoder/position control/mechanical), excessive position deviation, homing failure, oscillation/gain tuning, vertical-axis brake sequencing, regenerative resistor, electronic gear ratio and inertia ratio. Use when the user asks about servo alarms (Mitsubishi MR-J4 AL.xx, Yaskawa Σ-7 A.xx, Delta ASDA AL0xx, Panasonic MINAS Err.xx), a servo not turning, inaccurate positioning, overshoot/oscillation, or lost home. Not for generic VFD fault-code lookup or ordinary motor control circuits.
 ---
 
 # 伺服驱动与运动控制排障

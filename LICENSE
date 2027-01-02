@@ -460,3 +460,8 @@ v0.13.0 及之前的历史提交、tag 与 Release 资产仍按当时随附的 M
 授权，不受本次变更追溯影响。
 
 官方法律文本出处：https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
+
+代码许可（v0.17.0 起）：本仓库的程序代码——install.sh、install.ps1、
+scripts/、tests/ 与 evals/ 下的 Python 脚本、.github/workflows/ 和
+demo/index.html 页面代码——另按 MIT License 授权，见 LICENSE-CODE；
+skills/ 下的技能文本与参考资料等内容仍按上述 CC BY-NC-SA 4.0 授权。

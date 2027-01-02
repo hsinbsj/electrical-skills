@@ -1,6 +1,6 @@
 ---
 name: contactor-wiring
-description: 接触器与继电器接线及排障：交流/直流接触器选型、自锁互锁回路、时间/速度/中间继电器、按钮行程开关接法。当用户问接触器怎么接线、线圈烧了、触点粘连、自锁不保持、互锁失效、继电器不吸合时使用。不用于伺服驱动器报警、变频器故障码或 PLC 程序问题。
+description: 接触器与继电器接线及排障：交流/直流接触器选型、自锁互锁回路、时间/速度/中间继电器、按钮行程开关接法。当用户问接触器怎么接线、线圈烧了、触点粘连、自锁不保持、互锁失效、继电器不吸合时使用。不用于伺服驱动器报警、变频器故障码或 PLC 程序问题。 Contactor and relay wiring and troubleshooting — AC/DC contactor selection, latch and interlock circuits, time/speed/intermediate relays, and pushbutton/limit-switch connections. Use when the user asks how to wire a contactor, why a coil burned out, why contacts welded, why latching fails, why interlocking fails, or why a relay does not pick up. Not for servo drive alarms, VFD fault codes, or PLC program issues.
 ---
 
 # 接触器与继电器接线

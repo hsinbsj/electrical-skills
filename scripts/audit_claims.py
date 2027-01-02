@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """审计正文中的数值判据是否标了出处。
 
-范围：skills/*/SKILL.md、skills/*/SKILL.en.md（速查表与判据）与 skills/*/references/*.md（详细参考）。
+范围：skills/*/SKILL.md（速查表与判据）、skills/*/i18n/SKILL.en.md（英文参考译本）与 skills/*/references/*.md（详细参考）。
 
 规则（按可信度从高到低）：
   line    当前行自带强出处（标准号 / 表号 / 条款号 / 附录 / 《手册名》 / OSHA 等）
@@ -188,7 +188,7 @@ def main():
 
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     files = sorted(glob.glob(os.path.join(root, "skills", "*", "SKILL.md")) +
-                   glob.glob(os.path.join(root, "skills", "*", "SKILL.en.md")) +
+                   glob.glob(os.path.join(root, "skills", "*", "i18n", "SKILL.en.md")) +
                    glob.glob(os.path.join(root, "skills", "*", "references", "*.md")))
 
     by_content = OrderedDict()
@@ -201,11 +201,12 @@ def main():
     report = []
     detail = []
     report.append("# 数值判据出处审计\n")
+    report.append("> 生成命令：`python3 scripts/audit_claims.py --out docs/claims-audit.md`；弱出处基线（棘轮）与口径见 README「校验」节。\n")
     report.append("| 文件 | 条数 | 行内强出处 | 段落强出处 | 弱出处 | 仅文件级 | 无出处 | 已声明未核实/为准 |")
     report.append("|---|---:|---:|---:|---:|---:|---:|---:|")
 
     for content, paths in by_content.items():
-        rel = os.path.relpath(paths[0], root)
+        rel = os.path.relpath(paths[0], root).replace(os.sep, "/")
         rows = classify_file(paths[0])
         # 无行内/段落出处时，若文件有「资料来源」则降为弱出处（file）
         has_src_section = ("资料来源" in content or "参考来源" in content
@@ -227,13 +228,13 @@ def main():
             f"| {rel}{extra} | {len(rows)} | {counts['line']} | {counts['section']} | {counts['weak']} | {counts['file']} | {counts['none']} | {counts['noted']} |"
         )
 
-    # 中英对照去重：SKILL.md 与 SKILL.en.md 是同一技能同一套判据的平行译本，
+    # 中英对照去重：SKILL.md 与 i18n/SKILL.en.md 是同一技能同一套判据的平行译本，
     # 弱出处按每技能取两者较大值计一次，避免双语双计；file/none 仍逐文件全量严格检查。
     paired = set()
     dedup_weak = 0
     for rel, counts in file_counts.items():
-        if rel.endswith("SKILL.md"):
-            en_rel = rel[:-len("SKILL.md")] + "SKILL.en.md"
+        if os.path.basename(rel) == "SKILL.md":
+            en_rel = os.path.dirname(rel).replace(os.sep, "/") + "/i18n/SKILL.en.md"
             if en_rel in file_counts:
                 dedup_weak += max(counts["weak"], file_counts[en_rel]["weak"])
                 paired.add(rel)

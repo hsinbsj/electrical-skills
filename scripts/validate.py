@@ -12,7 +12,9 @@
 8. 标准时效门禁：技能判据与评测答案不得引用 standards/obsolete-standards.md 中的已废止编号
 9. 英文 README 同步：README.en.md 关键口径、互链、评测规模/分类与中英文标准编号、版本引用一致
 10. 演示页交互防漂移：精确代码优先排序、快捷键、复制要点锚点完整
-11. 英文技能对照防漂移：SKILL.en.md 与模板、frontmatter、关键口径、标准编号与带单位判据数值逐项一致
+11. 英文技能对照防漂移：i18n/SKILL.en.md 与模板、frontmatter、关键口径、标准编号与带单位判据数值逐项一致
+12. 规范结构门禁：仓库根不得放 SKILL.md；技能目录顶层只允许一个 SKILL*.md 且必须为 SKILL.md；i18n/ 只放 SKILL.en.md；README 技能表与目录一致
+13. 版本单一真源：README 安装命令引用的版本必须等于 manifest.json.version（与 CHANGELOG 最新版一致）
 
 用法: python3 scripts/validate.py
 """
@@ -170,14 +172,20 @@ def check_region_profile_blocks(skill_md: Path) -> None:
             errors.append(f"{skill_md}: region-profile 标注块 end 出现在 start 之前")
 
 
-# 自 v0.14.0 起统一 CC BY-NC-SA 4.0（禁止商用）；仅允许在明确的历史版本说明语境中提到旧 MIT 许可
+# 自 v0.14.0 起内容统一 CC BY-NC-SA 4.0（禁止商用）；v0.17.0 起脚本代码另按 MIT（见 LICENSE-CODE）。
+# 仅允许在明确的历史版本说明或「代码/LICENSE-CODE」语境中提到 MIT
 LICENSE_NOTICE_FILES = ("README.md", "CONTRIBUTING.md", "DISCLAIMER.md", "ROADMAP.md", "demo/index.html")
 HISTORY_MIT_CONTEXT = ("v0.13.0 及之前", "取代此前版本", "不受追溯", "不追溯变更")
+CODE_MIT_CONTEXT = ("LICENSE-CODE", "脚本代码", "页面代码", "程序代码", "install.", "scripts/", "demo/index.html")
 STALE_MIT_PATTERN = re.compile(r"MIT[，,]?\s*(?:见|许可|License|license)|商用自由（MIT）|MIT 可商用")
 
 
+def _mit_allowed(line: str) -> bool:
+    return any(k in line for k in HISTORY_MIT_CONTEXT) or any(k in line for k in CODE_MIT_CONTEXT)
+
+
 def check_license() -> None:
-    """校验许可口径：LICENSE 官方条款完整，且各入口不得把现行许可写回 MIT。"""
+    """校验许可口径：内容 CC BY-NC-SA 4.0（LICENSE 官方全文）+ 脚本代码 MIT（LICENSE-CODE）双许可。"""
     lic = ROOT / "LICENSE"
     if not lic.exists():
         errors.append("缺少 LICENSE（须为 CC BY-NC-SA 4.0 官方法律文本）")
@@ -193,9 +201,26 @@ def check_license() -> None:
             errors.append("LICENSE 缺少 NonCommercial 官方定义")
         if "须事先取得" not in text:
             errors.append("LICENSE 缺少中文项目声明（商用须事先取得书面授权）")
+        if "LICENSE-CODE" not in text:
+            errors.append("LICENSE 缺少代码双许可说明（指向 LICENSE-CODE）")
         for lineno, line in enumerate(text.splitlines(), 1):
-            if STALE_MIT_PATTERN.search(line) and not any(k in line for k in HISTORY_MIT_CONTEXT):
-                errors.append(f"LICENSE:{lineno}: 出现非历史语境的 MIT 授权口径（现行许可为 CC BY-NC-SA 4.0）")
+            if STALE_MIT_PATTERN.search(line) and not _mit_allowed(line):
+                errors.append(f"LICENSE:{lineno}: 出现非历史/非代码语境的 MIT 授权口径（内容许可为 CC BY-NC-SA 4.0）")
+
+    code_lic = ROOT / "LICENSE-CODE"
+    if not code_lic.exists():
+        errors.append("缺少 LICENSE-CODE（脚本代码 MIT 许可全文）")
+    else:
+        t = code_lic.read_text(encoding="utf-8")
+        for needle in ("MIT License", "Permission is hereby granted, free of charge",
+                       'THE SOFTWARE IS PROVIDED "AS IS"', "install.sh", "scripts/", "CC BY-NC-SA 4.0"):
+            if needle not in t:
+                errors.append(f"LICENSE-CODE: 缺少要素「{needle}」")
+    for rel in ("README.md", "README.en.md"):
+        p = ROOT / rel
+        if p.exists() and "LICENSE-CODE" not in p.read_text(encoding="utf-8"):
+            errors.append(f"{rel}: 缺少双许可声明（LICENSE-CODE：脚本代码 MIT）")
+
     for rel in LICENSE_NOTICE_FILES:
         p = ROOT / rel
         if not p.exists():
@@ -206,8 +231,8 @@ def check_license() -> None:
             errors.append(f"{rel}: 缺少 CC BY-NC-SA 4.0 许可声明")
             continue
         for lineno, line in enumerate(t.splitlines(), 1):
-            if STALE_MIT_PATTERN.search(line) and not any(k in line for k in HISTORY_MIT_CONTEXT):
-                errors.append(f"{rel}:{lineno}: 出现非历史语境的 MIT 授权口径（现行许可为 CC BY-NC-SA 4.0）")
+            if STALE_MIT_PATTERN.search(line) and not _mit_allowed(line):
+                errors.append(f"{rel}:{lineno}: 出现非历史/非代码语境的 MIT 授权口径（内容许可为 CC BY-NC-SA 4.0）")
 
 
 def check_docs_sync() -> None:
@@ -415,7 +440,7 @@ def en_unit_tokens(text: str):
 
 
 def check_skill_en() -> None:
-    """校验英文技能模板与 12 份 SKILL.en.md 的 frontmatter、口径、标准号与判据数值同中文版一致。"""
+    """校验英文技能模板与 12 份 i18n/SKILL.en.md 的 frontmatter、口径、标准号与判据数值同中文版一致。"""
     tpl = ROOT / "templates" / "SKILL.en.md.template"
     if not tpl.exists():
         errors.append("缺少 templates/SKILL.en.md.template（英文技能模板）")
@@ -430,14 +455,19 @@ def check_skill_en() -> None:
         if not skill_dir.is_dir():
             continue
         name = skill_dir.name
-        cn_path, en_path = skill_dir / "SKILL.md", skill_dir / "SKILL.en.md"
+        cn_path, en_path = skill_dir / "SKILL.md", skill_dir / "i18n" / "SKILL.en.md"
         if not cn_path.exists():
             continue
         if not en_path.exists():
-            errors.append(f"{name}: 缺少 SKILL.en.md（英文对照译本）")
+            errors.append(f"{name}: 缺少 i18n/SKILL.en.md（英文对照译本）")
             continue
         check_frontmatter(en_path, name)
-        cn, en = cn_path.read_text(encoding="utf-8"), en_path.read_text(encoding="utf-8")
+        cn_text, en_text = cn_path.read_text(encoding="utf-8"), en_path.read_text(encoding="utf-8")
+        cn = cn_text
+        en = en_text
+        # 正文一致性只比 Markdown 正文（frontmatter 的 description 允许中英并列触发词，不参与判据数值比对）
+        _cn_fm, _, cn_body = split_frontmatter(cn_text)
+        _en_fm, _, en_body = split_frontmatter(en_text)
         for needle in (
             "**Disclaimer**", "does not constitute a specific engineering conclusion",
             "**English reference translation**", "region-profile",
@@ -445,16 +475,16 @@ def check_skill_en() -> None:
             "Safety red lines are unaffected", "## References",
         ):
             if needle not in en:
-                errors.append(f"{name}/SKILL.en.md: 缺少关键口径「{needle}」")
-        if len(EN_HEADING_RE.findall(cn)) != len(EN_HEADING_RE.findall(en)):
-            errors.append(f"{name}/SKILL.en.md: 小节数与中文 SKILL.md 不一致")
-        cn_std = sorted(x.strip() for x in EN_STD_RE.findall(cn))
-        en_std = sorted(x.strip() for x in EN_STD_RE.findall(en))
+                errors.append(f"{name}/i18n/SKILL.en.md: 缺少关键口径「{needle}」")
+        if len(EN_HEADING_RE.findall(cn_body)) != len(EN_HEADING_RE.findall(en_body)):
+            errors.append(f"{name}/i18n/SKILL.en.md: 小节数与中文 SKILL.md 不一致")
+        cn_std = sorted(x.strip() for x in EN_STD_RE.findall(cn_body))
+        en_std = sorted(x.strip() for x in EN_STD_RE.findall(en_body))
         if cn_std != en_std:
-            errors.append(f"{name}/SKILL.en.md: 标准编号与中文版不一致（仅中文 {sorted(set(cn_std) - set(en_std))}，仅英文 {sorted(set(en_std) - set(cn_std))}）")
-        cn_units, en_units = en_unit_tokens(cn), en_unit_tokens(en)
+            errors.append(f"{name}/i18n/SKILL.en.md: 标准编号与中文版不一致（仅中文 {sorted(set(cn_std) - set(en_std))}，仅英文 {sorted(set(en_std) - set(cn_std))}）")
+        cn_units, en_units = en_unit_tokens(cn_body), en_unit_tokens(en_body)
         if cn_units != en_units:
-            errors.append(f"{name}/SKILL.en.md: 带单位判据数值与中文版不一致（仅中文 {sorted((cn_units - en_units).elements())}，仅英文 {sorted((en_units - cn_units).elements())}）")
+            errors.append(f"{name}/i18n/SKILL.en.md: 带单位判据数值与中文版不一致（仅中文 {sorted((cn_units - en_units).elements())}，仅英文 {sorted((en_units - cn_units).elements())}）")
 
 
 STD_CODE_RE = re.compile(r"^[A-Z]{2,}(?:/[A-Z]+)?\s*\d[\d.]*\s*[-—–]\s*\d{4}$")
@@ -491,7 +521,7 @@ def check_obsolete_standards() -> None:
         )
         patterns.append((old, new, rx))
 
-    targets = [ROOT / p for p in ("SKILL.md", "README.md", "DISCLAIMER.md", "CONTRIBUTING.md", "ROADMAP.md")]
+    targets = [ROOT / p for p in ("docs/routing.md", "README.md", "DISCLAIMER.md", "CONTRIBUTING.md", "ROADMAP.md")]
     targets += sorted((SKILLS_DIR).rglob("*.md"))
     targets += sorted((ROOT / "evals" / "answers").glob("*.md"))
     targets.append(ROOT / "evals" / "cases.json")
@@ -530,6 +560,97 @@ def check_obsolete_standards() -> None:
                     )
 
 
+def check_structure(skill_dirs):
+    """规范结构门禁（对齐 agentskills.io 约定）：根目录/技能顶层不得有多余 SKILL*.md，catalog 与目录一致。"""
+    if (ROOT / "SKILL.md").exists():
+        errors.append(
+            "仓库根不得放 SKILL.md（Agent Skills 规范：一个技能一个目录，入口只在 skills/<name>/SKILL.md；"
+            "仓库路由表见 docs/routing.md）"
+        )
+    for skill_dir in sorted(SKILLS_DIR.iterdir()):
+        if not skill_dir.is_dir():
+            continue
+        top = sorted(p.name for p in skill_dir.glob("SKILL*.md"))
+        if top != ["SKILL.md"]:
+            errors.append(
+                f"{skill_dir.name}: 技能目录顶层只允许一个 SKILL*.md 且必须为 SKILL.md（当前 {top}；英文译本放 i18n/SKILL.en.md）"
+            )
+        i18n_dir = skill_dir / "i18n"
+        if i18n_dir.exists():
+            extra = sorted(p.name for p in i18n_dir.iterdir() if p.name != "SKILL.en.md")
+            if extra:
+                errors.append(f"{skill_dir.name}/i18n: 只允许 SKILL.en.md（发现 {extra}）")
+
+    def catalog(heading, rel):
+        p = ROOT / rel
+        if not p.exists():
+            return None
+        text = p.read_text(encoding="utf-8")
+        m = re.search(rf"^## {re.escape(heading)}\s*$(.*?)(?=^## |\Z)", text, re.M | re.S)
+        if not m:
+            errors.append(f"{rel}: 缺少「## {heading}」技能表小节")
+            return None
+        found = []
+        for line in m.group(1).splitlines():
+            s = line.strip()
+            if not s.startswith("|"):
+                continue
+            cell = s.split("|")[1].strip().strip("`")
+            if re.fullmatch(r"[a-z0-9][a-z0-9-]{0,63}", cell) and cell not in ("skill", "skills"):
+                found.append(cell)
+        if len(found) != len(set(found)):
+            errors.append(f"{rel}: 「## {heading}」技能表存在重复技能名")
+        if set(found) != set(skill_dirs):
+            missing = sorted(set(skill_dirs) - set(found))
+            extra = sorted(set(found) - set(skill_dirs))
+            errors.append(f"{rel}: 「## {heading}」技能表与 skills/ 目录不一致（缺 {missing}，多 {extra}）")
+        return found
+
+    catalog("技能列表", "README.md")
+    catalog("Skills", "README.en.md")
+
+
+INSTALL_URL_RE = re.compile(r"raw\.githubusercontent\.com/hsinbsj/electrical-skills/(v\d+\.\d+\.\d+)/install\.(?:sh|ps1)")
+INSTALL_CLI_RE = re.compile(r"(?:--ref|--Ref|-Ref)\s+(v\d+\.\d+\.\d+)")
+
+
+def check_version_consistency():
+    """版本单一真源：README 安装命令引用的版本必须等于 manifest.json.version。"""
+    import json
+
+    try:
+        mv = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8")).get("version")
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"manifest.json 解析失败: {e}")
+        return
+    if not mv:
+        errors.append("manifest.json 缺少 version")
+        return
+    want = f"v{mv}"
+    for rel in ("README.md", "README.en.md"):
+        p = ROOT / rel
+        if not p.exists():
+            errors.append(f"缺少 {rel}")
+            continue
+        text = p.read_text(encoding="utf-8")
+        refs = {m.group(1) for m in INSTALL_URL_RE.finditer(text)}
+        refs |= {m.group(1) for m in INSTALL_CLI_RE.finditer(text)}
+        if not refs:
+            errors.append(f"{rel}: 安装命令未引用固定发布版本（应形如 .../electrical-skills/{want}/install.sh | bash -s -- --ref {want}）")
+        stale = sorted(r for r in refs if r != want)
+        if stale:
+            errors.append(f"{rel}: 安装命令引用的版本 {stale} 与 manifest.json version={want} 不一致")
+
+    cff = ROOT / "CITATION.cff"
+    if cff.exists():
+        cm = re.search(r"^version:\s*(\S+)\s*$", cff.read_text(encoding="utf-8"), re.M)
+        if not cm or cm.group(1) != str(mv):
+            errors.append(
+                f"CITATION.cff: version 与 manifest.json version={mv} 不一致"
+                f"（当前 {cm.group(1) if cm else '缺失'}）"
+            )
+
+
 def validate():
     if not SKILLS_DIR.exists():
         errors.append(f"缺少技能目录: {SKILLS_DIR}")
@@ -553,6 +674,8 @@ def validate():
             warnings.append(f"{skill_name}: references 目录为空或不存在")
 
     check_manifest(skill_names)
+    check_structure(skill_names)
+    check_version_consistency()
     check_license()
     check_docs_sync()
     check_readme_en()

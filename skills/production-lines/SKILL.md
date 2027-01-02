@@ -1,6 +1,6 @@
 ---
 name: production-lines
-description: 自动化生产线故障排查：汽车焊装/总装线、物流分拣线、机器人与 AGV 产线的高频故障定位、停机排查路线图与联机通讯诊断。当用户问生产线停机怎么查、机器人工作站报警、分拣线传感器误动作、PLC 间通讯中断、节拍变慢时使用。不用于单机设备维修或通用电气接线问题。
+description: 自动化生产线故障排查：汽车焊装/总装线、物流分拣线、机器人与 AGV 产线的高频故障定位、停机排查路线图与联机通讯诊断。当用户问生产线停机怎么查、机器人工作站报警、分拣线传感器误动作、PLC 间通讯中断、节拍变慢时使用。不用于单机设备维修或通用电气接线问题。 Automated production-line troubleshooting — high-frequency fault localization for automotive body welding/final assembly lines, logistics sorting lines, robot and AGV lines, downtime diagnostic roadmaps, and interlinked communication diagnosis. Use when the user asks how to investigate a line stoppage, a robot-cell alarm, a sorting-line sensor false trigger, lost PLC-to-PLC communication, or a slowing cycle time. Not for individual-machine repair or general electrical wiring questions.
 ---
 
 # 自动化生产线故障排查

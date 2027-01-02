@@ -1,6 +1,6 @@
 ---
 name: vfd-fault-codes
-description: 变频器品牌故障码速查：15 品牌高频故障码表、排查方向与复位方式（汇川、西门子、ABB、施耐德、三菱、台达、英威腾、东元、森兰、AB、丹佛斯、富士、日立、欧姆龙、三垦）。当用户报出具体品牌型号的故障代码时使用，如 Err01、F0002、OCF、Alarm 14。不用于伺服驱动器报警或无型号的通用排障。
+description: 变频器品牌故障码速查：15 品牌高频故障码表、排查方向与复位方式（汇川、西门子、ABB、施耐德、三菱、台达、英威腾、东元、森兰、AB、丹佛斯、富士、日立、欧姆龙、三垦）。当用户报出具体品牌型号的故障代码时使用，如 Err01、F0002、OCF、Alarm 14。不用于伺服驱动器报警或无型号的通用排障。 VFD fault-code lookup for 15 brands — code tables, diagnostics, reset methods. Use when a brand/model VFD fault code is reported (Err01, F0002, OCF). Not for servo alarms or generic troubleshooting.
 ---
 
 # 变频器品牌故障码速查

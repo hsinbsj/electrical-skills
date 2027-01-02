@@ -1,9 +1,6 @@
----
-name: electrical-skills
-description: Electrical engineering skill pack for AI coding assistants — contactor wiring, motor control, PLC/VFD troubleshooting, cable sizing, load calculation, production lines, factory equipment, maintenance plans, VFD brand fault-code lookup, servo alarm/motion troubleshooting, lightning protection/grounding/SPD checks, and lighting & emergency lighting (illuminance levels, LPD limits, lighting circuit limits, emergency escape lighting and exit signs). Use when the user asks about industrial electrical work: wiring, troubleshooting, fault codes, motor circuits, cable selection, breaker sizing, grounding/earthing, lightning protection, SPD, lighting lux levels, lighting circuits, emergency lighting, or maintenance.
----
+# electrical-skills 技能路由（仓库级）
 
-# electrical-skills
+> 文档：按问题类型把请求定位到 `skills/` 下的对应技能。**本文件不是技能入口**——按 Agent Skills 规范，每个技能只认 `skills/<name>/SKILL.md`，仓库根不放 `SKILL.md`。
 
 A bundle of domain skills that turn AI coding assistants into electrical engineers. Each skill follows the same pattern: teacher-style troubleshooting order + concrete measurement criteria + safety red lines.
 
@@ -21,7 +18,7 @@ When an electrical question arrives, route it to the matching skill under `skill
 | Production line fault finding (welding, logistics, robot lines) | `skills/production-lines` |
 | Factory equipment repair (welder, grinder, saw, machine tools) | `skills/factory-equipment` |
 | Maintenance plans, inspection checklists, spare parts | `skills/maintenance-plan` |
-| VFD brand fault codes (15 brands: Inovance, Siemens, ABB, Schneider, Mitsubishi, Delta, INVT, TECO, Sanlan, Rockwell, Danfoss, Fuji, Hitachi, Omron, Sanken) | `skills/vfd-fault-codes` |
+| VFD brand fault codes (15 brands: Inovance, Siemens, ABB, Schneider, Mitsubishi, Delta, INVT, TECO, Hope Senlan, Rockwell, Danfoss, Fuji, Hitachi, Omron, Sanken) | `skills/vfd-fault-codes` |
 | Servo alarms & motion control (MR-J4 / Sigma-7 / ASDA / MINAS A6) | `skills/servo-motion-troubleshooting` |
 | Lightning protection, grounding resistance, equipotential bonding, SPD checks | `skills/lightning-grounding` |
 | Lighting & emergency lighting: lux levels, LPD, lighting circuit limits, escape lighting, exit signs | `skills/lighting-emergency` |

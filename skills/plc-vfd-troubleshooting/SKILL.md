@@ -1,6 +1,6 @@
 ---
 name: plc-vfd-troubleshooting
-description: PLC 与变频器故障排查：指示灯判读、I/O 点排查、通讯故障、程序丢失复位、变频器跳闸三步定位（先外后内）。当用户问 PLC 输入输出点不动作、RUN/ERROR 灯异常、485 通讯中断、变频器报 OC/OU/LU 等通用代码、干扰误动作时使用。不用于具体品牌故障码含义查询或伺服驱动器报警。
+description: PLC 与变频器故障排查：指示灯判读、I/O 点排查、通讯故障、程序丢失复位、变频器跳闸三步定位（先外后内）。当用户问 PLC 输入输出点不动作、RUN/ERROR 灯异常、485 通讯中断、变频器报 OC/OU/LU 等通用代码、干扰误动作时使用。不用于具体品牌故障码含义查询或伺服驱动器报警。 PLC and VFD troubleshooting — indicator interpretation, I/O point checks, communication faults, program-loss recovery, and three-step VFD trip localization (outside-in). Use when the user asks why PLC I/O points do not actuate, RUN/ERROR lamps are abnormal, RS485 communication drops, a VFD reports generic OC/OU/LU codes, or interference causes false operation. Not for brand-specific VFD fault-code meanings or servo drive alarms.
 ---
 
 # PLC 与变频器故障排查

@@ -62,8 +62,8 @@ Safety red lines are unaffected: the LOTO, discharge, and voltage-verification r
 
 ## Rules for maintaining English skill files (do not translate this checklist into SKILL.en.md)
 
-- **File naming**: `skills/<skill-name>/SKILL.en.md` alongside the Chinese `SKILL.md`; the runtime loads `SKILL.md` only, so English files are reference translations and are not separately annotated by `select-standard.sh` / `select-standard.ps1`.
+- **File naming**: `skills/<skill-name>/i18n/SKILL.en.md` (translation asset directory — not a side-by-side `SKILL.md` sibling); the runtime loads `skills/<skill-name>/SKILL.md` only, so English files are reference translations and are not separately annotated by `select-standard.sh` / `select-standard.ps1`. The Chinese `SKILL.md` description carries both Chinese and English trigger keywords.
 - **Frontmatter**: `name` must equal the directory name in kebab-case; `description` must be a single physical line of 120-1024 characters.
 - **Parity**: Section order, standard codes, clause numbers, brand/model names, and every numeric value must stay identical to `SKILL.md`. `scripts/validate.py` (`check_skill_en`) and `scripts/audit_claims.py` enforce consistency and source discipline.
 - **Honesty**: Preserve all "经验 / 以手册为准 / 未核实" disclaimers; never add engineering conclusions or unverified figures.
-- **License**: CC BY-NC-SA 4.0, non-commercial use only; see `LICENSE` and `DISCLAIMER.md`.
+- **License**: skill content is CC BY-NC-SA 4.0 (non-commercial only); repository code (install scripts / `scripts/` / `tests/` / `evals/`) is MIT. See `LICENSE`, `LICENSE-CODE` and `DISCLAIMER.md`.

@@ -1,6 +1,6 @@
 ---
 name: power-calculation
-description: 用电负荷计算与变压器选型：需要系数法、视在功率与有功无功计算、变压器容量选择与标准容量序列、功率因数补偿容量计算。当用户问负荷怎么计算、变压器选多大容量、无功补偿装多少千乏、配电室容量怎么规划时使用。不用于电缆截面选择、保护整定计算或设备故障排查。
+description: 用电负荷计算与变压器选型：需要系数法、视在功率与有功无功计算、变压器容量选择与标准容量序列、功率因数补偿容量计算。当用户问负荷怎么计算、变压器选多大容量、无功补偿装多少千乏、配电室容量怎么规划时使用。不用于电缆截面选择、保护整定计算或设备故障排查。 Electrical load calculation and transformer selection — demand-factor method, apparent/active/reactive power, transformer capacity selection and standard capacity series, and power-factor compensation sizing. Use when the user asks how to calculate load, what transformer capacity to choose, how much kvar of reactive compensation to install, or how to plan distribution-room capacity. Not for cable cross-section selection, protection-setting calculations, or equipment fault diagnosis.
 ---
 
 # 用电负荷计算与变压器选型

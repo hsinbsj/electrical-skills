@@ -17,20 +17,24 @@
 
 ```
 skills/<skill-name>/
-├── SKILL.md            # 入口：frontmatter + 路由 + 工作流程 [必填]
+├── SKILL.md            # 唯一机器入口：frontmatter + 路由 + 工作流程 [必填]
+├── i18n/SKILL.en.md    # 英文参考译本（非入口；镜像中文 SKILL.md，不单独维护判据）[可选]
+├── README.md           # 人类可读简介 [可选]
 └── references/         # 领域知识库 [必填，至少一个 .md]
     ├── safety.md       # 安全红线（共享一份，可复制）
     └── <topic>.md      # 按主题拆分的详细知识
 ```
 
+> 规范约定：一个技能目录只允许一个 `SKILL*.md` 入口（即 `SKILL.md`）；不要把 `SKILL.en.md` 与 `SKILL.md` 并列放在技能根目录，英文译本统一放 `i18n/`。仓库根目录不放 `SKILL.md`（路由表见 `docs/routing.md`）。
+
 ### SKILL.md 要求
 
-1. **YAML frontmatter** 开头，`name`、`description` 必填。`description` 要写明"什么场景触发"和"覆盖什么内容"，单行，120~1024 字符：
+1. **YAML frontmatter** 开头，`name`、`description` 必填。`description` 要写明"什么场景触发"和"覆盖什么内容"，单行，120~1024 字符；**中英双语并列**（中文在前、英文触发词在后，方便英文提问也能触发）：
 
    ```yaml
    ---
    name: my-skill
-   description: 一句话说明覆盖范围与触发场景（用户问什么时使用本技能）；不用于……
+   description: 一句话说明覆盖范围与触发场景（用户问什么时使用本技能）；不用于…… One-line English scope and trigger keywords. Not for ...
    ---
    ```
 
@@ -86,7 +90,7 @@ python3 evals/run_eval.py
 ## 行为守则
 
 - 友善、就事论事；对新人贡献者耐心。
-- 本仓库采用 CC BY-NC-SA 4.0，仅限非商业使用；商业用途需事先取得维护者书面授权，并请尊重上面的合规要求。
+- 本仓库内容采用 CC BY-NC-SA 4.0，仅限非商业使用；商业用途需事先取得维护者书面授权。仓库脚本代码（`install.*`、`scripts/`、`tests/`、`evals/*.py`、`demo/index.html`）采用 MIT License（见 [LICENSE-CODE](LICENSE-CODE)），并请尊重上面的合规要求。
 
 ## 联系方式
 

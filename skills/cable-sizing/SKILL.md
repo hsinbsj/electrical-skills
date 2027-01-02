@@ -1,6 +1,6 @@
 ---
 name: cable-sizing
-description: 电缆与断路器选配：载流量校核、电压降计算、断路器/接触器配比、桥架走线、预算估算。当用户问电缆线径怎么选、多大功率用多大线、断路器选型、电压降超标、穿管载流量修正、电缆预算时使用。不用于高压输电线路设计、配电系统保护整定或具体设备故障排查。
+description: 电缆与断路器选配：载流量校核、电压降计算、断路器/接触器配比、桥架走线、预算估算。当用户问电缆线径怎么选、多大功率用多大线、断路器选型、电压降超标、穿管载流量修正、电缆预算时使用。不用于高压输电线路设计、配电系统保护整定或具体设备故障排查。 Cable and circuit-breaker sizing — ampacity verification, voltage-drop calculation, breaker/contactor coordination, tray routing, and budget estimation. Use when the user asks how to size a cable, what cable to use for a given power, how to select a circuit breaker, how to correct ampacity for conduit, how to handle excessive voltage drop, or how to estimate cable cost. Not for high-voltage transmission line design, protection coordination/setting calculations, or specific equipment fault diagnosis.
 ---
 
 # 电缆截面选择与断路器配比

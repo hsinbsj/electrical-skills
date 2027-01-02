@@ -8,6 +8,28 @@
 
 - 计划：配电柜成套装配（照明/应急照明已交付 v0.11.0，见 [ROADMAP.md](ROADMAP.md)）
 
+## [0.17.0] - 2027-01-02
+
+### Added
+
+- **仓库框架对齐 Agent Skills 规范**：原仓库根 `SKILL.md` 迁为 `docs/routing.md`（文档，不是技能入口）；仓库根不再放 `SKILL.md`，避免扫描器把整个仓库误识别为一个技能
+- **英文译本迁入 `skills/<name>/i18n/SKILL.en.md`**：不再与 `SKILL.md` 并列同名，技能目录顶层只保留唯一的机器入口 `SKILL.md`
+- **框架与治理文档**：新增 `docs/architecture.md`（目录职责、双语约定、质量门禁、版本单一真源与发版流程、新增技能清单）与 `docs/claims-audit.md`（`audit_claims.py` 生成的出处审计快照，删去空章节）
+- **社区健康文件**：`SECURITY.md`（供应链/内容安全报告渠道）、`CODE_OF_CONDUCT.md`（基于 Contributor Covenant 2.1）、`CITATION.cff`；4 个高风险技能（cable-sizing / lightning-grounding / motor-control / power-calculation）补 `README.md` 人类简介；`.gitignore` 补 `.pytest_cache/`、`.ruff_cache/`、`*.egg-info/`
+- **双许可**：内容（技能文本、参考、文档、`demo/data.js`）保持 CC BY-NC-SA 4.0（`LICENSE`）；脚本代码（`install.sh`、`install.ps1`、`scripts/`、`tests/`、`evals/*.py`、`.github/workflows/`、`demo/index.html`）改为 MIT（`LICENSE-CODE`）
+
+### Changed
+
+- **12 个 `SKILL.md` 的 `description` 改为中英并列**：中文描述在前、英文触发词在后（英文取自对应 `i18n/SKILL.en.md`，英文半角 `: ` 改为 ` — ` 避免 YAML 解析歧义），英文提问也能触发技能；lighting-emergency / lightning-grounding 英文段压缩到 1024 字符上限内
+- **`scripts/validate.py`**：新增 `check_structure()`（仓库根无 `SKILL.md`、技能目录顶层只允许一个 `SKILL*.md` 且必须是 `SKILL.md`、`i18n/` 只放 `SKILL.en.md`、README 技能表 ↔ `manifest.json` ↔ `skills/` 目录一致）与 `check_version_consistency()`（README 安装命令版本、`CITATION.cff` version 必须等于 `manifest.json.version`）；`check_skill_en()` 改为只比对中英**正文**（frontmatter description 不参与判据比对）；`check_license()` 适配内容 CC + 代码 MIT 双许可，仅允许「历史版本」或「LICENSE-CODE/代码」语境出现 MIT
+- **`scripts/audit_claims.py`**：英文译本路径与去重映射同步为 `i18n/SKILL.en.md`
+- **文档同步**：README×2 的目录结构树、校验说明、许可节；`CONTRIBUTING.md`（技能结构与双语 description 要求、许可）；`ROADMAP.md`（多语言条目注记新路径）；`templates/SKILL.en.md.template`（文件命名与双许可规则）；`demo/index.html` 许可行
+- **安装命令版本固定为 `v0.17.0`**（README×2 一行安装与 `--ref` 示例）
+
+### Fixed
+
+- `docs/routing.md` 中 vfd-fault-codes 品牌名 `Sanlan` 更正为 `Hope Senlan`，与 v0.16.1 的归属更正一致
+
 ## [0.16.1] - 2027-01-02
 
 ### Fixed

@@ -1,6 +1,6 @@
 ---
 name: motor-control
-description: 电机控制回路：正反转、星三角降压启动、制动（电磁抱闸/能耗/反接/变频）、软启动、多地点控制、保护配合，含端子号全图。当用户问电机正反转怎么接线、星三角切换、电机不启动、接触器频繁烧、制动失灵时使用。不用于伺服运动控制、变频器故障码查询或电缆截面选择。
+description: 电机控制回路：正反转、星三角降压启动、制动（电磁抱闸/能耗/反接/变频）、软启动、多地点控制、保护配合，含端子号全图。当用户问电机正反转怎么接线、星三角切换、电机不启动、接触器频繁烧、制动失灵时使用。不用于伺服运动控制、变频器故障码查询或电缆截面选择。 Motor control circuits — forward/reverse, star-delta reduced-voltage starting, braking (electromagnetic brake / dynamic / plugging / VFD), soft starting, multi-location control, protection coordination, with complete terminal-number diagrams. Use when the user asks how to wire forward/reverse, how star-delta switching works, why a motor will not start, why contactors burn frequently, or why braking fails. Not for servo motion control, VFD fault-code lookup, or cable cross-section selection.
 ---
 
 # 电机控制回路
